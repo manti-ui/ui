@@ -1,0 +1,133 @@
+/**
+ * ColorSwatchPicker — a single-select listbox of color swatches.
+ *
+ * Each option frames one ColorSwatch. The selected cue is two rings in
+ * contrasting neutrals, both borders: the option's border is the outer ring in
+ * `--manti-text` (step 12), and the swatch's own edge turns into the inner ring
+ * in `--manti-bg` (step 1). Steps 1 and 12 sit far enough apart that any fill
+ * clears 3:1 against at least one of them: the fill that is worst off, a
+ * mid-luminance gray, still reads about 4:1 against both, in both schemes. So
+ * the cue holds on white, on black and on everything between.
+ *
+ * Focus is an outline offset outside the rings, so focus and selection never
+ * compete for one edge. The listbox uses `aria-activedescendant`, so DOM focus
+ * stays on the content and the highlighted option shows the ring.
+ *
+ * Forced colors draw the outer ring in `Highlight` and the inner one in
+ * `CanvasText`; an unselected option paints its border `Canvas`, because a
+ * transparent border would turn visible there.
+ */
+@layer manti.components {
+  [data-scope='color-swatch-picker'][data-part='root'] {
+    /* Component tokens (Tier 3) — public per-component override surface. The
+       gap, padding and radius follow the shared size channel (`size.css`). */
+    --manti-color-swatch-picker-gap: var(
+      --manti-size-item-gap,
+      var(--manti-space-2)
+    );
+    --manti-color-swatch-picker-radius: var(
+      --manti-size-item-radius,
+      var(--manti-radius-sm)
+    );
+    --manti-color-swatch-picker-ring-width: calc(var(--manti-border-width) * 2);
+    --manti-color-swatch-picker-ring-inner-width: calc(
+      var(--manti-border-width) * 2
+    );
+
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--manti-space-2);
+  }
+
+  [data-scope='color-swatch-picker'][data-part='label'] {
+    font-size: var(--manti-size-text, var(--manti-text-sm));
+    font-weight: var(--manti-weight-medium);
+    line-height: var(--manti-leading-normal);
+    color: var(--manti-text);
+  }
+
+  [data-scope='color-swatch-picker'][data-part='content'] {
+    display: grid;
+    grid-template-columns: repeat(var(--column-count), max-content);
+    gap: var(--manti-color-swatch-picker-gap);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* A stack is one line, across or down. */
+  [data-scope='color-swatch-picker'][data-part='root'][data-layout='stack']
+    [data-part='content'] {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  [data-scope='color-swatch-picker'][data-part='root'][data-layout='stack']
+    [data-part='content'][data-orientation='horizontal'] {
+    flex-direction: row;
+  }
+
+  [data-scope='color-swatch-picker'][data-part='item'] {
+    display: inline-flex;
+    box-sizing: border-box;
+    border: var(--manti-color-swatch-picker-ring-width) solid transparent;
+    border-radius: calc(
+      var(--manti-color-swatch-picker-radius) +
+        var(--manti-color-swatch-picker-ring-width)
+    );
+    cursor: default;
+    transition: border-color var(--manti-duration-fast) var(--manti-ease-soft);
+
+    > [data-scope='color-swatch'][data-part='root'] {
+      --manti-color-swatch-radius: var(--manti-color-swatch-picker-radius);
+
+      transition: border-color var(--manti-duration-fast) var(--manti-ease-soft);
+    }
+
+    &:hover:not([data-disabled], [data-state='checked']) {
+      border-color: var(--manti-border-strong);
+    }
+
+    &[data-state='checked'] {
+      border-color: var(--manti-text);
+
+      > [data-scope='color-swatch'][data-part='root'] {
+        border-width: var(--manti-color-swatch-picker-ring-inner-width);
+        border-color: var(--manti-bg);
+      }
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--manti-opacity-disabled);
+    }
+  }
+
+  [data-scope='color-swatch-picker'][data-part='content']:focus-visible
+    [data-scope='color-swatch-picker'][data-part='item'][data-highlighted] {
+    outline: var(--manti-focus-ring-width) solid
+      var(--variant-ring, var(--manti-focus-ring));
+    outline-offset: var(--manti-focus-ring-offset);
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='color-swatch-picker'][data-part='item'] {
+      border-color: Canvas;
+
+      &[data-state='checked'] {
+        border-color: Highlight;
+
+        > [data-scope='color-swatch'][data-part='root'] {
+          border-color: CanvasText;
+        }
+      }
+    }
+
+    [data-scope='color-swatch-picker'][data-part='content']:focus-visible
+      [data-scope='color-swatch-picker'][data-part='item'][data-highlighted] {
+      outline-color: CanvasText;
+    }
+  }
+}

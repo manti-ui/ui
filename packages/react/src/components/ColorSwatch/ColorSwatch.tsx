@@ -1,7 +1,7 @@
 import { forwardRef, useMemo } from 'react';
 import type { HTMLAttributes } from 'react';
-import { getColorName, parseColorValue } from '@manti-ui/folds';
 
+import { describeColor } from '../../internal/colorName.js';
 import { cx } from '../../internal/props.js';
 
 export type ColorSwatchSize = 'sm' | 'md' | 'lg';
@@ -18,17 +18,6 @@ export interface ColorSwatchProps extends Omit<
   'aria-label'?: string;
   /** Size, from the shared `sm | md | lg` rhythm. */
   size?: ColorSwatchSize;
-}
-
-/** The spoken name of a color: React Aria's rule, with a fully transparent
- * fill named "transparent" rather than the hue its channels happen to hold. */
-function describeColor(color: string): string {
-  try {
-    if (parseColorValue(color).alpha === 0) return 'transparent';
-    return getColorName(color);
-  } catch {
-    return color;
-  }
 }
 
 /** A named color swatch: an image of one color, announced by its name. */

@@ -68,6 +68,7 @@
 @import './components/splitter.css';
 @import './components/color-picker.css';
 @import './components/color-swatch.css';
+@import './components/color-swatch-picker.css';
 @import './components/navigation-menu.css';
 @import './components/floating-panel.css';
 @import './components/scroll-area.css';
