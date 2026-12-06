@@ -17,6 +17,9 @@ import {
   formatHexColor,
   formatOklchColor,
   parseOklchColor,
+  resolveColorName,
+  triggerLabel,
+  withColorName,
   type ColorPickerFormat,
   type RgbColor,
 } from './color-utils.js';
@@ -55,6 +58,13 @@ export interface ColorPickerProps {
    * Defaults to `true`.
    */
   showValueText?: boolean;
+  /**
+   * Name the current color for assistive technology. Receives the value in
+   * the selected format; a returned string replaces the generated English
+   * name (`getColorName`) in the trigger label and in every slider's
+   * `aria-valuetext`. Return `undefined` to keep the generated name.
+   */
+  colorName?: (color: string) => string | undefined;
   /** Placement of the panel relative to the control. */
   placement?: Placement;
   disabled?: boolean;
@@ -202,6 +212,7 @@ function LegacyColorPicker({
   onFormatChange,
   onValueChange,
   showValueText = true,
+  colorName,
   placement = 'bottom-start',
   disabled,
   name,
@@ -249,6 +260,23 @@ function LegacyColorPicker({
   const [copied, setCopied] = useState(false);
   const formatted = formatColor(api.value, selectedFormat);
   const swatchColor = formatColor(api.value, 'rgba');
+  const spokenName = resolveColorName(formatted, swatchColor, colorName);
+  // Zag's thumbs carry the channel value only; append the color name, as
+  // React Aria's ColorArea and ColorSlider do.
+  const areaThumbProps = api.getAreaThumbProps();
+  const channelThumbProps = (channel: 'hue' | 'alpha') => {
+    const props = api.getChannelSliderThumbProps({ channel });
+    return {
+      ...props,
+      'aria-valuetext': withColorName(props['aria-valuetext'], spokenName),
+    };
+  };
+  // Zag points the trigger's aria-labelledby at the label, which would hide
+  // the aria-label (and the color it names) whenever a label is rendered.
+  // Name the trigger by the label followed by its own aria-label instead.
+  const triggerProps = api.getTriggerProps();
+  const triggerLabelledBy =
+    label != null ? `${api.getLabelProps().id} ${triggerProps.id}` : undefined;
   const copyFormats = formats ?? DEFAULT_COPY_FORMATS;
   const copyFormatTabs = (
     copyFormats.includes(selectedFormat)
@@ -302,9 +330,10 @@ function LegacyColorPicker({
       {label != null && <label {...api.getLabelProps()}>{label}</label>}
       <div {...api.getControlProps()}>
         <button
-          {...api.getTriggerProps()}
+          {...triggerProps}
           {...focusVisibleProps}
-          aria-label={`Select color. Current color is ${formatted}`}
+          aria-label={triggerLabel(spokenName, formatted)}
+          aria-labelledby={triggerLabelledBy}
           data-value-text={showValueText}
         >
           <span data-part="value-swatch" style={{ background: swatchColor }} />
@@ -317,24 +346,28 @@ function LegacyColorPicker({
         {/* The panel is portalled out of the root, so the size cannot inherit:
             re-stamp it and the panel's type follows the trigger. */}
         <div {...api.getPositionerProps()} data-size={size}>
-          <div {...api.getContentProps()}>
+          <div {...api.getContentProps()} aria-label="Color picker">
             <div {...api.getAreaProps()}>
               <div {...api.getAreaBackgroundProps()} />
-              <div {...api.getAreaThumbProps()} />
+              <div
+                {...areaThumbProps}
+                aria-valuetext={withColorName(
+                  areaThumbProps['aria-valuetext'],
+                  spokenName,
+                )}
+              />
             </div>
             <div data-part="sliders">
               <div {...api.getChannelSliderProps({ channel: 'hue' })}>
                 <div {...api.getChannelSliderTrackProps({ channel: 'hue' })} />
-                <div {...api.getChannelSliderThumbProps({ channel: 'hue' })} />
+                <div {...channelThumbProps('hue')} />
               </div>
               <div {...api.getChannelSliderProps({ channel: 'alpha' })}>
                 <div {...api.getTransparencyGridProps()} />
                 <div
                   {...api.getChannelSliderTrackProps({ channel: 'alpha' })}
                 />
-                <div
-                  {...api.getChannelSliderThumbProps({ channel: 'alpha' })}
-                />
+                <div {...channelThumbProps('alpha')} />
               </div>
             </div>
             <div data-part="copy-row">

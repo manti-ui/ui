@@ -66,6 +66,12 @@ export const meta: ComponentMeta = {
         'Show the formatted value text (e.g. rgba(...)) next to the swatch in the trigger. Set to false to show only the color swatch.',
     },
     {
+      name: 'colorName',
+      type: '(color: string) => string | undefined',
+      description:
+        'Names the current color for assistive technology. Receives the value in the selected format; a returned string replaces the generated English name in the trigger label and every slider value text.',
+    },
+    {
       name: 'size',
       type: `'sm' | 'md' | 'lg'`,
       default: `'md'`,
