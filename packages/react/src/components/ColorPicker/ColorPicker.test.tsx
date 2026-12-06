@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { getColorName } from '@manti-ui/folds';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ColorPicker } from './ColorPicker.js';
@@ -32,7 +33,7 @@ describe('ColorPicker formats', () => {
     );
 
     const trigger = screen.getByRole('button', {
-      name: 'Select color. Current color is oklch(0.628 0.258 29.2)',
+      name: `Select color. Current color: ${getColorName('#ff0000')}, oklch(0.628 0.258 29.2)`,
     });
     fireEvent.click(trigger);
     await waitFor(() =>
@@ -57,7 +58,7 @@ describe('ColorPicker formats', () => {
     );
 
     const trigger = screen.getByRole('button', {
-      name: 'Select color. Current color is oklch(0.5 0.1 40)',
+      name: `Select color. Current color: ${getColorName('oklch(0.5 0.1 40)')}, oklch(0.5 0.1 40)`,
     });
     fireEvent.click(trigger);
     await waitFor(() =>
@@ -69,7 +70,7 @@ describe('ColorPicker formats', () => {
     });
     expect(areaThumb).toHaveAttribute(
       'aria-valuetext',
-      'chroma 0.1, lightness 0.5',
+      `chroma 0.1, lightness 0.5, ${getColorName('oklch(0.5 0.1 40)')}`,
     );
 
     fireEvent.keyDown(areaThumb, { key: 'ArrowRight' });
@@ -92,7 +93,7 @@ describe('ColorPicker formats', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Select color. Current color is oklch(0.5 0.1 40)',
+        name: `Select color. Current color: ${getColorName('oklch(0.5 0.1 40)')}, oklch(0.5 0.1 40)`,
       }),
     );
     const area = document.querySelector<HTMLElement>(
@@ -136,7 +137,7 @@ describe('ColorPicker formats', () => {
     );
 
     const trigger = screen.getByRole('button', {
-      name: 'Select color. Current color is rgba(255, 0, 0, 1)',
+      name: `Select color. Current color: ${getColorName('#ff0000')}, rgba(255, 0, 0, 1)`,
     });
     fireEvent.click(trigger);
     await waitFor(() =>
@@ -179,7 +180,7 @@ describe('ColorPicker formats', () => {
     );
 
     const trigger = screen.getByRole('button', {
-      name: 'Select color. Current color is oklch(0.628 0.258 29.2)',
+      name: `Select color. Current color: ${getColorName('#ff0000')}, oklch(0.628 0.258 29.2)`,
     });
     fireEvent.click(trigger);
     await waitFor(() =>
@@ -192,5 +193,161 @@ describe('ColorPicker formats', () => {
       expect(screen.getByText('oklch(0.628 0.258 29.2)')).toBeInTheDocument();
     });
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+const openPanel = async (trigger: HTMLElement) => {
+  fireEvent.click(trigger);
+  await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+};
+
+const valueText = (name: string) =>
+  screen.getByRole('slider', { name }).getAttribute('aria-valuetext') ?? '';
+
+const endsWithName = (name: string) =>
+  new RegExp(`, ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+
+describe('ColorPicker color names', () => {
+  it('leads the Zag trigger name with the color name and keeps the value', () => {
+    render(<ColorPicker defaultValue="#ff0000" />);
+
+    expect(
+      screen.getByRole('button', {
+        name: `Select color. Current color: ${getColorName('#ff0000')}, rgba(255, 0, 0, 1)`,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the color name in a labelled Zag trigger name', () => {
+    render(<ColorPicker label="Accent" defaultValue="#ff0000" />);
+
+    expect(
+      screen.getByRole('button', {
+        name: `Accent Select color. Current color: ${getColorName('#ff0000')}, rgba(255, 0, 0, 1)`,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('leads the OKLCH trigger name with the color name and keeps the value', () => {
+    render(<ColorPicker colorSpace="oklch" defaultValue="oklch(0.5 0.1 40)" />);
+
+    expect(
+      screen.getByRole('button', {
+        name: `Select color. Current color: ${getColorName('oklch(0.5 0.1 40)')}, oklch(0.5 0.1 40)`,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('names the color in the Zag area and slider value text and follows the keyboard', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <ColorPicker defaultValue="#ff0000" onValueChange={onValueChange} />,
+    );
+    await openPanel(screen.getByRole('button', { name: /^Select color/ }));
+
+    const red = getColorName('#ff0000');
+    const sliders = screen.getAllByRole('slider');
+    expect(sliders).toHaveLength(3);
+    for (const slider of sliders) {
+      expect(slider.getAttribute('aria-valuetext')).toMatch(endsWithName(red));
+    }
+    expect(valueText('hue')).toBe(`hue 0, ${red}`);
+
+    const area = screen.getByRole('slider', {
+      name: 'saturation and brightness',
+    });
+    fireEvent.focus(area);
+    // Zag reads the value it last rendered, so let each step land first.
+    for (let i = 1; i <= 5; i++) {
+      fireEvent.keyDown(area, { key: 'ArrowDown', shiftKey: true });
+      await waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(i));
+    }
+
+    await waitFor(() => {
+      const next = getColorName(onValueChange.mock.lastCall?.[0] as string);
+      expect(next).not.toBe(red);
+      for (const slider of screen.getAllByRole('slider')) {
+        expect(slider.getAttribute('aria-valuetext')).toMatch(
+          endsWithName(next),
+        );
+      }
+    });
+  });
+
+  it('names the color in the OKLCH area and slider value text and follows the keyboard', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <ColorPicker
+        colorSpace="oklch"
+        format="oklch"
+        defaultValue="oklch(0.5 0.1 40)"
+        onValueChange={onValueChange}
+      />,
+    );
+    await openPanel(screen.getByRole('button', { name: /^Select color/ }));
+
+    const start = getColorName('oklch(0.5 0.1 40)');
+    expect(valueText('chroma and lightness')).toBe(
+      `chroma 0.1, lightness 0.5, ${start}`,
+    );
+    expect(valueText('hue')).toBe(`hue 40, ${start}`);
+    expect(valueText('alpha')).toBe(`alpha 1, ${start}`);
+
+    const area = screen.getByRole('slider', { name: 'chroma and lightness' });
+    for (let i = 0; i < 6; i++) {
+      fireEvent.keyDown(area, { key: 'ArrowUp', shiftKey: true });
+    }
+
+    await waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(6));
+    const next = getColorName(onValueChange.mock.lastCall?.[0] as string);
+    expect(next).not.toBe(start);
+    for (const slider of ['chroma and lightness', 'hue', 'alpha']) {
+      expect(valueText(slider)).toMatch(endsWithName(next));
+    }
+  });
+
+  it.each([
+    ['Zag', {}],
+    ['OKLCH', { colorSpace: 'oklch' as const }],
+  ])(
+    'lets colorName replace the generated name on the %s path',
+    async (_path, props) => {
+      const colorName = vi.fn((color: string) =>
+        color === '#FF0000' ? 'Brand red' : undefined,
+      );
+      render(
+        <ColorPicker
+          {...props}
+          format="hex"
+          formats={['hex']}
+          defaultValue="#ff0000"
+          colorName={colorName}
+        />,
+      );
+
+      const trigger = screen.getByRole('button', {
+        name: 'Select color. Current color: Brand red, #FF0000',
+      });
+      expect(colorName).toHaveBeenCalledWith('#FF0000');
+      await openPanel(trigger);
+
+      const sliders = screen.getAllByRole('slider');
+      expect(sliders).toHaveLength(3);
+      for (const slider of sliders) {
+        const text = slider.getAttribute('aria-valuetext') ?? '';
+        expect(text).toMatch(/, Brand red$/);
+        expect(text).not.toContain(getColorName('#ff0000'));
+      }
+    },
+  );
+
+  it('falls back to the generated name when colorName returns undefined', () => {
+    render(<ColorPicker defaultValue="#ff0000" colorName={() => undefined} />);
+
+    expect(
+      screen.getByRole('button', {
+        name: `Select color. Current color: ${getColorName('#ff0000')}, rgba(255, 0, 0, 1)`,
+      }),
+    ).toBeInTheDocument();
   });
 });
