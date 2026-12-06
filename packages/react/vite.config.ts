@@ -12,6 +12,13 @@ export default defineConfig({
       formats: ['es'],
     },
     rollupOptions: {
+      // Preserve one output file per source module so the root barrel
+      // tree-shakes: with `sideEffects: false`, a consumer bundler drops every
+      // component (and its `@zag-js/*` machine) the app never imports.
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+      },
       external: [
         /^react(?:\/.*)?$/,
         /^react-dom(?:\/.*)?$/,
