@@ -309,6 +309,9 @@
        `contrastPairs`. */
     --manti-border-contrast: var(--manti-gray-10);
     --manti-border-width: 1px;
+    /* How far a disabled mark fades when it has no neutral fill to fall back
+       to (a color swatch keeps its own color, so it can only dim). */
+    --manti-opacity-disabled: 0.5;
 
     --manti-text: var(--manti-gray-12);
     --manti-text-muted: var(--manti-gray-11);

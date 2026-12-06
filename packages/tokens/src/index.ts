@@ -808,6 +808,16 @@ export const componentTokens = {
     'area-height',
   ],
   'color-swatch': ['size', 'radius', 'border-width'],
+  'color-swatch-picker': [
+    'gap',
+    'radius',
+    'ring-width',
+    'ring-inner-width',
+    'label-gap',
+    'label-font-size',
+    'label-font-weight',
+    'label-line-height',
+  ],
   combobox: [
     'height',
     'padding-x',
