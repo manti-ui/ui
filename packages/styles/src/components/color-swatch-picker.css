@@ -33,16 +33,23 @@
     --manti-color-swatch-picker-ring-inner-width: calc(
       var(--manti-border-width) * 2
     );
+    --manti-color-swatch-picker-label-gap: var(--manti-space-2);
+    --manti-color-swatch-picker-label-font-size: var(
+      --manti-size-text,
+      var(--manti-text-sm)
+    );
+    --manti-color-swatch-picker-label-font-weight: var(--manti-weight-medium);
+    --manti-color-swatch-picker-label-line-height: var(--manti-leading-normal);
 
     display: inline-flex;
     flex-direction: column;
-    gap: var(--manti-space-2);
+    gap: var(--manti-color-swatch-picker-label-gap);
   }
 
   [data-scope='color-swatch-picker'][data-part='label'] {
-    font-size: var(--manti-size-text, var(--manti-text-sm));
-    font-weight: var(--manti-weight-medium);
-    line-height: var(--manti-leading-normal);
+    font-size: var(--manti-color-swatch-picker-label-font-size);
+    font-weight: var(--manti-color-swatch-picker-label-font-weight);
+    line-height: var(--manti-color-swatch-picker-label-line-height);
     color: var(--manti-text);
   }
 
