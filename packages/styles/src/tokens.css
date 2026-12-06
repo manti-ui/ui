@@ -302,6 +302,13 @@
 
     --manti-border: var(--manti-gray-6);
     --manti-border-strong: var(--manti-gray-7);
+    /* The edge of a mark seen only by its fill (a color swatch). WCAG 1.4.11
+       asks 3:1 against the surface, which no Radix border step (6–8) reaches,
+       so this role takes the first neutral step that clears 3:1 over every
+       neutral surface (bg, surface, raised) in both schemes. Gated in
+       `contrastPairs`. */
+    --manti-border-contrast: var(--manti-gray-10);
+    --manti-border-width: 1px;
 
     --manti-text: var(--manti-gray-12);
     --manti-text-muted: var(--manti-gray-11);
