@@ -1,12 +1,12 @@
 /**
  * Manti UI base.
  *
- * Document-level defaults that make the system feel at home. Applications opt in
- * by setting these on their shell; the `.manti-app` helper does it explicitly so
- * the system can also be scoped to a subtree.
+ * Document-level defaults that make the system feel at home. They apply only
+ * through the `.manti-app` helper: an application opts in by putting it on its
+ * shell (`<body class="manti-app">`) or on the subtree Manti should own, so a
+ * screen without it looks exactly as it did before Manti was imported.
  */
 @layer manti.base {
-  body,
   .manti-app {
     background-color: var(--manti-bg);
     /* Ambient mesh — the color the panels refract out of the deep background. */
@@ -32,9 +32,13 @@
     font-family: var(--manti-font-sans);
     font-size: var(--manti-text-base);
     line-height: var(--manti-leading-normal);
-  }
-
-  .manti-app {
+    /* Text rendering for the page Manti owns (these were the reset's `html` and
+       `body` rules, which no Manti part can match). */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    tab-size: 4;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     min-height: 100%;
   }
 
@@ -75,8 +79,11 @@
 
   /* Text selection picks up the primary accent — the one deliberate spot of
      brand colour outside the semantic variants. It paints tomato-5, the
-     selected-state step, under gray-12 text. */
-  ::selection {
+     selected-state step, under gray-12 text. It is scoped to Manti's parts and
+     the `.manti-app` subtree, so the application's own markup keeps the
+     browser highlight. Descendants are listed because a browser without
+     highlight inheritance matches `::selection` element by element. */
+  :where([data-scope], [data-scope] *, .manti-app, .manti-app *)::selection {
     background: var(--manti-selection-bg);
     color: var(--manti-selection-text);
   }

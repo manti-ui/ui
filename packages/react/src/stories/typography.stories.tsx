@@ -1,6 +1,9 @@
 import { fontSize, fontWeight } from '@manti-ui/tokens';
 import type { Story, StoryDefault } from '@ladle/react';
 
+import { Heading } from '../components/Heading/Heading.js';
+import { Text } from '../components/Text/Text.js';
+
 export default {
   title: 'Foundations/Typography',
   meta: { layout: 'fullscreen' },
@@ -18,18 +21,17 @@ const page = {
 export const Scale: Story = () => (
   <div style={page}>
     <div>
-      <h1
-        style={{
-          fontSize: 32,
-          letterSpacing: 'var(--manti-tracking-tighter)',
-        }}
+      <Heading
+        level={1}
+        size="3xl/regular"
+        style={{ letterSpacing: 'var(--manti-tracking-tighter)' }}
       >
         Type scale
-      </h1>
-      <p style={{ color: 'var(--manti-text-muted)' }}>
+      </Heading>
+      <Text emphasis="muted">
         A calm, readable scale in Inter. Sizes are exposed as{' '}
         <code>--manti-text-*</code> tokens.
-      </p>
+      </Text>
     </div>
     <div style={{ display: 'grid', gap: '0.5rem' }}>
       {Object.entries(fontSize).map(([name, value]) => (
@@ -58,7 +60,13 @@ export const Scale: Story = () => (
       ))}
     </div>
     <div>
-      <h2 style={{ fontSize: 20, marginBottom: '1rem' }}>Weights</h2>
+      <Heading
+        level={2}
+        size="xl/regular"
+        style={{ marginBottom: 'var(--manti-space-4)' }}
+      >
+        Weights
+      </Heading>
       <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
         {Object.entries(fontWeight).map(([name, value]) => (
           <span key={name} style={{ fontSize: 20, fontWeight: Number(value) }}>
