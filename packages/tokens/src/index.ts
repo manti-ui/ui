@@ -807,6 +807,7 @@ export const componentTokens = {
     'panel-width',
     'area-height',
   ],
+  'color-swatch': ['size', 'radius', 'border-width'],
   combobox: [
     'height',
     'padding-x',
@@ -1102,6 +1103,30 @@ export const contrastPairs = [
     bg: '--manti-bg',
     kind: 'ui',
     gate: false,
+    scope: 'root',
+  },
+  {
+    label: 'border-contrast / bg',
+    fg: '--manti-border-contrast',
+    bg: '--manti-bg',
+    kind: 'ui',
+    gate: true,
+    scope: 'root',
+  },
+  {
+    label: 'border-contrast / surface',
+    fg: '--manti-border-contrast',
+    bg: '--manti-surface',
+    kind: 'ui',
+    gate: true,
+    scope: 'root',
+  },
+  {
+    label: 'border-contrast / raised',
+    fg: '--manti-border-contrast',
+    bg: '--manti-surface-raised',
+    kind: 'ui',
+    gate: true,
     scope: 'root',
   },
   {

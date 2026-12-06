@@ -1,0 +1,48 @@
+/**
+ * ColorSwatch — one color shown as a named image.
+ *
+ * The root draws the edge; the fill part carries the user's color, set inline.
+ * The edge is `--manti-border-contrast`, which holds 3:1 against every neutral
+ * surface (WCAG 1.4.11), so a pale fill on a pale surface still reads as a
+ * shape. In forced colors only the fill opts out of the palette, so it keeps
+ * its real color, while the edge is drawn in `CanvasText`.
+ */
+@layer manti.components {
+  [data-scope='color-swatch'][data-part='root'] {
+    /* Component tokens (Tier 3) — public per-component override surface. Size
+       and radius follow the shared size channel (`size.css`). */
+    --manti-color-swatch-size: var(
+      --manti-size-cell,
+      var(--manti-control-height-md)
+    );
+    --manti-color-swatch-radius: var(
+      --manti-size-item-radius,
+      var(--manti-radius-sm)
+    );
+    --manti-color-swatch-border-width: var(--manti-border-width);
+
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--manti-color-swatch-size);
+    block-size: var(--manti-color-swatch-size);
+    overflow: hidden;
+    vertical-align: middle;
+    border: var(--manti-color-swatch-border-width) solid
+      var(--manti-border-contrast);
+    border-radius: var(--manti-color-swatch-radius);
+  }
+
+  [data-scope='color-swatch'][data-part='fill'] {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    forced-color-adjust: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='color-swatch'][data-part='root'] {
+      border-color: CanvasText;
+    }
+  }
+}
