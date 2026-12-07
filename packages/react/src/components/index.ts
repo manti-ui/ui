@@ -51,6 +51,21 @@ export type {
   ColorSpaceId,
 } from './ColorPicker/ColorPicker.js';
 
+export { ColorSwatch } from './ColorSwatch/ColorSwatch.js';
+export type {
+  ColorSwatchProps,
+  ColorSwatchSize,
+} from './ColorSwatch/ColorSwatch.js';
+
+export { ColorSwatchPicker } from './ColorSwatchPicker/ColorSwatchPicker.js';
+export type {
+  ColorSwatchPickerItem,
+  ColorSwatchPickerLayout,
+  ColorSwatchPickerOrientation,
+  ColorSwatchPickerProps,
+  ColorSwatchPickerSize,
+} from './ColorSwatchPicker/ColorSwatchPicker.js';
+
 export { Combobox } from './Combobox/Combobox.js';
 export type {
   ComboboxFilter,

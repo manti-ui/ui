@@ -42,6 +42,8 @@
     [data-scope='time-picker'][data-part='positioner'],
     [data-scope='color-picker'][data-part='root'],
     [data-scope='color-picker'][data-part='positioner'],
+    [data-scope='color-swatch'][data-part='root'],
+    [data-scope='color-swatch-picker'][data-part='root'],
     [data-scope='toggle-group'][data-part='root']
   )[data-size='sm'] {
     --manti-size-text: var(--manti-text-xs);
@@ -82,6 +84,8 @@
     [data-scope='time-picker'][data-part='positioner'],
     [data-scope='color-picker'][data-part='root'],
     [data-scope='color-picker'][data-part='positioner'],
+    [data-scope='color-swatch'][data-part='root'],
+    [data-scope='color-swatch-picker'][data-part='root'],
     [data-scope='toggle-group'][data-part='root']
   )[data-size='md'] {
     --manti-size-text: var(--manti-text-sm);
@@ -122,6 +126,8 @@
     [data-scope='time-picker'][data-part='positioner'],
     [data-scope='color-picker'][data-part='root'],
     [data-scope='color-picker'][data-part='positioner'],
+    [data-scope='color-swatch'][data-part='root'],
+    [data-scope='color-swatch-picker'][data-part='root'],
     [data-scope='toggle-group'][data-part='root']
   )[data-size='lg'] {
     --manti-size-text: var(--manti-text-base);
