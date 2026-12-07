@@ -33,6 +33,10 @@
       "development": "./src/index.css",
       "default": "./dist/index.css"
     },
+    "./reset.css": {
+      "development": "./src/reset-global.css",
+      "default": "./dist/reset.css"
+    },
     "./tokens.css": {
       "development": "./src/tokens.css",
       "default": "./dist/tokens.css"
@@ -65,6 +69,7 @@
         "import": "./dist/index.js"
       },
       "./index.css": "./dist/index.css",
+      "./reset.css": "./dist/reset.css",
       "./tokens.css": "./dist/tokens.css",
       "./tailwind.css": "./dist/tailwind.css",
       "./tailwind-theme.css": "./dist/tailwind-theme.css",

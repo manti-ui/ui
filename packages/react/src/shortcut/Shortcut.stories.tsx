@@ -8,6 +8,7 @@ import { Button } from '../components/Button/Button.js';
 import { Card } from '../components/Card/Card.js';
 import { Dialog } from '../components/Dialog/Dialog.js';
 import { Input } from '../components/Input/Input.js';
+import { Text } from '../components/Text/Text.js';
 
 export default {
   title: 'Primitives/useShortcut',
@@ -57,9 +58,9 @@ export const Global: Story = () => {
           Search… <Combo>mod+k</Combo>
         </Button>
       </div>
-      <p style={muted}>
+      <Text size="sm" emphasis="muted">
         Press <Combo>⌘K</Combo> / <Combo>Ctrl+K</Combo> anywhere on the page.
-      </p>
+      </Text>
       <Dialog
         open={open}
         onOpenChange={setOpen}
@@ -88,10 +89,10 @@ export const Scoped: Story = () => {
       <div ref={ref} tabIndex={-1} style={{ outline: 'none' }}>
         <Card elevated style={{ padding: 'var(--manti-space-5)', ...stack }}>
           <strong>Editor region</strong>
-          <p style={muted}>
+          <Text size="sm" emphasis="muted">
             Click here to focus, then press <Combo>⌘S</Combo> /{' '}
             <Combo>Ctrl+S</Combo> to save.
-          </p>
+          </Text>
           <div style={row}>
             <Badge variant={saves > 0 ? 'primary' : 'secondary'}>
               {saves > 0 ? `Saved ×${saves}` : 'Not saved'}
@@ -99,9 +100,9 @@ export const Scoped: Story = () => {
           </div>
         </Card>
       </div>
-      <p style={muted}>
+      <Text size="sm" emphasis="muted">
         Focus outside the card and ⌘S falls through to the browser instead.
-      </p>
+      </Text>
     </div>
   );
 };
@@ -123,10 +124,10 @@ export const Multiple: Story = () => {
         <Combo>mod+/</Combo>
         <Combo>g d</Combo>
       </div>
-      <p style={muted}>
+      <Text size="sm" emphasis="muted">
         Try each combo. For the sequence, press <Combo>g</Combo> then{' '}
         <Combo>d</Combo> within a second.
-      </p>
+      </Text>
       <Card
         style={{
           padding: 'var(--manti-space-4)',
@@ -176,10 +177,10 @@ export const FormGuard: Story = () => {
           Submitted ×{count}
         </Badge>
       </div>
-      <p style={muted}>
+      <Text size="sm" emphasis="muted">
         <Combo>mod+enter</Combo> fires even from inside the field because this
         binding sets <code>enableOnFormElements</code>.
-      </p>
+      </Text>
     </div>
   );
 };
