@@ -1,5 +1,19 @@
 # @manti-ui/folds
 
+## 0.15.0
+
+### Minor Changes
+
+- [#212](https://github.com/manti-ui/ui/pull/212) [`a971403`](https://github.com/manti-ui/ui/commit/a97140346e09e69ac5a6cb14123035ab1d264087) Thanks [@tutkuofnight](https://github.com/tutkuofnight)! - Move `DataTable` out of the `@manti-ui/react` root barrel to `@manti-ui/react/data-table` and move `table` out of the `@manti-ui/folds` root barrel to `@manti-ui/folds/table`. `@tanstack/react-table` and `@tanstack/table-core` are now optional peer dependencies instead of direct dependencies, so apps that do not render `DataTable` install no TanStack package.
+
+  Migration: change `import { DataTable } from '@manti-ui/react'` to `import { DataTable } from '@manti-ui/react/data-table'` (and `import { table } from '@manti-ui/folds/table'` if using `@manti-ui/folds` directly), and install `@tanstack/react-table`.
+
+- [#211](https://github.com/manti-ui/ui/pull/211) [`46d565f`](https://github.com/manti-ui/ui/commit/46d565fdd3fc84b51c66670567b8687e1383582c) Thanks [@tutkuofnight](https://github.com/tutkuofnight)! - Add `getColorName`, an English port of React Aria's color description (`"dark vibrant blue"`, `"vibrant red, 80% transparent"`) over the OKLCH helpers, and ship its Apache-2.0 license and notice in `THIRD_PARTY_NOTICES.md`.
+
+### Patch Changes
+
+- [#212](https://github.com/manti-ui/ui/pull/212) [`a971403`](https://github.com/manti-ui/ui/commit/a97140346e09e69ac5a6cb14123035ab1d264087) Thanks [@tutkuofnight](https://github.com/tutkuofnight)! - Build `@manti-ui/react` and `@manti-ui/folds` as preserved modules: `dist/` now holds one JS file per source module and `dist/index.js` re-exports from them, so a consumer bundler tree-shakes the root barrel. `import { Kbd } from '@manti-ui/react'` drops from about 23 KB gzip to under 1 KB, and a component pulls in only the `@zag-js/*` machine it uses. The public exports and the `@manti-ui/react/shortcut` entry are unchanged.
+
 ## 0.14.0
 
 ### Minor Changes

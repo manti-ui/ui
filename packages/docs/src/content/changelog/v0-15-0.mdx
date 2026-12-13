@@ -1,0 +1,187 @@
+---
+title: v0.15.0
+slug: /changelog/v0.15.0
+group: Changelog
+order: 1
+date: '2026-12-14'
+description: Granular tree-shakeable JS and per-component CSS with optional TanStack, scoped CSS resets, Radix tomato primary, ColorSwatchPicker, Button and Badge appearance axis, rich options, and Menu upgrades.
+---
+
+---
+
+# v0.15.0
+
+_Released 2026-12-14._
+
+## Granular packaging, tree-shaking, and optional TanStack
+
+`@manti-ui/react` and `@manti-ui/folds` now build with preserved ES modules:
+`dist/` ships one file per source module and `dist/index.js` re-exports from
+them. Consumer bundlers tree-shake the root barrel automatically, so
+`import { Kbd } from '@manti-ui/react'` drops from about 23 KB gzip to under
+1 KB, and each component pulls in only the `@zag-js/*` machine it uses.
+
+`@manti-ui/styles` now ships `@manti-ui/styles/base.css` alongside 58
+per-component stylesheets at `@manti-ui/styles/components/<name>.css`. Import
+`base.css` once (layer order, scoped reset, tokens, page defaults, shared size
+channel, control defaults, and motion tiers) followed by only the components
+your app renders. `@manti-ui/styles/index.css` continues to ship the full
+stylesheet unchanged.
+
+`DataTable` moves out of the root barrel to `@manti-ui/react/data-table` (and
+`table` to `@manti-ui/folds/table`). `@tanstack/react-table` and
+`@tanstack/table-core` are now optional peer dependencies instead of direct
+dependencies, so apps that do not render `DataTable` install no TanStack
+package.
+
+```tsx
+// Before
+import { DataTable } from '@manti-ui/react';
+
+// After (also install @tanstack/react-table)
+import { DataTable } from '@manti-ui/react/data-table';
+```
+
+Per-entry `size-limit` budgets now run in CI to guard both JS tree-shaking and
+per-component CSS footprint (`#124`, `#200`–`#204`).
+
+## Scoped CSS reset and `.manti-app`
+
+Manti's CSS no longer restyles the application's own markup (`#198`). The reset
+in `index.css` and `base.css` is now scoped to Manti's parts and what renders
+inside them (`:where([data-scope], [data-scope] *)`), so a non-Manti `<canvas>`,
+`<img>`, `<svg>`, heading, link, or button keeps its browser defaults.
+
+Page defaults (background, ambient mesh, text color, font, and text rendering)
+apply only through `.manti-app`, with no bare `body` rule, and the selection
+color is scoped to Manti's parts and `.manti-app`.
+
+**Migration:**
+
+- Add `.manti-app` to your app shell (for example `<body class="manti-app">`) to
+  keep Manti's page background, font, and selection color.
+- If you want the previous global reset across every element, import the opt-in
+  entry after `index.css`:
+
+```ts
+import '@manti-ui/styles/index.css';
+import '@manti-ui/styles/reset.css';
+```
+
+## Primary moves to Radix `tomato` through `--manti-accent-*`
+
+The default primary accent switches from Radix `orange` to Radix `tomato`
+(`#196`). `@manti-ui/tokens` adds `tomato` to `colorScales` and `tomatoA` to
+`alphaScales`, `@manti-ui/styles` generates `--manti-tomato-1`…`12`,
+`--manti-tomato-a1`…`a12`, and Tailwind `tomato-*` utilities, and Oklava's
+default primary starts on `tomato`. The `orange` scale stays generated and
+available.
+
+The `primary` variant, `--manti-accent-fill`, and `--manti-selection-bg` now
+route through a public 12-step `--manti-accent-1`…`--manti-accent-12` alias ramp
+and `--manti-accent-ink` (`accentTokens` and `MantiAccentToken` in
+`@manti-ui/tokens`), and shipped presets override `--manti-accent-*` directly
+instead of rewriting `[data-variant='primary']` (`#146`).
+
+## `ColorSwatch`, `ColorSwatchPicker`, and color names
+
+- **`getColorName` (`@manti-ui/folds`):** English color descriptions over OKLCH
+  (for example `"dark vibrant blue"` or `"vibrant red, 80% transparent"`),
+  ported from React Aria with its Apache-2.0 notice in `THIRD_PARTY_NOTICES.md`.
+- **`ColorSwatch`:** a named swatch (`role="img"`,
+  `aria-roledescription="color swatch"`) whose edge uses the new
+  `--manti-border-contrast` role gated at 3:1 against neutral surfaces, with
+  forced-colors support and public `--manti-color-swatch-*` tokens.
+- **`ColorSwatchPicker`:** a single-select listbox of `ColorSwatch` options on
+  Zag's `listbox` machine, supporting `layout="grid"` (with `columns`) and
+  `layout="stack"`, color-name typeahead, and a border-only two-ring selected
+  cue (`#157`, `#206`–`#209`).
+- **`ColorPicker`:** announces the color name in its trigger label and appends
+  it to the area and channel sliders' `aria-valuetext`, with a `colorName` prop
+  to supply your own.
+
+## Hue (`variant`) vs emphasis (`appearance`) on `Button` and `Badge`
+
+Hue and emphasis are now separate props on `Button` and `Badge` (`#121`):
+
+- `Button` accepts `appearance?: 'solid' | 'soft' | 'outline' | 'ghost' | 'link'`
+  (default `'solid'`).
+- `Badge` accepts `appearance?: 'solid' | 'soft' | 'outline'` (default `'solid'`
+  when a hue `variant` is set, `'soft'` when omitted) and custom `string & {}`
+  `variant` names alongside built-in hues.
+
+Every treatment resolves from `[data-appearance]` using `--variant-*` tokens
+alone, so any built-in hue or custom `[data-variant='<name>']` block works
+across every appearance with no extra component CSS.
+
+```tsx
+<Button variant="danger" appearance="outline">
+  Delete
+</Button>
+<Badge variant="success" appearance="soft">
+  Live
+</Badge>
+```
+
+**Backward-compatible aliases (removed in 1.0):** legacy emphasis values on
+`variant` (`secondary` → `appearance="soft"`, `tertiary` → `appearance="ghost"`,
+`outline` → `appearance="outline"`, `link` → `appearance="link"` on `Button`;
+`secondary` → `appearance="soft"`, `outline` → `appearance="outline"` on
+`Badge`) keep rendering identically when `appearance` is omitted and warn once
+per alias in development.
+
+## Rich options and groups in `Select`, `Combobox`, and `Listbox`
+
+`Select`, `Combobox`, and `Listbox` now accept `label: ReactNode` with a
+required `textValue: string` whenever `label` is not a string, alongside generic
+item types (`TItem`) (`#117`). Typeahead, filtering, selection sync, chips,
+hidden `<option>` text, and accessible names read `textValue ?? label`, while
+`item-text` lays out rich rows cleanly.
+
+`Combobox` also adds item groups via `ComboboxItem.group` and `groups`
+(`ComboboxGroup[]`), rendering each named group as `role="group"` labelled by
+its heading in declared order with `maxVisibleItems` slicing in group order
+(`#143`).
+
+## `Menu` and `ContextMenu` upgrades
+
+- **Link items (`#118`):** action items accept `href`, `target`, and `rel` for
+  plain `<a>` roots or polymorphic `as` for router `Link` components, with Zag's
+  `navigate` wired so keyboard `Enter` follows the link and closes the menu
+  while preserving unmodified middle-click and Cmd/Ctrl-click behavior.
+- **Footer slot (`#134`):** a new `footer?: ReactNode` prop renders non-command
+  controls (such as a theme `SegmentedControl`) inside the floating panel
+  outside `role="menu"`, so arrow keys and typeahead stay on commands while Tab
+  moves into the footer and footer interactions keep the menu open.
+- **Radio highlight & scrolling (`#148`):** radio menus now open at their
+  checked option and scroll it into view on both keyboard and pointer opens.
+  Both components expose `highlightedValue`, `defaultHighlightedValue`, and
+  `onHighlightChange`, and `menu.css` adds `--manti-menu-max-height` (`18rem`)
+  for clean vertical scrolling.
+
+## Smaller changes
+
+- **RadioGroup (`#119`):** per-item `description` (linked via
+  `aria-describedby`), optional decorative `icon`, and a selectable
+  `layout="card"` grid driven by `--manti-radio-group-columns`.
+- **Button (`#133`, `#122`):** labels now wrap onto centered lines by default
+  for 320px viewports and 200% zoom, with `noWrap` as the single-line escape
+  hatch and `--manti-button-padding-y`. Adds a Button-only `xs` size
+  (`--manti-control-height-xs: 1.5rem`) and reliable two-axis centering for
+  `iconOnly` buttons at `xs`, `sm`, `md`, and `lg`.
+- **Typography (`#135`):** adds `6xl`–`9xl` display stops (`--manti-text-6xl`…
+  `--manti-text-9xl` and the Tailwind bridge) across `Text` and `Heading`, plus
+  `textStyle="label"` on `Text` for uppercase, widest-tracked labels.
+- **TreeView (`#138`):** widens `TreeNode.label` to `ReactNode` (with
+  `textValue` for typeahead) and adds an `end` render prop linked to its row via
+  `aria-describedby`.
+- **Splitter (`#141`):** adds `getTriggerProps(id)` merged onto each resize
+  trigger via `mergeProps` so consumers can adjust `tabIndex`, refs, labels, or
+  event handlers per divider.
+- **SegmentedControl (`#136`):** `--manti-segmented-control-height` now defaults
+  to the shared `--manti-size-control-height` channel on the `root` part.
+- **ColorPicker (`#214`):** fixed hue slider keyboard stepping in `rgba` and
+  `hex` formats so channel parsing no longer throws.
+- **Tarball cleanup:** excluded `*.test.ts` and `*.test.tsx` from the
+  `@manti-ui/react` and `@manti-ui/oklava` declaration builds so `*.test.d.ts*`
+  files no longer ship in the published npm packages.

@@ -1,5 +1,18 @@
 # @manti-ui/oklava
 
+## 0.15.0
+
+### Patch Changes
+
+- [#224](https://github.com/manti-ui/ui/pull/224) [`9d1b76d`](https://github.com/manti-ui/ui/commit/9d1b76d4169e0145b583a0a2f2e16c549ce883ad) Thanks [@tutkuofnight](https://github.com/tutkuofnight)! - Add a Button-only `xs` size (`--manti-control-height-xs: 1.5rem`, exposed in `@manti-ui/tokens`, regenerated into `@manti-ui/styles`, mirrored in Oklava density output and the Tailwind bridge, and resolved through a button-scoped `xs` block in `size.css`) and centre `iconOnly` buttons reliably on both axes at `xs`, `sm`, `md`, and `lg` via explicit square dimensions, grid centering on `[data-part='label']`, and `line-height: var(--manti-leading-none)`.
+
+- [#196](https://github.com/manti-ui/ui/pull/196) [`7b9a508`](https://github.com/manti-ui/ui/commit/7b9a508d6ace6dcfcc7734c42804b6624dc57b25) Thanks [@tutkuofnight](https://github.com/tutkuofnight)! - The default primary is now Radix `tomato` instead of Radix `orange`. `@manti-ui/tokens` adds the `tomato` scale to `colorScales` and `tomatoA` to `alphaScales`, and the default `manti` preset names `tomato` as its primary. `@manti-ui/styles` generates `--manti-tomato-1…12` and `--manti-tomato-a1…a12`, points the `primary` variant, `--manti-accent-fill` and `--manti-selection-bg` at the tomato steps, adds the Tailwind `tomato-*` utilities and moves `primary-*` onto tomato. Oklava's primary picker now starts on tomato. The `orange` scale is still generated and available, so `--manti-orange-*` and `bg-orange-*` keep working.
+
+- Updated dependencies [[`65b9cb6`](https://github.com/manti-ui/ui/commit/65b9cb6250add1ff9495bdae8873027d6b2f64ba), [`9d1b76d`](https://github.com/manti-ui/ui/commit/9d1b76d4169e0145b583a0a2f2e16c549ce883ad), [`46d565f`](https://github.com/manti-ui/ui/commit/46d565fdd3fc84b51c66670567b8687e1383582c), [`46d565f`](https://github.com/manti-ui/ui/commit/46d565fdd3fc84b51c66670567b8687e1383582c), [`d894f35`](https://github.com/manti-ui/ui/commit/d894f3534ea6c5d4d6825b17c9a77072e52f6fa1), [`a971403`](https://github.com/manti-ui/ui/commit/a97140346e09e69ac5a6cb14123035ab1d264087), [`63ac417`](https://github.com/manti-ui/ui/commit/63ac417fab27508f61715663920f49cfa5d6ef20), [`8e3a980`](https://github.com/manti-ui/ui/commit/8e3a9801b7115d44359b29fd5a156f00362fb148), [`41bad4e`](https://github.com/manti-ui/ui/commit/41bad4e0aef7786da0e0593d2c24ad23541b892d), [`a971403`](https://github.com/manti-ui/ui/commit/a97140346e09e69ac5a6cb14123035ab1d264087), [`6af652a`](https://github.com/manti-ui/ui/commit/6af652aa881363d82cd3352c43644cf197666db8), [`7b9a508`](https://github.com/manti-ui/ui/commit/7b9a508d6ace6dcfcc7734c42804b6624dc57b25), [`62d23c7`](https://github.com/manti-ui/ui/commit/62d23c7170e76c3246a91c0b4d1bdbe833668fbc), [`46d565f`](https://github.com/manti-ui/ui/commit/46d565fdd3fc84b51c66670567b8687e1383582c), [`913b440`](https://github.com/manti-ui/ui/commit/913b440d8c542f608b994e70509189541e9c18ab), [`bc6a5bf`](https://github.com/manti-ui/ui/commit/bc6a5bf7e61d7c3c1c18b84a69faa91918d9c793), [`6359b35`](https://github.com/manti-ui/ui/commit/6359b35c06056938065b61341f252ba8926baa95), [`1affc51`](https://github.com/manti-ui/ui/commit/1affc510f2f20cf0e2b83a947a00e36cf85fdc74), [`a971403`](https://github.com/manti-ui/ui/commit/a97140346e09e69ac5a6cb14123035ab1d264087), [`98b8d06`](https://github.com/manti-ui/ui/commit/98b8d067961e666edfb642cb0e4b47cfffe4f8f3), [`5bc59d4`](https://github.com/manti-ui/ui/commit/5bc59d49af60386f355d4ed8b5fad786ea20f77f), [`4d60f73`](https://github.com/manti-ui/ui/commit/4d60f73dbd0c319c6afbaaa523202392fb1d88a5)]:
+  - @manti-ui/tokens@0.15.0
+  - @manti-ui/styles@0.15.0
+  - @manti-ui/react@0.15.0
+
 ## 0.14.0
 
 ### Minor Changes
