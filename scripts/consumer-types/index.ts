@@ -3,8 +3,10 @@
 // under NodeNext resolution and once under Bundler resolution. Import a named
 // export from every typed entry in the packages' `exports` maps.
 import {
+  accentTokens,
   mantiTokens,
   radixScales,
+  type MantiAccentToken,
   type MantiRadixScale,
   type MantiVariant,
 } from '@manti-ui/tokens';
@@ -14,6 +16,7 @@ import { Button, type ButtonProps } from '@manti-ui/react';
 import { useShortcut, type ShortcutMap } from '@manti-ui/react/shortcut';
 import { Oklava, type OklavaProps } from '@manti-ui/oklava';
 
+const accentToken: MantiAccentToken = '--manti-accent-9';
 const variant: MantiVariant = 'primary';
 const scale: MantiRadixScale = 'violet';
 const buttonProps: ButtonProps = { variant };
@@ -21,6 +24,7 @@ const shortcuts: ShortcutMap = {};
 const oklavaProps: OklavaProps = {};
 
 export const consumed = [
+  accentTokens[accentToken],
   mantiTokens,
   radixScales[scale].gray,
   mantiTokenContract,

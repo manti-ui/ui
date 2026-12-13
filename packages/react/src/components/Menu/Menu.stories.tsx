@@ -153,6 +153,7 @@ export const WithoutTrigger: Story<MenuProps> = (args) => {
         <Card.Body
           style={{
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 'var(--manti-space-3)',

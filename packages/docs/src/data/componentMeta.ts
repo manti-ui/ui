@@ -49,6 +49,13 @@ const inlineMeta: Record<string, ComponentMeta> = {
         description: 'Render as a square icon button. Provide an aria-label.',
       },
       {
+        name: 'noWrap',
+        type: 'boolean',
+        default: 'false',
+        description:
+          'Keep the label on a single line instead of wrapping when space is tight.',
+      },
+      {
         name: 'leadingIcon',
         type: 'ReactNode',
         description: 'Content placed before the label.',

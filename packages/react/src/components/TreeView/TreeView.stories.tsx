@@ -3,7 +3,9 @@ import type { Story, StoryDefault } from '@ladle/react';
 
 import { TreeView } from './TreeView.js';
 import type { TreeNode, TreeViewProps } from './TreeView.js';
+import { Badge } from '../Badge/Badge.js';
 import { Button } from '../Button/Button.js';
+import { Input } from '../Input/Input.js';
 import { Text } from '../Text/Text.js';
 
 const tree: TreeNode[] = [
@@ -154,5 +156,214 @@ export const Controlled: Story<TreeViewProps> = (args) => {
   );
 };
 Controlled.args = {
+  defaultExpandedValue: undefined,
+};
+
+const statusItems: TreeNode[] = [
+  {
+    value: 'queue',
+    label: 'Active queue',
+    children: [
+      {
+        value: 'build',
+        label:
+          '#253 Fix the intermittent build failure on release verification runners',
+      },
+      { value: 'tokens', label: '#248 Audit component token coverage' },
+    ],
+  },
+  {
+    value: 'shipped',
+    label: 'Shipped',
+    children: [
+      { value: 'controlled', label: '#137 Controlled expansion and selection' },
+    ],
+  },
+  { value: 'notes', label: 'Release notes' },
+];
+
+const statusEnd = (node: TreeNode) => {
+  switch (node.value) {
+    case 'queue':
+      return (
+        <Badge size="sm" variant="secondary">
+          2 open
+        </Badge>
+      );
+    case 'build':
+      return (
+        <Badge size="sm" variant="primary" dot>
+          waiting on you
+        </Badge>
+      );
+    case 'tokens':
+      return 'in review';
+    case 'shipped':
+      return '1 done';
+    case 'controlled':
+      return (
+        <Badge size="sm" variant="success">
+          merged
+        </Badge>
+      );
+    default:
+      return null;
+  }
+};
+
+/**
+ * Trailing status rendered through `end` for both branches and leaves. Each
+ * status stays pinned to the trailing edge when a long title truncates, and is
+ * linked to its row via `aria-describedby` so screen readers announce it as
+ * the row's description.
+ */
+export const WithEndSlot: Story<TreeViewProps> = (args) => (
+  <div style={{ maxWidth: 'calc(var(--manti-space-16) * 7)' }}>
+    <TreeView {...args} />
+  </div>
+);
+WithEndSlot.args = {
+  items: statusItems,
+  label: 'Work queue',
+  icon: (_node, { isBranch }) => (isBranch ? folder : file),
+  end: statusEnd,
+  defaultExpandedValue: ['queue', 'shipped'],
+  defaultSelectedValue: ['tokens'],
+};
+
+interface EditableEntry {
+  value: string;
+  name: string;
+  children?: EditableEntry[];
+}
+
+const initialEntries: EditableEntry[] = [
+  {
+    value: 'recipes',
+    name: 'recipes',
+    children: [
+      { value: 'manti', name: 'manti.md' },
+      { value: 'momo', name: 'momo.md' },
+      { value: 'pelmeni', name: 'pelmeni.md' },
+    ],
+  },
+  { value: 'README', name: 'README.md' },
+];
+
+const renameEntry = (
+  entries: EditableEntry[],
+  target: string,
+  nextName: string,
+): EditableEntry[] =>
+  entries.map((entry) => ({
+    ...entry,
+    name: entry.value === target ? nextName : entry.name,
+    children: entry.children
+      ? renameEntry(entry.children, target, nextName)
+      : undefined,
+  }));
+
+/**
+ * `TreeNode.label` accepts any `ReactNode` paired with `textValue` for
+ * typeahead, allowing an inline input to edit a row in place while the rest of
+ * the tree remains intact.
+ */
+export const InlineEdit: Story<TreeViewProps> = (args) => {
+  const [entries, setEntries] = useState<EditableEntry[]>(initialEntries);
+  const [editing, setEditing] = useState<string | null>('manti');
+  const [draft, setDraft] = useState<string>('manti.md');
+
+  const commit = () => {
+    if (editing == null) return;
+    const trimmed = draft.trim();
+    if (trimmed.length > 0) {
+      setEntries((prev) => renameEntry(prev, editing, trimmed));
+    }
+    setEditing(null);
+  };
+
+  const cancel = () => {
+    setEditing(null);
+  };
+
+  const startEdit = (value: string, name: string) => {
+    setEditing(value);
+    setDraft(name);
+  };
+
+  const toTreeNodes = (list: EditableEntry[]): TreeNode[] =>
+    list.map((entry) => ({
+      value: entry.value,
+      textValue: entry.name,
+      label:
+        editing === entry.value ? (
+          <Input
+            size="sm"
+            fullWidth
+            value={draft}
+            aria-label={`Rename ${entry.name}`}
+            onChange={(event) => setDraft(event.target.value)}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                commit();
+              } else if (event.key === 'Escape') {
+                event.preventDefault();
+                cancel();
+              }
+            }}
+          />
+        ) : (
+          entry.name
+        ),
+      children: entry.children ? toTreeNodes(entry.children) : undefined,
+    }));
+
+  const mantiName =
+    entries[0]?.children?.find((entry) => entry.value === 'manti')?.name ??
+    'manti.md';
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--manti-space-3)',
+        maxWidth: 'calc(var(--manti-space-16) * 6)',
+      }}
+    >
+      <div style={{ display: 'flex', gap: 'var(--manti-space-2)' }}>
+        {editing == null ? (
+          <Button size="sm" onClick={() => startEdit('manti', mantiName)}>
+            Edit {mantiName}
+          </Button>
+        ) : (
+          <>
+            <Button size="sm" onClick={commit}>
+              Save
+            </Button>
+            <Button size="sm" variant="secondary" onClick={cancel}>
+              Cancel
+            </Button>
+          </>
+        )}
+      </div>
+      <TreeView
+        {...args}
+        items={toTreeNodes(entries)}
+        icon={(_node, { isBranch }) => (isBranch ? folder : file)}
+        end={(node) => (editing === node.value ? 'editing' : null)}
+        defaultExpandedValue={['recipes']}
+      />
+      <Text size="sm" emphasis="muted">
+        Press Enter to save or Escape to cancel. Keyboard typeahead continues to
+        match each node&apos;s textValue.
+      </Text>
+    </div>
+  );
+};
+InlineEdit.args = {
+  label: 'Cookbook',
   defaultExpandedValue: undefined,
 };

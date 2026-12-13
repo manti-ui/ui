@@ -62,6 +62,14 @@ export const Provider: GlobalProvider = ({
     document.documentElement.dataset.radius = radius;
   }, [radius]);
 
+  // Manti's page defaults (font, text color, text rendering, selection color)
+  // apply only through `.manti-app`, so the story document opts in on <body>.
+  // A story that shows a page without them sets `meta.mantiApp: false`.
+  const mantiApp = storyMeta?.mantiApp !== false;
+  useEffect(() => {
+    document.body.classList.toggle('manti-app', mantiApp);
+  }, [mantiApp]);
+
   return (
     <div className="manti-ladle-layout" data-layout={layout}>
       {children}

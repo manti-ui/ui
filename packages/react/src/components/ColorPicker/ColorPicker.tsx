@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { colorPicker } from '@manti-ui/folds';
 import type { ColorSpaceId } from '@manti-ui/folds';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -77,6 +77,39 @@ const toMachineFormat = (format: ColorPickerFormat): MachineColorFormat =>
   format === 'hsla' || format === 'hsba' ? format : 'rgba';
 
 type ZagColor = ReturnType<typeof colorPicker.parse>;
+
+const stepHueFromKey = (
+  color: ZagColor,
+  machineFormat: MachineColorFormat,
+  key: string,
+  shiftKey: boolean,
+): ZagColor | null => {
+  const hueColor = color.toFormat(machineFormat === 'hsla' ? 'hsla' : 'hsba');
+  const range = hueColor.getChannelRange('hue');
+  const step = (shiftKey ? 10 : 1) * range.step;
+  switch (key) {
+    case 'ArrowRight':
+    case 'Right':
+    case 'ArrowUp':
+    case 'Up':
+      return hueColor.incrementChannel('hue', step) as ZagColor;
+    case 'ArrowLeft':
+    case 'Left':
+    case 'ArrowDown':
+    case 'Down':
+      return hueColor.decrementChannel('hue', step) as ZagColor;
+    case 'PageUp':
+      return hueColor.incrementChannel('hue', range.pageSize) as ZagColor;
+    case 'PageDown':
+      return hueColor.decrementChannel('hue', range.pageSize) as ZagColor;
+    case 'Home':
+      return hueColor.withChannelValue('hue', range.minValue) as ZagColor;
+    case 'End':
+      return hueColor.withChannelValue('hue', range.maxValue) as ZagColor;
+    default:
+      return null;
+  }
+};
 
 const toRgbColor = (color: ZagColor): RgbColor => {
   const rgba = color.toFormat('rgba');
@@ -291,6 +324,33 @@ function LegacyColorPicker({
     );
   };
 
+  // Zag 1.x hue-slider key actions read the raw `value` instead of `areaValue`,
+  // which throws on `rgba`. Step hue in HSB/HSL and commit through `setValue`.
+  const rawHueThumbProps = api.getChannelSliderThumbProps({ channel: 'hue' });
+  const isHueThumbDisabled =
+    Boolean(disabled) ||
+    (rawHueThumbProps['aria-disabled'] !== undefined &&
+      rawHueThumbProps['aria-disabled'] !== false &&
+      rawHueThumbProps['aria-disabled'] !== 'false');
+  const hueThumbProps = {
+    ...rawHueThumbProps,
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.defaultPrevented || isHueThumbDisabled) return;
+      const next = stepHueFromKey(
+        api.value,
+        machineFormat,
+        event.key,
+        event.shiftKey,
+      );
+      if (next) {
+        event.preventDefault();
+        api.setValue(next);
+        return;
+      }
+      rawHueThumbProps.onKeyDown?.(event);
+    },
+  };
+
   return (
     <div
       {...api.getRootProps()}
@@ -325,7 +385,7 @@ function LegacyColorPicker({
             <div data-part="sliders">
               <div {...api.getChannelSliderProps({ channel: 'hue' })}>
                 <div {...api.getChannelSliderTrackProps({ channel: 'hue' })} />
-                <div {...api.getChannelSliderThumbProps({ channel: 'hue' })} />
+                <div {...hueThumbProps} />
               </div>
               <div {...api.getChannelSliderProps({ channel: 'alpha' })}>
                 <div {...api.getTransparencyGridProps()} />
