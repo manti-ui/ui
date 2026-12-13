@@ -39,4 +39,49 @@ describe('Button', () => {
     fireEvent.click(link);
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it('wraps by default and exposes data-no-wrap only when noWrap is true', () => {
+    const { rerender } = render(<Button>Mark Ada paid me</Button>);
+    const button = screen.getByRole('button', { name: 'Mark Ada paid me' });
+    expect(button).not.toHaveAttribute('data-no-wrap');
+
+    rerender(<Button noWrap>Mark Ada paid me</Button>);
+    expect(button).toHaveAttribute('data-no-wrap', 'true');
+
+    rerender(<Button noWrap={false}>Mark Ada paid me</Button>);
+    expect(button).not.toHaveAttribute('data-no-wrap');
+  });
+
+  it('marks iconOnly buttons and keeps wrapped label content in the DOM while loading', () => {
+    const { rerender } = render(
+      <Button iconOnly aria-label="More options">
+        <span aria-hidden="true">⋯</span>
+      </Button>,
+    );
+    const iconButton = screen.getByRole('button', { name: 'More options' });
+    expect(iconButton).toHaveAttribute('data-icon-only', 'true');
+
+    rerender(<Button loading>Mark Ada paid me for this month</Button>);
+    const loadingButton = screen.getByRole('button', {
+      name: 'Mark Ada paid me for this month',
+    });
+    expect(loadingButton).toHaveAttribute('data-loading', 'true');
+    expect(loadingButton).toHaveAttribute('aria-busy', 'true');
+    expect(
+      loadingButton.querySelector('[data-part="spinner"]'),
+    ).toBeInTheDocument();
+    expect(
+      loadingButton.querySelector('[data-part="label"]'),
+    ).toHaveTextContent('Mark Ada paid me for this month');
+  });
+
+  it('renders link variant with its data-variant attribute', () => {
+    render(
+      <Button as="a" variant="link" href="https://manti.design">
+        manti.design
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'manti.design' });
+    expect(link).toHaveAttribute('data-variant', 'link');
+  });
 });

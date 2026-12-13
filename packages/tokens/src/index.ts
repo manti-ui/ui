@@ -814,6 +814,7 @@ export const componentTokens = {
     'radius',
     'height',
     'padding-x',
+    'padding-y',
     'font-size',
     'gap',
     'cursor',
