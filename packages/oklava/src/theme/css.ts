@@ -153,7 +153,7 @@ export function buildThemeCss(
   }
   if (config.textBase !== d.textBase) {
     root.push(
-      '  /* Type scale root: xs…5xl are calc() multiples of this. */',
+      '  /* Type scale root: xs…9xl are calc() multiples of this. */',
       `  --manti-text-base: ${num(config.textBase)}rem;`,
     );
   }

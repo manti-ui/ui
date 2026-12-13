@@ -22,8 +22,9 @@ list. The styling stays identical; only the semantics change.
 ## Size and weight
 
 `size` selects a stop on the same scale the tokens expose, from `xs` through
-`5xl`. Line height and tracking tighten automatically as the size grows, because
-body leading on a display size reads as loose rather than generous.
+`9xl` (`6xl`–`9xl` continue the scale for display sizes). Line height and
+tracking tighten automatically as the size grows, because body leading on a
+display size reads as loose rather than generous.
 
 <Demo name="typography/text-sizes" />
 
@@ -35,7 +36,7 @@ Weight rides the same prop, after a slash:
 ```
 
 The two halves are not equivalent. Writing the stop alone leaves the weight to
-the stylesheet, so a consumer who decides that `lg` means semibold in *their*
+the stylesheet, so a consumer who decides that `lg` means semibold in _their_
 system says it once in CSS instead of at every call site:
 
 ```css
@@ -45,6 +46,14 @@ system says it once in CSS instead of at every call site:
 ```
 
 Spelling out `lg/regular` overrides that again at the call site.
+
+## Text style
+
+`textStyle` applies a named typographic treatment orthogonal to `size`,
+`emphasis`, and `variant`. `textStyle="label"` renders `data-text-style="label"`
+with uppercase text and `--manti-tracking-widest` tracking:
+
+<Demo name="typography/text-style" />
 
 ## Emphasis
 
@@ -57,7 +66,7 @@ both themes.
 ## Variant
 
 `variant` is the separate, semantic color axis. Because the two axes are
-independent, a message can be red *and* quiet at the same time. When both are
+independent, a message can be red _and_ quiet at the same time. When both are
 set, `variant` wins.
 
 <Demo name="typography/text-variants" />

@@ -14,6 +14,10 @@ const SCALE = [
   '3xl',
   '4xl',
   '5xl',
+  '6xl',
+  '7xl',
+  '8xl',
+  '9xl',
 ] as const;
 
 const WEIGHTS = ['regular', 'medium', 'semibold', 'bold'] as const;
@@ -34,6 +38,10 @@ export default {
   },
   argTypes: {
     size: { control: { type: 'select' }, options: SIZES },
+    textStyle: {
+      control: { type: 'inline-radio' },
+      options: [undefined, 'label'],
+    },
     emphasis: {
       control: { type: 'inline-radio' },
       options: ['default', 'muted', 'subtle'],
@@ -89,6 +97,24 @@ export const Weights: Story<TextProps> = () => (
         base/{weight} — the quick brown fox
       </Text>
     ))}
+  </Stack>
+);
+
+/** Named label treatment: uppercase with widest tracking, orthogonal to size, emphasis, and variant. */
+export const LabelStyle: Story<TextProps> = () => (
+  <Stack>
+    <Text textStyle="label" size="xs" emphasis="muted">
+      Section label — xs muted
+    </Text>
+    <Text textStyle="label" size="sm/semibold">
+      Account settings — sm/semibold
+    </Text>
+    <Text textStyle="label" size="xs/medium" variant="primary">
+      Featured — xs/medium primary
+    </Text>
+    <Text textStyle="label" size="xs/medium" variant="danger">
+      Action required — xs/medium danger
+    </Text>
   </Stack>
 );
 

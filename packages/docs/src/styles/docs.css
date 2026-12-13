@@ -1189,6 +1189,11 @@
     font-size: var(--manti-text-xs);
     color: var(--manti-text-subtle);
   }
+  .docs-type-row > :last-child {
+    min-width: 0;
+    line-height: var(--manti-leading-tight);
+    overflow-wrap: break-word;
+  }
 
   /* ---- Landing ---- */
   .docs-landing {

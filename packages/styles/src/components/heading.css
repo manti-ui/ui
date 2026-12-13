@@ -72,6 +72,26 @@
       --manti-heading-tracking: var(--manti-tracking-tighter);
     }
 
+    &[data-size='6xl'] {
+      --manti-heading-font-size: var(--manti-text-6xl);
+      --manti-heading-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='7xl'] {
+      --manti-heading-font-size: var(--manti-text-7xl);
+      --manti-heading-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='8xl'] {
+      --manti-heading-font-size: var(--manti-text-8xl);
+      --manti-heading-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='9xl'] {
+      --manti-heading-font-size: var(--manti-text-9xl);
+      --manti-heading-tracking: var(--manti-tracking-tighter);
+    }
+
     /* Weight — an explicit prop outranks the level-1 default above. */
     &[data-weight='regular'] {
       --manti-heading-weight: var(--manti-weight-regular);

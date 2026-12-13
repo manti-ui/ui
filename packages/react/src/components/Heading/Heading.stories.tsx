@@ -14,6 +14,10 @@ const SIZES = [
   '3xl',
   '4xl',
   '5xl',
+  '6xl',
+  '7xl',
+  '8xl',
+  '9xl',
 ] as const;
 
 export default {
@@ -82,8 +86,8 @@ export const Levels: Story<HeadingProps> = () => (
  */
 export const LevelVsSize: Story<HeadingProps> = () => (
   <Stack>
-    <Heading level={1} size="5xl">
-      h1 at 5xl
+    <Heading level={1} size="7xl">
+      h1 at 7xl
     </Heading>
     <Heading level={2} size="sm" emphasis="muted">
       h2 at sm — an eyebrow that still belongs to the outline
@@ -91,6 +95,20 @@ export const LevelVsSize: Story<HeadingProps> = () => (
     <Text emphasis="subtle" size="sm">
       Both are real heading elements; only the visual stop changed.
     </Text>
+  </Stack>
+);
+
+/** Display stops (`6xl`–`9xl`) continue the shared scale through `size`, including `/weight` suffixes. */
+export const Display: Story<HeadingProps> = () => (
+  <Stack>
+    <Text textStyle="label" size="xs/semibold" emphasis="muted">
+      Display scale
+    </Text>
+    {(['6xl', '7xl', '8xl', '9xl'] as const).map((size) => (
+      <Heading key={size} level={2} size={`${size}/bold`}>
+        {size} — display
+      </Heading>
+    ))}
   </Stack>
 );
 

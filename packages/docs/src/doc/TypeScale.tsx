@@ -2,7 +2,7 @@ import { fontSize, fontWeight } from '@manti-ui/tokens';
 
 const SAMPLE = 'The smooth folded dough';
 
-/** Renders the type scale (xs → 5xl) with the live size applied. */
+/** Renders the type scale (xs → 9xl) with the live size applied. */
 export function TypeScale() {
   return (
     <div>

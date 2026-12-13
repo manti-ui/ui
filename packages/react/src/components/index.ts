@@ -217,6 +217,7 @@ export type {
   TextProps,
   TextScale,
   TextSize,
+  TextStyle,
   TextWeight,
 } from './Text/Text.js';
 

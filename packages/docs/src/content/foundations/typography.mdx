@@ -3,7 +3,7 @@ title: Typography
 slug: /typography
 group: Typography
 order: 10
-description: 'The Manti UI type scale: font families, the xs-to-5xl size stops, weights, line heights, and the tracking that tightens as type grows.'
+description: 'The Manti UI type scale: font families, the xs-to-9xl size stops, weights, line heights, label style, and the tracking that tightens as type grows.'
 ---
 
 # Typography
@@ -19,10 +19,11 @@ language without giving up native HTML semantics:
 
 ## Size
 
-`--manti-text-xs` through `--manti-text-5xl` provide interface and display
-sizes. Pair them with `--manti-leading-none`, `tight`, `snug`, `normal`, or
-`relaxed`. `none` (`1`) is for single-line chrome such as a day-cell number or
-a segmented-control label, where the box should hug the glyphs.
+`--manti-text-xs` through `--manti-text-9xl` provide interface (`xs`–`5xl`) and
+display (`6xl`–`9xl`) sizes. Pair them with `--manti-leading-none`, `tight`,
+`snug`, `normal`, or `relaxed`. `none` (`1`) is for single-line chrome such as a
+day-cell number or a segmented-control label, where the box should hug the
+glyphs.
 
 <TypeScale />
 
@@ -33,6 +34,29 @@ a segmented-control label, where the box should hug the glyphs.
 }
 ```
 
+### Heading defaults and remapping the scale
+
+When [Heading](/typography/heading) is rendered without an explicit `size`, each
+`level` falls back to its default stop on the shared scale:
+
+| Level | Default size | Default weight |
+| ----- | ------------ | -------------- |
+| `1`   | `4xl`        | `bold`         |
+| `2`   | `2xl`        | `semibold`     |
+| `3`   | `xl`         | `semibold`     |
+| `4`   | `lg`         | `semibold`     |
+| `5`   | `base`       | `semibold`     |
+| `6`   | `sm`         | `semibold`     |
+
+Every stop other than `--manti-text-base` is emitted as
+`calc(var(--manti-text-base) * ratio)`, so overriding `--manti-text-base` alone
+rescales `xs` through `9xl` proportionally. If a theme remaps individual stops
+instead (for example overriding only `--manti-text-xs` through
+`--manti-text-2xl`), `--manti-text-3xl` and up keep their default ratios off
+`--manti-text-base` — so a default `Heading level={1}` (`4xl`) or a display
+stop will step off that custom scale unless the theme also maps
+`--manti-text-3xl` through `--manti-text-9xl`.
+
 ## Weight
 
 Available weights are `regular` (400), `medium` (500), `semibold` (600), and
@@ -40,7 +64,7 @@ Available weights are `regular` (400), `medium` (500), `semibold` (600), and
 
 <WeightScale />
 
-## Tracking
+## Tracking and label style
 
 Optical letter-spacing. Large type reads as loose unless it is pulled in, and
 small label-ish text reads as cramped unless it is pushed out. The stops are
@@ -48,11 +72,15 @@ small label-ish text reads as cramped unless it is pushed out. The stops are
 (`0.02em`), `wider` (`0.04em`), and `widest` (`0.06em`).
 
 Because the values are in `em`, each stop scales with whatever font size it
-lands on. Text and Heading step through them automatically as `size` grows.
+lands on. Text and Heading step through them automatically as `size` grows. For
+uppercase, widely tracked labels, pass `textStyle="label"` on
+[Text](/typography/text) (`data-text-style="label"`), which sets
+`text-transform: uppercase` and `--manti-tracking-widest` while composing with
+`size`, `emphasis`, and `variant`.
 
 ```css
 .hero-title {
-  font-size: var(--manti-text-5xl);
+  font-size: var(--manti-text-7xl);
   letter-spacing: var(--manti-tracking-tighter);
 }
 ```
