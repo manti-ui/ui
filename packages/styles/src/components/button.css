@@ -18,6 +18,7 @@
     --manti-button-radius: max(var(--_radius-base), var(--manti-radius-pill));
     --manti-button-height: var(--manti-control-height-md);
     --manti-button-padding-x: var(--manti-space-3);
+    --manti-button-padding-y: var(--manti-space-1);
     --manti-button-font-size: var(--manti-text-sm);
     --manti-button-gap: var(--manti-space-2);
     --manti-button-cursor: default;
@@ -29,15 +30,23 @@
     align-items: center;
     justify-content: center;
     gap: var(--manti-button-gap);
+    max-width: 100%;
     min-height: var(--manti-button-height);
     padding-inline: var(--manti-button-padding-x);
+    padding-block: var(--manti-button-padding-y);
     border: 1px solid transparent;
     border-radius: var(--manti-button-radius);
     font-family: var(--manti-font-sans);
     font-size: var(--manti-button-font-size);
     font-weight: var(--manti-weight-semibold);
     line-height: var(--manti-leading-tight);
-    white-space: nowrap;
+    /* Labels wrap onto centred lines by default so buttons reflow at 320px and
+       200% text size (founder ruling #133:
+       https://github.com/manti-ui/ui/issues/133#issuecomment-7441674090).
+       `iconOnly` and `noWrap` (`data-no-wrap="true"`) opt back into one line. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
     text-decoration: none;
     cursor: var(--manti-button-cursor);
     user-select: none;
@@ -50,11 +59,13 @@
     &[data-size='sm'] {
       --manti-button-height: var(--manti-control-height-sm);
       --manti-button-padding-x: var(--manti-space-2);
+      --manti-button-padding-y: calc(var(--manti-space-1) / 2);
     }
 
     &[data-size='lg'] {
       --manti-button-height: var(--manti-control-height-lg);
       --manti-button-padding-x: var(--manti-space-6);
+      --manti-button-padding-y: var(--manti-space-2);
       --manti-button-font-size: var(--manti-text-base);
     }
 
@@ -63,8 +74,18 @@
     }
 
     &[data-icon-only='true'] {
+      max-width: none;
       padding-inline: 0;
+      padding-block: 0;
       aspect-ratio: 1;
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+
+    &[data-no-wrap='true'] {
+      max-width: none;
+      white-space: nowrap;
+      overflow-wrap: normal;
     }
 
     /* Solid — the default treatment: a crisp, confident fill. Applies to
@@ -144,10 +165,14 @@
     &[data-variant='link'] {
       --variant-ring: var(--manti-focus-ring);
       --manti-button-cursor: pointer;
+      display: inline;
       min-height: 0;
       padding-inline: 0;
+      padding-block: 0;
+      border-width: 0;
       border-color: transparent;
       color: var(--manti-link);
+      text-align: inherit;
       text-decoration: none;
       text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
       text-underline-offset: 0.2em;
@@ -180,8 +205,27 @@
   [data-scope='button'][data-part='label'] {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--manti-space-2);
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
     transition: opacity var(--manti-duration-fast) var(--manti-ease-soft);
+  }
+
+  [data-scope='button'][data-variant='link'] [data-part='label'] {
+    display: inline;
+    text-align: inherit;
+  }
+
+  [data-scope='button'][data-variant='link'] [data-part='leading-icon'] {
+    margin-inline-end: var(--manti-button-gap);
+    vertical-align: middle;
+  }
+
+  [data-scope='button'][data-variant='link'] [data-part='trailing-icon'] {
+    margin-inline-start: var(--manti-button-gap);
+    vertical-align: middle;
   }
 
   [data-scope='button'][data-part='leading-icon'],

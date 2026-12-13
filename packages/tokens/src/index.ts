@@ -246,6 +246,41 @@ export function radixInk(scale: string): 'light' | 'dark' {
     : 'light';
 }
 
+const defaultAccentInk: `var(--manti-ink-${'light' | 'dark'})` = `var(--manti-ink-${radixInk(colorScales.tomato.radix)})`;
+
+/**
+ * The public primary-accent alias ramp (`--manti-accent-1`…`--manti-accent-12`)
+ * and its label ink (`--manti-accent-ink`).
+ *
+ * `[data-variant='primary']`, `--manti-accent-fill` and `--manti-selection-bg`
+ * read only these custom properties, never a primitive scale stop directly. By
+ * default the ramp aliases the shipped primary (`tomato`) and the ink follows
+ * Radix's step 9 rule ({@link radixInk} → `--manti-ink-light`).
+ *
+ * Applications override these thirteen properties on `:root` to recolor every
+ * primary surface — Button, Badge, `Text variant="primary"`, Progress, Switch,
+ * form-field focus rings, and text selection — without writing a
+ * `[data-variant='primary']` block.
+ */
+export const accentTokens = {
+  '--manti-accent-1': 'var(--manti-tomato-1)',
+  '--manti-accent-2': 'var(--manti-tomato-2)',
+  '--manti-accent-3': 'var(--manti-tomato-3)',
+  '--manti-accent-4': 'var(--manti-tomato-4)',
+  '--manti-accent-5': 'var(--manti-tomato-5)',
+  '--manti-accent-6': 'var(--manti-tomato-6)',
+  '--manti-accent-7': 'var(--manti-tomato-7)',
+  '--manti-accent-8': 'var(--manti-tomato-8)',
+  '--manti-accent-9': 'var(--manti-tomato-9)',
+  '--manti-accent-10': 'var(--manti-tomato-10)',
+  '--manti-accent-11': 'var(--manti-tomato-11)',
+  '--manti-accent-12': 'var(--manti-tomato-12)',
+  '--manti-accent-ink': defaultAccentInk,
+} as const satisfies Record<`--manti-accent-${MantiScaleStep | 'ink'}`, string>;
+
+/** Every public accent custom-property name (`--manti-accent-1`…`12` | `--manti-accent-ink`). */
+export type MantiAccentToken = keyof typeof accentTokens;
+
 /**
  * Primitive color ramps as the CSS values `--manti-{hue}-{step}` carries, for
  * swatches and docs: `colorPrimitives.gray[1]` is
@@ -779,6 +814,7 @@ export const componentTokens = {
     'radius',
     'height',
     'padding-x',
+    'padding-y',
     'font-size',
     'gap',
     'cursor',
@@ -1004,6 +1040,9 @@ export const componentTokens = {
     'item-font-size',
     'branch-indent',
     'leaf-indent',
+    'end-gap',
+    'end-offset',
+    'end-font-size',
   ],
 } as const;
 
@@ -1153,6 +1192,7 @@ export const mantiTokens = {
     scales: colorScales,
     alphaScales,
     inks: colorInks,
+    accent: accentTokens,
     scaleRoles: colorScaleRoles,
     contrastPairs,
   },

@@ -78,11 +78,11 @@
   }
 
   /* Text selection picks up the primary accent — the one deliberate spot of
-     brand colour outside the semantic variants. It paints tomato-5, the
-     selected-state step, under gray-12 text. It is scoped to Manti's parts and
-     the `.manti-app` subtree, so the application's own markup keeps the
-     browser highlight. Descendants are listed because a browser without
-     highlight inheritance matches `::selection` element by element. */
+     brand colour outside the semantic variants. It paints accent-5 (tomato-5
+     by default), the selected-state step, under gray-12 text. It is scoped to
+     Manti's parts and the `.manti-app` subtree, so the application's own markup
+     keeps the browser highlight. Descendants are listed because a browser
+     without highlight inheritance matches `::selection` element by element. */
   :where([data-scope], [data-scope] *, .manti-app, .manti-app *)::selection {
     background: var(--manti-selection-bg);
     color: var(--manti-selection-text);

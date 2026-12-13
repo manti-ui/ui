@@ -188,7 +188,11 @@ export { Spinner } from './Spinner/Spinner.js';
 export type { SpinnerProps } from './Spinner/Spinner.js';
 
 export { Splitter } from './Splitter/Splitter.js';
-export type { SplitterPanel, SplitterProps } from './Splitter/Splitter.js';
+export type {
+  SplitterPanel,
+  SplitterProps,
+  SplitterTriggerProps,
+} from './Splitter/Splitter.js';
 
 export { Steps } from './Steps/Steps.js';
 export type { StepItem, StepsProps } from './Steps/Steps.js';

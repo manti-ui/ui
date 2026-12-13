@@ -202,8 +202,10 @@ with `--manti-text-muted`. Labels on a solid fill use the fixed inks
 Other colors: there is no free color input and no generated ramp. A theme names
 Radix scales, one accent per variant and one gray as the neutral, from
 `radixScales` in `@manti-ui/tokens` (25 accents, 6 grays, light and dark steps
-each). Pick them with a preset, with Oklava or the Theme Studio, or by writing
-the `--variant-*` and `--manti-gray-*` overrides from that catalog.
+each). Pick them with a preset, with Oklava or the Theme Studio, or by setting
+`--manti-accent-1`..`--manti-accent-12` + `--manti-accent-ink` (for primary,
+using `--manti-ink-dark` for Sky, Mint, Lime, Yellow, Amber and
+`--manti-ink-light` otherwise) and `--manti-gray-*` overrides from that catalog.
 The neutral hue property of earlier versions is gone; move the neutral by
 picking another Radix gray.
 
@@ -238,11 +240,12 @@ import '@manti-ui/styles/themes/ocean.css';
 Each preset names Radix scales: `violet` (violet on mauve), `ocean` (sky on
 slate, info on cyan), `forest` (grass on sage, success on jade), `rose` (ruby on
 mauve, danger on tomato), `graphite` (slate on slate). The default theme
-(tomato on slate) is a no-op and ships no file. A preset moves the `--variant-*`
-roles, the `--manti-gray-*` steps when its neutral is not slate,
-`--manti-accent-fill` and `--manti-selection-*`, and nothing about shape or
-density. Files sit in `@layer manti.theme`, so unlayered application CSS still
-wins over them.
+(tomato on slate) is a no-op and ships no file. A preset moves
+`--manti-accent-1`..`12` and `--manti-accent-ink` (driving `primary`,
+`--manti-accent-fill`, and `--manti-selection-bg`), any extra `--variant-*`
+blocks, and the `--manti-gray-*` steps when its neutral is not slate, with
+nothing about shape or density. Files sit in `@layer manti.theme`, so unlayered
+application CSS still wins over them.
 
 For several themes on one page, import `@manti-ui/styles/themes.css` and set
 `data-manti-theme="ocean"` on a container. It is independent of `data-theme`,
