@@ -3,6 +3,9 @@
  * backdrop with a spotlight cut-out focuses the target; the translucent content card
  * carries the copy and actions.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='tour'][data-part='backdrop'] {
     position: fixed;

@@ -1,4 +1,7 @@
 /** Kbd — semantic keyboard input rendered as a compact key cap. */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='kbd'][data-part='root'] {
     --manti-kbd-radius: var(--manti-radius-sm);

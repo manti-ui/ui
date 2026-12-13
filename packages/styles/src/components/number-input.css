@@ -4,6 +4,9 @@
  * surface; state (`data-disabled`, `data-invalid`, `data-focus`) comes from the
  * machine.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='number-input'][data-part='root'] {
     display: flex;

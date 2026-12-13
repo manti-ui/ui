@@ -3,6 +3,11 @@
  * reuses the flat field surface; the portalled content is an opaque listbox
  * matching the Listbox/Menu anatomy.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './scroll-area.css';
+
 @layer manti.components {
   /* The trigger lives in the root and the listbox in the portalled positioner,
      so anything both sides need is declared on both: the adapter stamps the
@@ -151,7 +156,6 @@
       border-color: var(--manti-border);
       border-bottom-width: 0;
     }
-
   }
 
   [data-scope='select'][data-part='root'][data-appearance='fill'][data-invalid]
@@ -319,6 +323,20 @@
       color: var(--manti-text-subtle);
       cursor: not-allowed;
     }
+  }
+
+  [data-scope='select'][data-part='item-text'] {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--manti-select-item-gap);
+    min-width: 0;
+  }
+
+  [data-scope='select'][data-part='item'][data-disabled]
+    [data-part='item-text']
+    > * {
+    opacity: var(--manti-opacity-disabled);
   }
 
   [data-scope='select'][data-part='item-indicator'] {

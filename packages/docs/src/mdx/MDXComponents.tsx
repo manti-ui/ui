@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Link } from 'react-router-dom';
 import * as Manti from '@manti-ui/react';
+import { DataTable } from '@manti-ui/react/data-table';
 
 import { AiPageHeader } from '../doc/AiPageHeader';
 import { Anatomy } from '../doc/Anatomy';
@@ -58,6 +59,7 @@ const {
  */
 export const mdxComponents = {
   ...mantiComponents,
+  DataTable,
   a: Anchor,
   pre: CodeBlock,
   Demo,

@@ -13,12 +13,14 @@
  *
  * A preset is a palette and nothing else, and every color in it is a Radix
  * Colors step written as a `light-dark()` pair. Its `neutral` gray re-declares
- * the `--manti-gray-*` steps, and each scale in `colors` expands into the full
- * `--variant-*` vocabulary with the step mapping the shipped variants use in
- * `tokens.css`, plus the two branded roles no `[data-variant]` block can
- * reach: `--manti-accent-fill` (Progress spends its `data-variant` slot on
- * linear/circular) and `--manti-selection-bg`. Shape, density and type stay
- * out: swapping a palette must never move a corner or a control height.
+ * the `--manti-gray-*` steps, its `primary` re-declares the `--manti-accent-1`
+ * …`--manti-accent-12` alias ramp and `--manti-accent-ink` (so
+ * `[data-variant='primary']`, `--manti-accent-fill` and `--manti-selection-bg`
+ * follow it automatically without a preset-specific `[data-variant='primary']`
+ * block), and any other scale in `colors` (`info`, `success`, `danger`) expands
+ * into the full `--variant-*` vocabulary with the step mapping the shipped
+ * variants use in `tokens.css`. Shape, density and type stay out: swapping a
+ * palette must never move a corner or a control height.
  *
  * The scoped file needs more than the root file. A custom property inherits its
  * *substituted* value, so a role computed on `:root` against the shipped gray
@@ -147,14 +149,17 @@ function anchors(preset) {
 }
 
 /**
- * Branded roles that no `[data-variant]` block can reach, on the steps the
- * shipped roles read: the accent fill on 9, the selection on 5. The selection
- * text stays `--manti-gray-12`, which follows the preset's neutral.
+ * Primary accent input: the `--manti-accent-1`…`12` alias ramp plus
+ * `--manti-accent-ink` chosen by Radix's step 9 rule (`radixInk`).
+ * `[data-variant='primary']`, `--manti-accent-fill` and `--manti-selection-bg`
+ * all resolve through these tokens, so a preset writes no
+ * `[data-variant='primary']` block.
  */
-function brandedRoles(primary) {
+function accentRoles(primary) {
+  const steps = Object.keys(primary.light);
   return [
-    ['--manti-accent-fill', step(primary, 9)],
-    ['--manti-selection-bg', step(primary, 5)],
+    ...steps.map((n) => [`--manti-accent-${n}`, step(primary, n)]),
+    ['--manti-accent-ink', `var(--manti-ink-${t.radixInk(primary.radix)})`],
   ];
 }
 
@@ -196,18 +201,20 @@ const scopedBlocks = [];
 
 for (const [id, preset] of entries) {
   const anchored = anchors(preset);
-  const scope = new Map(anchored);
-  const branded = brandedRoles(
+  const accent = accentRoles(
     scaleFor(preset.colors.primary, `${preset.label} primary`),
   );
-  const variantBlocks = Object.entries(preset.colors).map(([variant, name]) => {
-    const label = `${preset.label} ${variant}`;
-    const scale = scaleFor(name, label);
-    return [
-      variant,
-      variantRoles(scale, inkFor(step(scale, 9), scope, label, scale.radix)),
-    ];
-  });
+  const scope = new Map([...anchored, ...accent]);
+  const variantBlocks = Object.entries(preset.colors)
+    .filter(([variant]) => variant !== 'primary')
+    .map(([variant, name]) => {
+      const label = `${preset.label} ${variant}`;
+      const scale = scaleFor(name, label);
+      return [
+        variant,
+        variantRoles(scale, inkFor(step(scale, 9), scope, label, scale.radix)),
+      ];
+    });
 
   files.set(
     resolve(THEMES_DIR, `${id}.css`),
@@ -217,7 +224,7 @@ for (const [id, preset] of entries) {
       `@layer ${layerOrder};`,
       '',
       '@layer manti.theme {',
-      block(':root', [...anchored, ...branded]),
+      block(':root', [...anchored, ...accent]),
       ...variantBlocks.map(([variant, roles]) =>
         block(`[data-variant='${variant}']`, roles),
       ),
@@ -227,12 +234,10 @@ for (const [id, preset] of entries) {
   );
 
   const at = `[data-manti-theme='${id}']`;
-  const inherited = dependents(
-    anchored.map(([name]) => name),
-    branded.map(([name]) => name),
-  );
+  const seeds = [...anchored, ...accent].map(([name]) => name);
+  const inherited = dependents(seeds, []);
   scopedBlocks.push(
-    block(at, [...anchored, ...inherited, ...branded]),
+    block(at, [...anchored, ...accent, ...inherited]),
     ...variantBlocks.map(([variant, roles]) =>
       block(
         `${at} [data-variant='${variant}'],\n  ${at}[data-variant='${variant}']`,

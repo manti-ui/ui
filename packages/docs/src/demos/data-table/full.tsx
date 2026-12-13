@@ -1,5 +1,6 @@
-import { Badge, DataTable } from '@manti-ui/react';
-import type { DataTableColumn } from '@manti-ui/react';
+import { Badge } from '@manti-ui/react';
+import { DataTable } from '@manti-ui/react/data-table';
+import type { DataTableColumn } from '@manti-ui/react/data-table';
 
 interface Invoice {
   id: string;
@@ -17,7 +18,12 @@ const data: Invoice[] = [
   { id: 'INV-006', customer: 'Hooli', status: 'paid', amount: 2750 },
   { id: 'INV-007', customer: 'Pied Piper', status: 'overdue', amount: 410 },
   { id: 'INV-008', customer: 'Stark Industries', status: 'paid', amount: 9800 },
-  { id: 'INV-009', customer: 'Wayne Enterprises', status: 'pending', amount: 1500 },
+  {
+    id: 'INV-009',
+    customer: 'Wayne Enterprises',
+    status: 'pending',
+    amount: 1500,
+  },
   { id: 'INV-010', customer: 'Wonka', status: 'paid', amount: 320 },
   { id: 'INV-011', customer: 'Cyberdyne', status: 'overdue', amount: 6100 },
   { id: 'INV-012', customer: 'Tyrell Corp', status: 'paid', amount: 240 },
@@ -42,11 +48,7 @@ const columns: DataTableColumn<Invoice>[] = [
     header: 'Status',
     cell: ({ getValue }) => {
       const status = getValue<Invoice['status']>();
-      return (
-        <Badge variant={statusVariant[status]}>
-          {status}
-        </Badge>
-      );
+      return <Badge variant={statusVariant[status]}>{status}</Badge>;
     },
   },
   {

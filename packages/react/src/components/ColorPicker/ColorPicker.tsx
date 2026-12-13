@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { colorPicker } from '@manti-ui/folds';
 import type { ColorSpaceId } from '@manti-ui/folds';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -17,6 +17,9 @@ import {
   formatHexColor,
   formatOklchColor,
   parseOklchColor,
+  resolveColorName,
+  triggerLabel,
+  withColorName,
   type ColorPickerFormat,
   type RgbColor,
 } from './color-utils.js';
@@ -55,6 +58,13 @@ export interface ColorPickerProps {
    * Defaults to `true`.
    */
   showValueText?: boolean;
+  /**
+   * Name the current color for assistive technology. Receives the value in
+   * the selected format; a returned string replaces the generated English
+   * name (`getColorName`) in the trigger label and in every slider's
+   * `aria-valuetext`. Return `undefined` to keep the generated name.
+   */
+  colorName?: (color: string) => string | undefined;
   /** Placement of the panel relative to the control. */
   placement?: Placement;
   disabled?: boolean;
@@ -77,6 +87,39 @@ const toMachineFormat = (format: ColorPickerFormat): MachineColorFormat =>
   format === 'hsla' || format === 'hsba' ? format : 'rgba';
 
 type ZagColor = ReturnType<typeof colorPicker.parse>;
+
+const stepHueFromKey = (
+  color: ZagColor,
+  machineFormat: MachineColorFormat,
+  key: string,
+  shiftKey: boolean,
+): ZagColor | null => {
+  const hueColor = color.toFormat(machineFormat === 'hsla' ? 'hsla' : 'hsba');
+  const range = hueColor.getChannelRange('hue');
+  const step = (shiftKey ? 10 : 1) * range.step;
+  switch (key) {
+    case 'ArrowRight':
+    case 'Right':
+    case 'ArrowUp':
+    case 'Up':
+      return hueColor.incrementChannel('hue', step) as ZagColor;
+    case 'ArrowLeft':
+    case 'Left':
+    case 'ArrowDown':
+    case 'Down':
+      return hueColor.decrementChannel('hue', step) as ZagColor;
+    case 'PageUp':
+      return hueColor.incrementChannel('hue', range.pageSize) as ZagColor;
+    case 'PageDown':
+      return hueColor.decrementChannel('hue', range.pageSize) as ZagColor;
+    case 'Home':
+      return hueColor.withChannelValue('hue', range.minValue) as ZagColor;
+    case 'End':
+      return hueColor.withChannelValue('hue', range.maxValue) as ZagColor;
+    default:
+      return null;
+  }
+};
 
 const toRgbColor = (color: ZagColor): RgbColor => {
   const rgba = color.toFormat('rgba');
@@ -202,6 +245,7 @@ function LegacyColorPicker({
   onFormatChange,
   onValueChange,
   showValueText = true,
+  colorName,
   placement = 'bottom-start',
   disabled,
   name,
@@ -249,6 +293,23 @@ function LegacyColorPicker({
   const [copied, setCopied] = useState(false);
   const formatted = formatColor(api.value, selectedFormat);
   const swatchColor = formatColor(api.value, 'rgba');
+  const spokenName = resolveColorName(formatted, swatchColor, colorName);
+  // Zag's thumbs carry the channel value only; append the color name, as
+  // React Aria's ColorArea and ColorSlider do.
+  const areaThumbProps = api.getAreaThumbProps();
+  const channelThumbProps = (channel: 'hue' | 'alpha') => {
+    const props = api.getChannelSliderThumbProps({ channel });
+    return {
+      ...props,
+      'aria-valuetext': withColorName(props['aria-valuetext'], spokenName),
+    };
+  };
+  // Zag points the trigger's aria-labelledby at the label, which would hide
+  // the aria-label (and the color it names) whenever a label is rendered.
+  // Name the trigger by the label followed by its own aria-label instead.
+  const triggerProps = api.getTriggerProps();
+  const triggerLabelledBy =
+    label != null ? `${api.getLabelProps().id} ${triggerProps.id}` : undefined;
   const copyFormats = formats ?? DEFAULT_COPY_FORMATS;
   const copyFormatTabs = (
     copyFormats.includes(selectedFormat)
@@ -291,6 +352,33 @@ function LegacyColorPicker({
     );
   };
 
+  // Zag 1.x hue-slider key actions read the raw `value` instead of `areaValue`,
+  // which throws on `rgba`. Step hue in HSB/HSL and commit through `setValue`.
+  const rawHueThumbProps = channelThumbProps('hue');
+  const isHueThumbDisabled =
+    Boolean(disabled) ||
+    (rawHueThumbProps['aria-disabled'] !== undefined &&
+      rawHueThumbProps['aria-disabled'] !== false &&
+      rawHueThumbProps['aria-disabled'] !== 'false');
+  const hueThumbProps = {
+    ...rawHueThumbProps,
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.defaultPrevented || isHueThumbDisabled) return;
+      const next = stepHueFromKey(
+        api.value,
+        machineFormat,
+        event.key,
+        event.shiftKey,
+      );
+      if (next) {
+        event.preventDefault();
+        api.setValue(next);
+        return;
+      }
+      rawHueThumbProps.onKeyDown?.(event);
+    },
+  };
+
   return (
     <div
       {...api.getRootProps()}
@@ -302,9 +390,10 @@ function LegacyColorPicker({
       {label != null && <label {...api.getLabelProps()}>{label}</label>}
       <div {...api.getControlProps()}>
         <button
-          {...api.getTriggerProps()}
+          {...triggerProps}
           {...focusVisibleProps}
-          aria-label={`Select color. Current color is ${formatted}`}
+          aria-label={triggerLabel(spokenName, formatted)}
+          aria-labelledby={triggerLabelledBy}
           data-value-text={showValueText}
         >
           <span data-part="value-swatch" style={{ background: swatchColor }} />
@@ -317,24 +406,28 @@ function LegacyColorPicker({
         {/* The panel is portalled out of the root, so the size cannot inherit:
             re-stamp it and the panel's type follows the trigger. */}
         <div {...api.getPositionerProps()} data-size={size}>
-          <div {...api.getContentProps()}>
+          <div {...api.getContentProps()} aria-label="Color picker">
             <div {...api.getAreaProps()}>
               <div {...api.getAreaBackgroundProps()} />
-              <div {...api.getAreaThumbProps()} />
+              <div
+                {...areaThumbProps}
+                aria-valuetext={withColorName(
+                  areaThumbProps['aria-valuetext'],
+                  spokenName,
+                )}
+              />
             </div>
             <div data-part="sliders">
               <div {...api.getChannelSliderProps({ channel: 'hue' })}>
                 <div {...api.getChannelSliderTrackProps({ channel: 'hue' })} />
-                <div {...api.getChannelSliderThumbProps({ channel: 'hue' })} />
+                <div {...hueThumbProps} />
               </div>
               <div {...api.getChannelSliderProps({ channel: 'alpha' })}>
                 <div {...api.getTransparencyGridProps()} />
                 <div
                   {...api.getChannelSliderTrackProps({ channel: 'alpha' })}
                 />
-                <div
-                  {...api.getChannelSliderThumbProps({ channel: 'alpha' })}
-                />
+                <div {...channelThumbProps('alpha')} />
               </div>
             </div>
             <div data-part="copy-row">

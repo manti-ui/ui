@@ -3,10 +3,195 @@ title: Application integration
 slug: /guides/integration
 group: Guides
 order: 35
-description: 'Integrate Manti UI with an existing codebase: global resets, focus shells, overlays inside native dialogs, dense layouts, native form submission, and testing against the anatomy.'
+description: 'Integrate Manti UI with an existing codebase: granular JS and CSS imports, DataTable migration, global resets, focus shells, overlays inside native dialogs, native form submission, and testing against the anatomy.'
 ---
 
 # Application integration
+
+## Granular JavaScript and CSS imports
+
+### JavaScript imports
+
+`@manti-ui/react` and `@manti-ui/folds` ship as preserved ES modules with
+`"sideEffects": false`. Import components directly from the `@manti-ui/react`
+root — your bundler tree-shakes unused components and pulls in only the
+`@zag-js/*` machines your screens actually use:
+
+```tsx
+import { Button, Input, Select } from '@manti-ui/react';
+```
+
+Shortcut hooks can also be imported standalone from `@manti-ui/react/shortcut`
+without pulling in component adapters.
+
+`DataTable` is exported on its own subpath (`@manti-ui/react/data-table`) so
+applications that do not render a data table install no TanStack dependency.
+Install its optional peer dependency `@tanstack/react-table` before importing:
+
+<InstallTabs packages="@tanstack/react-table" />
+
+```tsx
+import { DataTable } from '@manti-ui/react/data-table';
+import type { DataTableColumn } from '@manti-ui/react/data-table';
+```
+
+Applications consuming `@manti-ui/folds` directly import the headless table
+contract from `@manti-ui/folds/table` with the optional peer
+`@tanstack/table-core`.
+
+### Stylesheet imports
+
+Load Manti CSS either as the full bundle or per component:
+
+- **Full stylesheet.** Import `@manti-ui/styles/index.css` once at the
+  application entry when adopting Manti broadly:
+
+  ```ts
+  import '@manti-ui/styles/index.css';
+  ```
+
+- **Per-component stylesheets.** Import `@manti-ui/styles/base.css` **once,
+  before any component entry**, followed by only the
+  `@manti-ui/styles/components/<name>.css` sheets you render:
+
+  ```ts
+  import '@manti-ui/styles/base.css';
+  import '@manti-ui/styles/components/button.css';
+  import '@manti-ui/styles/components/field.css';
+  import '@manti-ui/styles/components/select.css';
+  ```
+
+`base.css` **must be imported once before any component entry**. It establishes
+the shared foundation that individual component entries intentionally omit: the
+scoped reset, design tokens, `.manti-app` page defaults, shared size channel,
+shared control defaults (`line-height` and `[hidden]`), and motion tiers.
+
+Every component entry declares the same `@layer` order up front as `index.css`
+and `base.css`:
+
+```css
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+```
+
+Because that order is declared at the top of each entry, bundler chunking cannot
+reorder cascade layers. Component entries emit rules only inside
+`@layer manti.components`, so importing `base.css` first ensures tokens, base
+rules, size variables, and shared control defaults are in place before any
+component sheet.
+
+Most components match their kebab-case name (`Button` → `components/button.css`,
+`DatePicker` → `components/date-picker.css`, `DataTable` →
+`components/data-table.css`). Two scopes are shared across multiple components:
+
+- `Input` and `Textarea` both use `@manti-ui/styles/components/field.css`.
+- `ContextMenu` uses `@manti-ui/styles/components/menu.css`.
+
+### Shared partials in component entries
+
+A component entry automatically bundles any sibling component stylesheet its own
+parts render, so you do not need to import those dependencies separately.
+
+Within the input family, four entries pull in shared component partials:
+
+| Entry                                          | Shared partials bundled                                        |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| `@manti-ui/styles/components/select.css`       | `scroll-area.css`                                              |
+| `@manti-ui/styles/components/combobox.css`     | `scroll-area.css`, `spinner.css`                               |
+| `@manti-ui/styles/components/time-picker.css`  | `scroll-area.css`                                              |
+| `@manti-ui/styles/components/color-picker.css` | `button.css` (includes `spinner.css`), `field.css`, `tabs.css` |
+
+The remaining input-family entries (`field.css` for `Input` and `Textarea`,
+`number-input.css`, `pin-input.css`, `tags-input.css`, `editable.css`,
+`date-picker.css`, and `clipboard.css`) pull in no extra component partials
+beyond `base.css`.
+
+Outside the input family, five composite entries also bundle their sibling
+partials:
+
+| Entry                                                 | Shared partials bundled                       |
+| ----------------------------------------------------- | --------------------------------------------- |
+| `@manti-ui/styles/components/button.css`              | `spinner.css`                                 |
+| `@manti-ui/styles/components/calendar.css`            | `date-picker.css`                             |
+| `@manti-ui/styles/components/color-swatch-picker.css` | `color-swatch.css`                            |
+| `@manti-ui/styles/components/data-table.css`          | `checkbox.css`, `field.css`, `pagination.css` |
+| `@manti-ui/styles/components/toast.css`               | `spinner.css`                                 |
+
+### Migrating DataTable imports
+
+`DataTable` moved out of the `@manti-ui/react` root barrel to
+`@manti-ui/react/data-table`, and `table` moved out of `@manti-ui/folds` to
+`@manti-ui/folds/table`. `@tanstack/react-table` and `@tanstack/table-core` are
+now optional peer dependencies instead of direct dependencies, so applications
+that do not render `DataTable` install no TanStack package.
+
+To migrate an existing application:
+
+1. Install `@tanstack/react-table` in your project (or `@tanstack/table-core` if
+   importing `@manti-ui/folds/table` directly).
+2. Update your `DataTable` (and `table`) imports to the dedicated subpaths:
+
+```tsx
+// Before
+import { DataTable } from '@manti-ui/react';
+
+// After
+import { DataTable } from '@manti-ui/react/data-table';
+```
+
+```ts
+// Before (direct @manti-ui/folds consumers)
+import { table } from '@manti-ui/folds';
+
+// After
+import { table } from '@manti-ui/folds/table';
+```
+
+If you use per-component CSS, import `@manti-ui/styles/components/data-table.css`
+after `base.css`; it already includes the `checkbox.css`, `field.css`, and
+`pagination.css` rules that `DataTable` renders.
+
+## What Manti's CSS does outside its parts
+
+Importing `@manti-ui/styles/index.css` (or `@manti-ui/styles/base.css` with
+per-component entries) leaves the application's own markup
+alone, so a screen with no Manti component looks the same before and after the
+import. That lets an app adopt Manti one screen at a time.
+
+- **The reset stops at Manti's parts.** Box sizing, margins, block-level media,
+  and the button, form-control, heading, and link resets match only an element
+  that carries `data-scope` and what renders inside it, through
+  `:where([data-scope], [data-scope] *)` at zero specificity. A `<canvas>`,
+  `<img>`, `<svg>`, `<h1>`, `<a>`, or `<button>` of your own keeps its browser
+  defaults. Content you place inside a Manti part, such as a Dialog body or a
+  DataTable cell, is inside the part, so the reset reaches it.
+- **Page defaults are opt-in through `.manti-app`.** The page background with its
+  ambient mesh, text color, font, size, line height, text rendering, link color,
+  and the selection color apply only to an element with the `.manti-app` class
+  and its subtree. Nothing styles `<body>` on its own.
+- **Selection color.** Outside Manti's parts and the `.manti-app` subtree, text
+  selection keeps the browser highlight.
+
+Put `.manti-app` on the shell Manti should own, usually the whole page:
+
+```html
+<body class="manti-app">
+  …
+</body>
+```
+
+To have Manti normalize every element on the page as well, import the opt-in
+global reset after `index.css` (or `base.css`). It holds the same rules
+unscoped, in Manti's lowest cascade layer, so your own CSS still wins over it:
+
+```ts
+import '@manti-ui/styles/index.css';
+import '@manti-ui/styles/reset.css';
+```
+
+A consumer element passed into a component without becoming one of its parts,
+such as a plain `<button>` used as Tour's trigger, carries no `data-scope`, so
+it keeps its browser defaults unless the global reset is imported.
 
 ## Cascade layers and application resets
 
@@ -97,8 +282,10 @@ provider only moves overlays rendered below it.
 
 ## Inline SVG
 
-Manti's reset makes SVG replaced media block-level. Wrap application icons or
-restore inline flow for text-adjacent SVG:
+An application's own SVG stays inline, as the browser renders it. Inside a
+Manti part the reset makes SVG and other replaced media block-level, and so
+does the opt-in global reset everywhere. Where either applies, restore inline
+flow for a text-adjacent icon:
 
 ```css
 .app-inline-icon {

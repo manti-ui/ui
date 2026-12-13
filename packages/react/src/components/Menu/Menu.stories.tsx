@@ -7,6 +7,7 @@ import { PortalContainerProvider } from '../../internal/Portal.js';
 import { Button } from '../Button/Button.js';
 import { Card } from '../Card/Card.js';
 import { Kbd } from '../Kbd/Kbd.js';
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl.js';
 import { Text } from '../Text/Text.js';
 
 export default {
@@ -125,6 +126,163 @@ export const OptionsAndDanger: Story<MenuProps> = (args) => {
   );
 };
 
+const MODEL_OPTIONS = [
+  { id: 'model-01', name: 'Manti Nano 1.0' },
+  { id: 'model-02', name: 'Manti Nano 1.5' },
+  { id: 'model-03', name: 'Manti Mini 1.0' },
+  { id: 'model-04', name: 'Manti Mini 1.5' },
+  { id: 'model-05', name: 'Manti Flash 1.0' },
+  { id: 'model-06', name: 'Manti Flash 1.5' },
+  { id: 'model-07', name: 'Manti Flash 2.0' },
+  { id: 'model-08', name: 'Manti Core 1.0' },
+  { id: 'model-09', name: 'Manti Core 1.5' },
+  { id: 'model-10', name: 'Manti Core 2.0' },
+  { id: 'model-11', name: 'Manti Pro 1.0' },
+  { id: 'model-12', name: 'Manti Pro 1.5' },
+  { id: 'model-13', name: 'Manti Pro 2.0' },
+  { id: 'model-14', name: 'Manti Pro 2.5' },
+  { id: 'model-15', name: 'Manti Ultra 2.5' },
+  { id: 'model-16', name: 'Manti Ultra 2.5 Thinking' },
+  { id: 'model-17', name: 'Manti Ultra 3.0' },
+  { id: 'model-18', name: 'Manti Code 1.5' },
+  { id: 'model-19', name: 'Manti Code 2.0' },
+  { id: 'model-20', name: 'Manti Vision 2.0' },
+] as const;
+
+/**
+ * A long radio picker whose list exceeds the panel's `--manti-menu-max-height`.
+ * By default, opening from the keyboard or pointer highlights the checked
+ * option (15th row) and scrolls it into view inside the panel.
+ */
+export const LongRadioList: Story<MenuProps> = (args) => {
+  const [selected, setSelected] = useState<string>('model-15');
+  const current =
+    MODEL_OPTIONS.find((model) => model.id === selected) ?? MODEL_OPTIONS[14];
+  return (
+    <Menu
+      {...args}
+      trigger={<Button variant="tertiary">Model: {current.name}</Button>}
+      items={[
+        {
+          type: 'group',
+          label: 'Model',
+          items: MODEL_OPTIONS.map((model) => ({
+            type: 'radio' as const,
+            value: model.id,
+            label: model.name,
+            checked: model.id === selected,
+            onCheckedChange: (checked) => {
+              if (checked) setSelected(model.id);
+            },
+          })),
+        },
+      ]}
+    />
+  );
+};
+LongRadioList.args = {
+  defaultOpen: true,
+};
+
+/**
+ * An account menu mixing plain navigation links (`href`, `target`, `rel`),
+ * a disabled link, and a destructive command item. Links keep `role="menuitem"`,
+ * highlight, typeahead, and native middle-click / Cmd-click new-tab behavior.
+ */
+export const AccountMenu: Story<MenuProps> = (args) => <Menu {...args} />;
+AccountMenu.args = {
+  defaultOpen: true,
+  trigger: <Button variant="tertiary">Account</Button>,
+  items: [
+    {
+      type: 'group',
+      label: 'Account',
+      items: [
+        { value: 'profile', label: 'Profile', href: '#profile' },
+        { value: 'settings', label: 'Settings', href: '#settings' },
+        { value: 'admin', label: 'Admin', href: '#admin', disabled: true },
+      ],
+    },
+    { type: 'separator' },
+    {
+      value: 'docs',
+      label: 'Documentation',
+      href: 'https://manti.design',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    },
+    { type: 'separator' },
+    {
+      value: 'sign-out',
+      label: 'Sign out',
+      tone: 'danger',
+    },
+  ],
+};
+
+/**
+ * An account menu with a non-command `footer` slot hosting an inline theme
+ * `SegmentedControl`. The footer renders inside the same floating panel but
+ * outside `role="menu"`: arrow keys and typeahead stay on commands, Tab moves
+ * into the theme switcher, interacting with it keeps the menu open, and Escape
+ * or an outside click closes the panel and returns focus to the trigger.
+ */
+export const WithFooter: Story<MenuProps> = (args) => {
+  const [theme, setTheme] = useState('system');
+  return (
+    <Menu
+      {...args}
+      footer={
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 'var(--manti-space-3)',
+          }}
+        >
+          <Text
+            as="span"
+            size="xs"
+            emphasis="muted"
+            style={{ paddingInlineStart: 'var(--manti-space-3)' }}
+          >
+            Theme
+          </Text>
+          <SegmentedControl
+            size="sm"
+            value={theme}
+            onValueChange={setTheme}
+            rootProps={{ 'aria-label': 'Theme' }}
+            items={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'system', label: 'System' },
+            ]}
+          />
+        </div>
+      }
+    />
+  );
+};
+WithFooter.args = {
+  defaultOpen: true,
+  trigger: <Button variant="tertiary">Account</Button>,
+  items: [
+    {
+      type: 'group',
+      label: 'Account',
+      items: [
+        { value: 'profile', label: 'Profile', href: '#profile' },
+        { value: 'settings', label: 'Settings', href: '#settings' },
+        { value: 'admin', label: 'Admin', href: '#admin', disabled: true },
+      ],
+    },
+    { type: 'separator' },
+    { value: 'sign-out', label: 'Sign out', tone: 'danger' },
+  ],
+};
+
 /**
  * No `trigger`: the menu opens from the `J` key or the external button, sits
  * under the status bar through `getAnchorRect`, and Escape hands focus back
@@ -153,6 +311,7 @@ export const WithoutTrigger: Story<MenuProps> = (args) => {
         <Card.Body
           style={{
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 'var(--manti-space-3)',

@@ -1,5 +1,5 @@
+import { basename, resolve } from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 
 import { defineConfig, type Plugin } from 'vite';
 
@@ -14,31 +14,36 @@ const evergreen = {
   safari: (17 << 16) | (5 << 8),
 };
 
-// Shipped verbatim, outside the library bundle: `tokens.css` so headless
+// Shipped verbatim, outside the library bundle: `reset.css` (built from
+// `src/reset-global.css`) as the opt-in global reset, `tokens.css` so headless
 // consumers can pull the token vocabulary alone, the Tailwind entries because
 // `@theme` must survive untouched for the consumer's Tailwind v4 pipeline
 // (Lightning CSS would not preserve it), and the generated preset themes
 // because each is its own opt-in entry point.
-const standaloneCss = [
-  'tokens.css',
-  'tailwind.css',
-  'tailwind-theme.css',
-  'themes.css',
-  ...readdirSync(resolve(import.meta.dirname, 'src/themes'))
-    .filter((file) => file.endsWith('.css'))
-    .map((file) => `themes/${file}`),
+// Each entry is `[source under src/, emitted file name]`.
+const standaloneCss: Array<[string, string]> = [
+  ['reset-global.css', 'reset.css'],
+  ...[
+    'tokens.css',
+    'tailwind.css',
+    'tailwind-theme.css',
+    'themes.css',
+    ...readdirSync(resolve(import.meta.dirname, 'src/themes'))
+      .filter((file) => file.endsWith('.css'))
+      .map((file) => `themes/${file}`),
+  ].map((file): [string, string] => [file, file]),
 ];
 
 function emitStandaloneCss(): Plugin {
   return {
     name: 'manti:emit-standalone-css',
     generateBundle() {
-      for (const fileName of standaloneCss) {
+      for (const [sourceName, fileName] of standaloneCss) {
         this.emitFile({
           type: 'asset',
           fileName,
           source: readFileSync(
-            resolve(import.meta.dirname, 'src', fileName),
+            resolve(import.meta.dirname, 'src', sourceName),
             'utf8',
           ),
         });
@@ -46,6 +51,16 @@ function emitStandaloneCss(): Plugin {
     },
   };
 }
+
+const componentEntries = Object.fromEntries(
+  readdirSync(resolve(import.meta.dirname, 'src/components'))
+    .filter((file) => file.endsWith('.css'))
+    .sort()
+    .map((file) => [
+      `components/${basename(file, '.css')}`,
+      resolve(import.meta.dirname, 'src/components', file),
+    ]),
+);
 
 export default defineConfig({
   plugins: [emitStandaloneCss()],
@@ -62,15 +77,23 @@ export default defineConfig({
     // safari17.5 keeps that prefix AND still preserves `light-dark()` (supported
     // from 17.5), so the documented theming behavior is unaffected.
     cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    cssCodeSplit: true,
     cssMinify: 'lightningcss',
     lib: {
-      cssFileName: 'index',
-      entry: 'src/lib-entry.ts',
+      entry: resolve(import.meta.dirname, 'src/lib-entry.ts'),
       fileName: 'index',
       formats: ['es'],
     },
     rollupOptions: {
       external: ['@manti-ui/tokens'],
+      input: {
+        index: resolve(import.meta.dirname, 'src/lib-entry.ts'),
+        base: resolve(import.meta.dirname, 'src/base-entry.css'),
+        ...componentEntries,
+      },
+      output: {
+        assetFileNames: '[name][extname]',
+      },
     },
   },
 });

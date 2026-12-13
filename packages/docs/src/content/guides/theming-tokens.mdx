@@ -19,12 +19,13 @@ Prefer to see it before you write it? The
 full product surface, then hands the result back as CSS, as an agent prompt, or
 as a shareable link.
 
-| Need                                    | Use             |
-| --------------------------------------- | --------------- |
-| Swap a palette or the neutral           | A Radix scale   |
-| Change a system-wide purpose            | Semantic token  |
-| Change color and emphasis               | Variant roles   |
-| Make one component intentionally differ | Component token |
+| Need                                    | Use                              |
+| --------------------------------------- | -------------------------------- |
+| Swap the primary accent                 | `--manti-accent-1`…`12` + `-ink` |
+| Swap another palette or the neutral     | A Radix scale                    |
+| Change a system-wide purpose            | Semantic token                   |
+| Change color and emphasis               | Variant roles                    |
+| Make one component intentionally differ | Component token                  |
 
 ## Start with semantic roles
 
@@ -46,12 +47,57 @@ dark step, so a role that reads a step follows the scheme on its own. Keep each
 role on the step whose [Radix job](/foundations/color-and-tones#step-contract)
 matches it: backgrounds on `1`–`2`, text on `11`–`12`.
 
-## Use variants for color
+## Override the primary accent
 
-Remap a built-in variant on the whole app or within a subtree:
+Every primary surface — `[data-variant='primary']` (Button, Badge,
+`Text variant="primary"`, form-field focus rings), `--manti-accent-fill`
+(Progress and Switch), and `--manti-selection-bg` (`::selection`) — reads a
+12-step alias ramp (`--manti-accent-1` through `--manti-accent-12`) plus
+`--manti-accent-ink` for labels on a solid primary fill. By default the ramp
+aliases `--manti-tomato-1`…`--manti-tomato-12` and `--manti-accent-ink`
+defaults to `var(--manti-ink-light)`.
+
+To switch the primary accent across the entire app without writing a
+`[data-variant='primary']` block, override those thirteen custom properties on
+`:root` (registered in `accentTokens` in `@manti-ui/tokens`):
 
 ```css
-.marketing [data-variant='primary'] {
+:root {
+  --manti-accent-1: var(--manti-blue-1);
+  --manti-accent-2: var(--manti-blue-2);
+  --manti-accent-3: var(--manti-blue-3);
+  --manti-accent-4: var(--manti-blue-4);
+  --manti-accent-5: var(--manti-blue-5);
+  --manti-accent-6: var(--manti-blue-6);
+  --manti-accent-7: var(--manti-blue-7);
+  --manti-accent-8: var(--manti-blue-8);
+  --manti-accent-9: var(--manti-blue-9);
+  --manti-accent-10: var(--manti-blue-10);
+  --manti-accent-11: var(--manti-blue-11);
+  --manti-accent-12: var(--manti-blue-12);
+  --manti-accent-ink: var(--manti-ink-light);
+}
+```
+
+Set `--manti-accent-ink` by Radix's step 9 rule (`radixInk` in
+`@manti-ui/tokens`): use `var(--manti-ink-dark)` for `sky`, `mint`, `lime`,
+`yellow`, and `amber`, and `var(--manti-ink-light)` for every other scale.
+
+`--manti-accent-fill` defaults to `var(--manti-accent-9)` and
+`--manti-selection-bg` defaults to `var(--manti-accent-5)`. Because CSS custom
+properties inherit their computed value from `:root`, overriding
+`--manti-accent-1`…`12` on a nested subtree also requires re-declaring
+`--manti-accent-fill: var(--manti-accent-9)` and
+`--manti-selection-bg: var(--manti-accent-5)` on that container if Progress,
+Switch, or text selection inside it should follow the local ramp.
+
+## Use variants for color
+
+Remap another built-in variant (or a custom one) on the whole app or within a
+subtree:
+
+```css
+.marketing [data-variant='info'] {
   --variant-solid: var(--manti-blue-9);
   --variant-solid-hover: var(--manti-blue-10);
   --variant-ring: var(--manti-blue-8);
@@ -62,9 +108,9 @@ See [Color & variants](/foundations/color-and-tones) for the full role list.
 
 ## Pick a Radix scale
 
-The stylesheet ships six scales: `gray` (Radix `slate`), `orange`, `green`,
-`amber`, `red` and `blue`. Any other color is a Radix scale picked by name.
-There is no free color input and no generated ramp, so every theme stays on
+The stylesheet ships seven scales: `gray` (Radix `slate`), `tomato` (the
+primary), `orange`, `green`, `amber`, `red` and `blue`. Any other color is a
+Radix scale picked by name. There is no free color input and no generated ramp, so every theme stays on
 steps whose contrast Radix designed. Pick in this order:
 
 1. A [theme preset](/guides/themes), when one of its pairs fits.
@@ -74,21 +120,17 @@ steps whose contrast Radix designed. Pick in this order:
    theme may name, 25 accents and 6 grays, with the light and dark steps of each.
 
 ```ts
-import { radixScales } from '@manti-ui/tokens';
+import { radixInk, radixScales } from '@manti-ui/tokens';
 
-const { light, dark } = radixScales.teal;
-const step = (n: keyof typeof light) => `light-dark(${light[n]}, ${dark[n]})`;
+const { radix, light, dark } = radixScales.teal;
+const steps = Object.keys(light).map((step) => {
+  const n = Number(step) as keyof typeof light;
+  return `  --manti-accent-${n}: light-dark(${light[n]}, ${dark[n]});`;
+});
 
-export const tealPrimary = `[data-variant='primary'] {
-  --variant-solid: ${step(9)};
-  --variant-solid-hover: ${step(10)};
-  --variant-soft-bg: ${step(3)};
-  --variant-soft-bg-hover: ${step(4)};
-  --variant-soft-bg-active: ${step(5)};
-  --variant-soft-text: ${step(11)};
-  --variant-border: ${step(7)};
-  --variant-text: ${step(11)};
-  --variant-ring: ${step(8)};
+export const tealPrimary = `:root {
+${steps.join('\n')}
+  --manti-accent-ink: var(--manti-ink-${radixInk(radix)});
 }`;
 ```
 

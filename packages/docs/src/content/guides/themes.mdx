@@ -29,19 +29,21 @@ accent scale per variant it moves and one gray as its neutral:
 
 | Preset     | Primary  | Other variants       | Neutral |
 | ---------- | -------- | -------------------- | ------- |
-| `manti`    | `orange` | none                 | `slate` |
+| `manti`    | `tomato` | none                 | `slate` |
 | `violet`   | `violet` | none                 | `mauve` |
 | `ocean`    | `sky`    | `info` on `cyan`     | `slate` |
 | `forest`   | `grass`  | `success` on `jade`  | `sage`  |
 | `rose`     | `ruby`   | `danger` on `tomato` | `mauve` |
 | `graphite` | `slate`  | none                 | `slate` |
 
-The generator writes each named accent into the full `--variant-*` vocabulary
-on the Radix step jobs, re-points `--manti-accent-fill` and
-`--manti-selection-*` (the two branded roles no `[data-variant]` block can
-reach), and, when the neutral is not `slate`, re-declares the `--manti-gray-*`
-and `--manti-gray-a*` steps from that Radix gray. Every surface, border and text
-role reads those steps, so the whole neutral follows.
+The generator writes the preset's primary as the `--manti-accent-1`…`12` alias
+ramp and `--manti-accent-ink` (so `[data-variant='primary']`,
+`--manti-accent-fill`, and `--manti-selection-bg` all follow it), expands any
+other named accent (`info`, `success`, `danger`) into the `--variant-*`
+vocabulary on the Radix step jobs, and, when the neutral is not `slate`,
+re-declares the `--manti-gray-*` and `--manti-gray-a*` steps from that Radix
+gray. Every surface, border and text role reads those steps, so the whole
+neutral follows.
 
 There is no hue to type in. A preset that needs a color Radix does not ship is
 not a preset; pick the nearest Radix scale instead.

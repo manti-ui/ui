@@ -8,6 +8,9 @@
  * sm|md|lg control rhythm — Text opens no surface, so it never re-stamps the
  * size channel.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='text'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
@@ -69,6 +72,38 @@
       --manti-text-font-size: var(--manti-text-5xl);
       --manti-text-line-height: var(--manti-leading-tight);
       --manti-text-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='6xl'] {
+      --manti-text-font-size: var(--manti-text-6xl);
+      --manti-text-line-height: var(--manti-leading-tight);
+      --manti-text-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='7xl'] {
+      --manti-text-font-size: var(--manti-text-7xl);
+      --manti-text-line-height: var(--manti-leading-tight);
+      --manti-text-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='8xl'] {
+      --manti-text-font-size: var(--manti-text-8xl);
+      --manti-text-line-height: var(--manti-leading-tight);
+      --manti-text-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='9xl'] {
+      --manti-text-font-size: var(--manti-text-9xl);
+      --manti-text-line-height: var(--manti-leading-tight);
+      --manti-text-tracking: var(--manti-tracking-tighter);
+    }
+
+    /* Named typographic styles, orthogonal to size, emphasis, and variant.
+       Declared after `[data-size]` so label tracking wins even on larger stops.
+       Ruling: https://github.com/manti-ui/ui/issues/135#issuecomment-7441591259 */
+    &[data-text-style='label'] {
+      --manti-text-tracking: var(--manti-tracking-widest);
+      text-transform: uppercase;
     }
 
     /* Weight — the optional half of `size`, e.g. `lg/semibold`. `regular` is

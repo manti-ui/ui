@@ -5,15 +5,21 @@ export const meta: ComponentMeta = {
   props: [
     {
       name: 'items',
-      type: 'ComboboxItem[]',
+      type: 'TItem[]',
       description:
-        'The option set, filtered client-side by label as the user types unless filter says otherwise. Each item is { value, label, disabled? }.',
+        'The option set (TItem extends ComboboxItem), filtered client-side by each item’s plain-text value (textValue ?? label) unless filter says otherwise. Each item is { value, label, textValue?, disabled?, group? } plus any extra consumer fields. label accepts any ReactNode; textValue is required whenever label is not a string.',
+    },
+    {
+      name: 'groups',
+      type: 'ComboboxGroup[]',
+      description:
+        'Headings and display order for item groups ({ value, label }). Groups not listed render after declared groups using their group key as the heading.',
     },
     {
       name: 'filter',
-      type: 'false | ((item: ComboboxItem, query: string) => boolean)',
+      type: 'false | ((item: TItem, query: string) => boolean)',
       description:
-        'How items are matched against the typed text. false renders items as given (a remote search); a function replaces the built-in label match.',
+        'How items are matched against the typed text. false renders items as given (a remote search); a function receives each typed TItem and replaces the built-in textValue ?? label match.',
     },
     {
       name: 'inputValue',
@@ -141,7 +147,16 @@ export const meta: ComponentMeta = {
     },
     { part: 'positioner', description: 'Positions the floating listbox.' },
     { part: 'content', description: 'The translucent listbox panel.' },
+    {
+      part: 'item-group',
+      description: 'A headed group of options (role="group").',
+    },
+    {
+      part: 'item-group-label',
+      description: 'The visible heading that labels its item-group.',
+    },
     { part: 'item', description: 'A selectable option.' },
+    { part: 'item-text', description: 'The option label content.' },
     {
       part: 'item-indicator',
       description: 'The check mark shown on selected items.',

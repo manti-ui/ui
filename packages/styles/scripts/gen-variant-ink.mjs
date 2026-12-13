@@ -37,7 +37,7 @@ const report = process.argv.includes('--report');
 
 const THEMES = ['light', 'dark'];
 
-const { variantScopes, resolveToken } = await readTokensCss(CSS);
+const { root, variantScopes, resolveToken } = await readTokensCss(CSS);
 const { colorScales } = await import(
   pathToFileURL(presolve(here, '../../tokens/src/index.ts')).href
 );
@@ -45,15 +45,36 @@ const source = await readFile(CSS, 'utf8');
 
 /**
  * The Radix scale a variant's solid sits on, when that solid is a step 9
- * (`--variant-solid: var(--manti-orange-9)` → `orange`), else null.
+ * (`--variant-solid: var(--manti-tomato-9)` → `tomato`, following aliases such
+ * as `--manti-accent-9` → `--manti-tomato-9`), else null.
  */
 function radixScaleOf(variant) {
-  const blocks = source.matchAll(
+  const scope = variantScopes.get(variant);
+  let value = scope?.get('--variant-solid');
+  for (let hops = 0; value && hops < 4; hops++) {
+    const m = value.match(/^var\(\s*(--manti-([a-z]+)-9)\s*\)$/);
+    if (!m) return null;
+    if (colorScales[m[2]]) return colorScales[m[2]].radix;
+    value = root.get(m[1]);
+  }
+  return null;
+}
+
+/**
+ * Variants whose hand-authored block delegates `--variant-on-solid` to an
+ * overrideable root token (such as `primary` → `--manti-accent-ink`) rather
+ * than letting the generated region pin a fixed ink. We still audit the
+ * delegated token against `pickInk` so the default cannot drift.
+ */
+function delegatedInkToken(variant) {
+  const start = source.indexOf(START);
+  const handAuthored = start === -1 ? source : source.slice(0, start);
+  const blocks = handAuthored.matchAll(
     new RegExp(`\\[data-variant='${variant}'\\]\\s*\\{([^}]*)\\}`, 'g'),
   );
   for (const [, body] of blocks) {
-    const m = body.match(/--variant-solid:\s*var\(--manti-([a-z]+)-9\)/);
-    if (m) return colorScales[m[1]]?.radix ?? null;
+    const m = body.match(/--variant-on-solid:\s*var\(\s*(--[\w-]+)\s*\)/);
+    if (m) return m[1];
   }
   return null;
 }
@@ -64,6 +85,7 @@ let failed = false;
 
 for (const [variant, scope] of variantScopes) {
   const perTheme = {};
+  const delegatedToken = delegatedInkToken(variant);
   for (const theme of THEMES) {
     const solid = resolveToken('--variant-solid', theme, scope);
     if (solid.err) {
@@ -89,9 +111,25 @@ for (const [variant, scope] of variantScopes) {
     );
     perTheme[theme] = chosen;
     rows.push({ variant, theme, scored, chosen });
+
+    if (delegatedToken) {
+      const actual = resolveToken(delegatedToken, theme, root);
+      if (actual.err) {
+        console.error(`gen-variant-ink: ${variant} (${theme}): ${actual.err}`);
+        failed = true;
+      } else if (actual.c.deltaEOK(chosen.c) > 0) {
+        console.error(
+          `gen-variant-ink: ${delegatedToken} (${theme}) does not match the ` +
+            `${chosen.label} ink chosen for ${variant}; update accentTokens ` +
+            `in @manti-ui/tokens and run \`pnpm gen:tokens\`.`,
+        );
+        failed = true;
+      }
+    }
   }
-  if (Object.keys(perTheme).length === THEMES.length)
+  if (Object.keys(perTheme).length === THEMES.length && !delegatedToken) {
     picks.set(variant, perTheme);
+  }
 }
 
 if (failed) process.exit(1);

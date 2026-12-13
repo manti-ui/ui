@@ -37,3 +37,6 @@ jobs:
 
       - name: Verify
         run: pnpm verify
+
+      - name: Check bundle sizes
+        run: pnpm check:size

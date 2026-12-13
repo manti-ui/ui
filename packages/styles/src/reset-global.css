@@ -1,0 +1,71 @@
+/**
+ * Manti UI global reset — opt-in, shipped as `@manti-ui/styles/reset.css`.
+ *
+ * `index.css` scopes its reset to Manti's own parts (`src/reset.css`), so a
+ * page that imports it keeps browser defaults for its own markup. Import this
+ * file as well when the application wants Manti to normalize every element on
+ * the page: it is the pre-0.15 reset, unscoped, in the same `manti.reset`
+ * layer, so any layered or unlayered application rule still wins over it.
+ *
+ *   import '@manti-ui/styles/index.css';
+ *   import '@manti-ui/styles/reset.css';
+ */
+@layer manti.reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    tab-size: 4;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: none;
+    border: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+}

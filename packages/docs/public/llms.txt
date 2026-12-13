@@ -61,7 +61,11 @@ Preferences can be set on `<html>` or any subtree:
 - `data-theme`: `light` or `dark`; omit it to follow the OS.
 - `data-motion`: `default`, `none`, or `full`.
 - `data-radius`: `none`, `sharp`, `default`, or `round`.
-- `.manti-app`: applies the themed app background, text, and font to a subtree.
+- `.manti-app`: applies the themed app background, text, font, and selection
+  color to a subtree. Without it the page keeps its own defaults; put it on
+  `<body>` for the whole page.
+- `@manti-ui/styles/reset.css`: an opt-in global reset. `index.css` resets only
+  Manti's own parts; import this as well to normalize the app's own markup.
 - `.manti-panel`: applies Manti's panel material to an application-owned
   surface.
 
@@ -151,12 +155,12 @@ differ from the system.
 Color scales, each a 12-step scale from `@radix-ui/colors` taken verbatim:
 
 ```text
-gray (Radix slate) orange green blue amber red
+gray (Radix slate) tomato orange green blue amber red
 ```
 
 `pnpm gen:tokens` emits every step as one `light-dark()` pair of the Radix light
 and dark step with the same number, for example
-`--manti-orange-9: light-dark(#f76b15, #f76b15)`. A step is not a fixed
+`--manti-tomato-9: light-dark(#e54d2e, #e54d2e)`. A step is not a fixed
 lightness: `gray-1` is the app background in both schemes. A step names a job,
 and the scheme picks the color.
 
@@ -198,8 +202,10 @@ with `--manti-text-muted`. Labels on a solid fill use the fixed inks
 Other colors: there is no free color input and no generated ramp. A theme names
 Radix scales, one accent per variant and one gray as the neutral, from
 `radixScales` in `@manti-ui/tokens` (25 accents, 6 grays, light and dark steps
-each). Pick them with a preset, with Oklava or the Theme Studio, or by writing
-the `--variant-*` and `--manti-gray-*` overrides from that catalog.
+each). Pick them with a preset, with Oklava or the Theme Studio, or by setting
+`--manti-accent-1`..`--manti-accent-12` + `--manti-accent-ink` (for primary,
+using `--manti-ink-dark` for Sky, Mint, Lime, Yellow, Amber and
+`--manti-ink-light` otherwise) and `--manti-gray-*` overrides from that catalog.
 The neutral hue property of earlier versions is gone; move the neutral by
 picking another Radix gray.
 
@@ -210,7 +216,7 @@ Key token families:
 --manti-text / text-muted / text-subtle / focus-ring
 --manti-fill-subtle / fill / fill-strong
 --manti-radius-* / radius-factor / radius-pill / radius-thumb
---manti-control-height-sm|md|lg
+--manti-control-height-xs|sm|md|lg
 --manti-space-* / text-* / leading-* / weight-*
 --manti-duration-* / ease-* / z-*
 ```
@@ -234,11 +240,12 @@ import '@manti-ui/styles/themes/ocean.css';
 Each preset names Radix scales: `violet` (violet on mauve), `ocean` (sky on
 slate, info on cyan), `forest` (grass on sage, success on jade), `rose` (ruby on
 mauve, danger on tomato), `graphite` (slate on slate). The default theme
-(orange on slate) is a no-op and ships no file. A preset moves the `--variant-*`
-roles, the `--manti-gray-*` steps when its neutral is not slate,
-`--manti-accent-fill` and `--manti-selection-*`, and nothing about shape or
-density. Files sit in `@layer manti.theme`, so unlayered application CSS still
-wins over them.
+(tomato on slate) is a no-op and ships no file. A preset moves
+`--manti-accent-1`..`12` and `--manti-accent-ink` (driving `primary`,
+`--manti-accent-fill`, and `--manti-selection-bg`), any extra `--variant-*`
+blocks, and the `--manti-gray-*` steps when its neutral is not slate, with
+nothing about shape or density. Files sit in `@layer manti.theme`, so unlayered
+application CSS still wins over them.
 
 For several themes on one page, import `@manti-ui/styles/themes.css` and set
 `data-manti-theme="ocean"` on a container. It is independent of `data-theme`,
@@ -334,7 +341,8 @@ Guide: https://manti.design/guides/tailwind
 - [PinInput](https://manti.design/components/pin-input): segmented code input
   with paste and completion behavior.
 - [RadioGroup](https://manti.design/components/radio-group): one selected value
-  from an items array.
+  from an items array, with optional per-item descriptions (`aria-describedby`),
+  icons, and a `layout="card"` tile grid (`--manti-radio-group-columns`).
 - [RatingGroup](https://manti.design/components/rating-group): star rating with
   optional half values.
 - [SegmentedControl](https://manti.design/components/segmented-control):
@@ -404,7 +412,9 @@ Guide: https://manti.design/guides/tailwind
 - [Carousel](https://manti.design/components/carousel): drag, keyboard, and
   snap-based slides.
 - [DataTable](https://manti.design/components/data-table): typed TanStack-backed
-  grid with sorting, filtering, pagination, and selection.
+  grid with sorting, filtering, pagination, and selection. Import from
+  `@manti-ui/react/data-table` and install the optional peer
+  `@tanstack/react-table`.
 - [Marquee](https://manti.design/components/marquee): reduced-motion-aware
   looping content strip.
 - [ScrollArea](https://manti.design/components/scroll-area): bounded viewport
@@ -415,14 +425,18 @@ Guide: https://manti.design/guides/tailwind
 ### Typography
 
 - [Text](https://manti.design/typography/text): body copy; `size` carries the
-  scale stop and optionally the weight after a slash (`"lg"` or `"lg/semibold"`),
-  plus `align`, `truncate`/`lineClamp`, and `as` for the element. Renders a
-  `<p>` by default. Omitting the weight leaves it to CSS, so a consumer can
-  redefine what a stop means for their own system.
-- [Heading](https://manti.design/typography/heading): `h1`-`h6` via `level`,
-  with `size` as an independent visual stop so the document outline and the
-  layout never have to agree. `size` takes the same optional
-  `/weight` suffix; without it the level decides (bold at 1, semibold below).
+  scale stop (`xs` through `9xl`, including display sizes `6xl`–`9xl`) and
+  optionally the weight after a slash (`"lg"` or `"lg/semibold"`), `textStyle`
+  applies named treatments (`"label"` sets uppercase + widest tracking), plus
+  `align`, `truncate`/`lineClamp`, and `as` for the element. Renders a `<p>` by
+  default. Omitting the weight leaves it to CSS, so a consumer can redefine what
+  a stop means for their own system.
+- [Heading](https://manti.design/typography/heading): `h1`-`h6` via `level`
+  (default stops: `1`->`4xl`, `2`->`2xl`, `3`->`xl`, `4`->`lg`, `5`->`base`,
+  `6`->`sm`), with `size` (`xs` through `9xl`) as an independent visual stop so
+  the document outline and the layout never have to agree. `size` takes the same
+  optional `/weight` suffix; without it the level decides (bold at 1, semibold
+  below).
 - [Blockquote](https://manti.design/typography/blockquote): semantic
   `<blockquote>` with a quiet leading accent.
 - [Code](https://manti.design/typography/code): token-backed inline `<code>`.

@@ -12,8 +12,10 @@ Menu displays a floating list of actions or choices. Pass the trigger element,
 describe the rows with `items`, and handle a selected action with `onSelect`.
 Manti manages positioning, focus, keyboard navigation, and dismissal.
 
-Use [Popover](/components/popover) instead when the floating panel contains form
-controls or arbitrary interactive content.
+Use [Popover](/components/popover) instead when the floating panel is a form or
+arbitrary interactive surface; use `footer` on Menu when a command menu needs a
+compact non-command control alongside its actions (such as an inline theme
+switcher).
 
 ## Basic usage
 
@@ -32,6 +34,54 @@ scale every other control uses, so a `sm` trigger can open a `sm` menu. Submenus
 inherit the size of the menu that opened them.
 
 <Demo name="menu/sizes" center />
+
+## Link items
+
+Add `href` (with optional `target` and `rel`) to an action item to render it as
+an `<a>` while keeping `role="menuitem"`, highlight state, typeahead, and native
+new-tab clicks (middle-click and Cmd/Ctrl-click).
+
+<Demo name="menu/account" center />
+
+For client-side routers such as React Router or Next.js, pass the router's
+`Link` component via `as` (forward router-specific props like `to` or `prefetch`
+directly on the entry or through `itemProps`):
+
+```tsx
+<Menu
+  trigger={<Button variant="tertiary">Account</Button>}
+  items={[
+    { value: 'profile', label: 'Profile', as: RouterLink, to: '/profile' },
+    { value: 'settings', label: 'Settings', as: RouterLink, to: '/settings' },
+    { type: 'separator' },
+    { value: 'sign-out', label: 'Sign out', tone: 'danger' },
+  ]}
+/>
+```
+
+Keyboard `Enter` clicks the rendered anchor so both plain links and router
+`Link` components navigate and close the menu. Pass `navigate` on `Menu` (or
+`ContextMenu`) to handle keyboard link navigation imperatively instead.
+
+## Footer slot
+
+Pass `footer` to place non-command content — such as an inline theme
+`SegmentedControl` — at the bottom of the same floating panel. Manti renders the
+footer outside `role="menu"` so arrow-key navigation and typeahead stay strictly
+on the command items.
+
+<Demo name="menu/footer" center />
+
+Keyboard and dismissal behavior:
+
+- `ArrowUp` / `ArrowDown` and typeahead navigate only commands and skip the
+  footer.
+- `Tab` moves from the menu list into the footer; `Shift+Tab` returns to the
+  menu list.
+- Interacting with controls in the footer keeps the menu open.
+- `Escape` or an outside press closes the menu and restores focus to the
+  trigger (or `finalFocusEl` / the previously focused element for trigger-less
+  menus).
 
 ## Groups and item states
 
@@ -59,6 +109,12 @@ from a set. Both are controlled: pass `checked` and update application state in
 Set `closeOnSelect: false` when a choice should leave the menu open. Radio
 exclusivity comes from application state rather than the group itself.
 
+When top-level entries or groups contain a checked radio item, Menu opens with
+that option highlighted and scrolled into view inside the panel (matching
+[Select](/components/select)), whether opened from the keyboard or pointer. Pass
+`highlightedValue`, `defaultHighlightedValue`, or `onHighlightChange` to
+override or observe which item is highlighted.
+
 ## Submenus
 
 A submenu is another `items` array nested inside an item. No separate submenu
@@ -75,14 +131,16 @@ are handled automatically. If the submenu label is not plain text, provide
 
 `MenuItem[]` accepts these shapes:
 
-| Shape                                      | Use for                   |
-| ------------------------------------------ | ------------------------- |
-| `{ value, label }`                         | Action                    |
-| `{ type: 'checkbox', … }`                  | Independent choice        |
-| `{ type: 'radio', … }`                     | One choice from a set     |
-| `{ type: 'group', label, items }`          | Labelled group            |
-| `{ type: 'separator' }`                    | Divider                   |
-| `{ type: 'submenu', value, label, items }` | Another level of commands |
+| Shape                                      | Use for                      |
+| ------------------------------------------ | ---------------------------- |
+| `{ value, label }`                         | Action                       |
+| `{ value, label, href, target?, rel? }`    | Plain anchor link            |
+| `{ value, label, as: RouterLink, … }`      | Polymorphic router link item |
+| `{ type: 'checkbox', … }`                  | Independent choice           |
+| `{ type: 'radio', … }`                     | One choice from a set        |
+| `{ type: 'group', label, items }`          | Labelled group               |
+| `{ type: 'separator' }`                    | Divider                      |
+| `{ type: 'submenu', value, label, items }` | Another level of commands    |
 
 ## State and events
 
@@ -107,9 +165,10 @@ action and submenu trigger. Prefer semantic properties such as `disabled` and
 
 ## Menu or Popover?
 
-Use Menu when every row is an action, checkbox, radio, or submenu trigger. Use
-Popover for ToggleGroup, Input, Select, Slider, forms, explanatory content, or
-a mixture of controls and commands.
+Use Menu when the panel is a list of actions, navigation links, checkboxes,
+radios, or submenu triggers — optionally paired with a compact non-command
+control in `footer`. Use Popover for forms, explanatory panels, or arbitrary
+layouts that are not primarily a command list.
 
 ## API
 

@@ -3,6 +3,9 @@
  * centered translucent panel (the Manti signature panel material). The panel lifts
  * and fades in on open (`data-state="open"`).
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='dialog'][data-part='backdrop'] {
     --manti-dialog-z-index: var(--manti-z-overlay);

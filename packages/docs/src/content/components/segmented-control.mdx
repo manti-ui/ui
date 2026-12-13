@@ -15,6 +15,24 @@ keyboard and form behavior while the indicator follows the selected item.
 
 ## Sizes
 
+Segment height follows the shared size channel (`--manti-size-control-height`:
+`1.8rem`, `2.2rem`, and `2.7rem` for `sm`, `md`, and `lg`). Every size meets the
+WCAG 2.5.8 AA 24px minimum target. To reach a 44px touch target (WCAG 2.5.5 AAA
+or mobile platform guidelines), override `--manti-segmented-control-height` for
+SegmentedControl alone or `--manti-control-height-lg` for every control:
+
+```css
+/* SegmentedControl only */
+[data-scope='segmented-control'][data-part='root'][data-size='lg'] {
+  --manti-segmented-control-height: 2.75rem;
+}
+
+/* Or every large control across the app */
+:root {
+  --manti-control-height-lg: 2.75rem;
+}
+```
+
 <Demo name="segmented-control/sizes" />
 
 ## API

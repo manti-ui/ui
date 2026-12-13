@@ -3,8 +3,10 @@ import type { Story, StoryDefault } from '@ladle/react';
 
 import { Badge } from '../components/Badge/Badge.js';
 import { Button } from '../components/Button/Button.js';
+import { Heading } from '../components/Heading/Heading.js';
 import { Switch } from '../components/Switch/Switch.js';
 import { Input } from '../components/Input/Input.js';
+import { Text } from '../components/Text/Text.js';
 
 /**
  * Token override demo. Manti tokens form three tiers, each defaulting into the
@@ -41,12 +43,6 @@ const cluster: CSSProperties = {
   alignItems: 'center',
 };
 
-const caption: CSSProperties = {
-  fontSize: 'var(--manti-text-sm)',
-  color: 'var(--manti-text-muted)',
-  margin: 0,
-};
-
 const label: CSSProperties = {
   fontSize: 'var(--manti-text-xs)',
   fontWeight: 600,
@@ -77,21 +73,27 @@ const vars = (obj: Record<string, string>): CSSProperties =>
 export const Overview: Story = () => (
   <div style={page}>
     <div>
-      <h1 style={{ fontSize: 30, letterSpacing: '-0.03em', margin: 0 }}>
+      <Heading level={1} size="3xl/regular">
         Customizing with tokens
-      </h1>
-      <p style={{ ...caption, marginTop: '0.5rem', maxWidth: '46ch' }}>
+      </Heading>
+      <Text
+        size="sm"
+        emphasis="muted"
+        style={{ marginTop: 'var(--manti-space-2)', maxWidth: '46ch' }}
+      >
         Redefine token custom properties at any scope. Pick the right altitude:
         semantic tokens are the front door, component tokens are an escape
         hatch.
-      </p>
+      </Text>
     </div>
 
     {/* 1 — baseline */}
     <div style={panel}>
       <span style={label}>As shipped</span>
       <Controls />
-      <p style={caption}>The defaults — no overrides in scope.</p>
+      <Text size="sm" emphasis="muted">
+        The defaults — no overrides in scope.
+      </Text>
     </div>
 
     {/* 2 — semantic front door: cascades to every control at once */}
@@ -106,12 +108,12 @@ export const Overview: Story = () => (
     >
       <span style={label}>Semantic override — the front door</span>
       <Controls />
-      <p style={caption}>
+      <Text size="sm" emphasis="muted">
         One Tier-2 change cascades to <strong>every</strong> control together:{' '}
         <code>--manti-control-height-md</code> resizes the button, text field
         and switch in lockstep; <code>--manti-radius-md</code> sharpens their
         corners. This is the everyday theming lever.
-      </p>
+      </Text>
     </div>
 
     {/* 3 — component-token escape hatch: one component diverges on purpose */}
@@ -123,23 +125,23 @@ export const Overview: Story = () => (
     >
       <span style={label}>Component token — the escape hatch</span>
       <Controls />
-      <p style={caption}>
+      <Text size="sm" emphasis="muted">
         <code>--manti-button-radius</code> makes the buttons pill-shaped while
         the text field, switch and badge keep their own radius. Reach for a
         component token only to make <strong>one</strong> component diverge from
         the system on purpose.
-      </p>
+      </Text>
     </div>
   </div>
 );
 
 export const SemanticFrontDoor: Story = () => (
   <div style={page}>
-    <p style={caption}>
+    <Text size="sm" emphasis="muted">
       Change a Tier-2 semantic token and the whole system follows. Here every
       control shares <code>--manti-control-height-*</code>, so one value retunes
       them all.
-    </p>
+    </Text>
     <div style={panel}>
       <span style={label}>md → 2.5rem (default)</span>
       <Controls />
@@ -163,10 +165,10 @@ SemanticFrontDoor.storyName = 'Semantic front door';
 
 export const ComponentEscapeHatch: Story = () => (
   <div style={page}>
-    <p style={caption}>
+    <Text size="sm" emphasis="muted">
       A component token overrides a single component. The siblings are untouched
       — that is the whole point.
-    </p>
+    </Text>
     <div
       style={{
         ...panel,
@@ -178,10 +180,10 @@ export const ComponentEscapeHatch: Story = () => (
     >
       <span style={label}>--manti-button-* overridden</span>
       <Controls />
-      <p style={caption}>
+      <Text size="sm" emphasis="muted">
         Only the buttons change shape and padding; the text field and switch
         keep the system defaults.
-      </p>
+      </Text>
     </div>
   </div>
 );

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { Fragment, useEffect, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { combobox } from '@manti-ui/folds';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -10,10 +10,40 @@ import type { Placement } from '../../internal/floating.js';
 import { ScrollArea } from '../ScrollArea/ScrollArea.js';
 import { Spinner } from '../Spinner/Spinner.js';
 
-export interface ComboboxItem {
+interface ComboboxItemBase {
   value: string;
-  label: string;
   disabled?: boolean;
+  /** Group key. Items with the same group render under one heading. */
+  group?: string;
+}
+
+/**
+ * An option in {@link Combobox}. `label` accepts any `ReactNode` (such as an
+ * avatar alongside a name and handle); supply a plain-text `textValue` whenever
+ * `label` is not a string (ruling:
+ * https://github.com/manti-ui/ui/issues/117#issuecomment-7441964315).
+ */
+export type ComboboxItem<TExtra extends object = object> =
+  | (ComboboxItemBase &
+      TExtra & {
+        /** Visible option content. Plain strings also supply the text value unless `textValue` overrides them. */
+        label: string;
+        /** Plain-text value for filtering, input text, chips, and accessible name. Optional when `label` is a string. */
+        textValue?: string;
+      })
+  | (ComboboxItemBase &
+      TExtra & {
+        /** Visible option content (for example, an avatar and secondary text). Requires `textValue`. */
+        label: ReactNode;
+        /** Plain-text value for filtering, input text, chips, and accessible name. Required whenever `label` is not a string. */
+        textValue: string;
+      });
+
+export interface ComboboxGroup {
+  /** Group key matched against `ComboboxItem.group`. */
+  value: string;
+  /** Visible heading rendered above the group's options. */
+  label: ReactNode;
 }
 
 export type ComboboxVariant = 'default' | 'fill';
@@ -21,24 +51,30 @@ export type ComboboxVariant = 'default' | 'fill';
 /**
  * How `items` is matched against the typed text. `false` renders `items` as
  * given, for a consumer that filters them itself (a remote search); a function
- * replaces the built-in case-insensitive label match.
+ * replaces the built-in case-insensitive text-value match.
  */
-export type ComboboxFilter =
+export type ComboboxFilter<TItem extends ComboboxItem = ComboboxItem> =
   | false
-  | ((item: ComboboxItem, query: string) => boolean);
+  | ((item: TItem, query: string) => boolean);
 
-export interface ComboboxProps {
+export interface ComboboxProps<TItem extends ComboboxItem = ComboboxItem> {
   /**
-   * The option set. By default it is filtered client-side by label as the user
-   * types; see `filter` to filter it yourself.
+   * The option set. By default it is filtered client-side by each item's
+   * plain-text value (`textValue ?? label`) as the user types; see `filter` to
+   * filter it yourself.
    */
-  items: ComboboxItem[];
+  items: TItem[];
+  /**
+   * Headings and display order for item groups. Groups not listed here render
+   * after declared groups using their group key as the heading.
+   */
+  groups?: ComboboxGroup[];
   /**
    * How `items` is matched against the typed text. Omit it for the built-in
-   * label match; pass `false` when `items` is already filtered (a remote
-   * search), or a function to match on something other than the label.
+   * text-value match; pass `false` when `items` is already filtered (a remote
+   * search), or a function to match on custom item fields.
    */
-  filter?: ComboboxFilter;
+  filter?: ComboboxFilter<TItem>;
   /** Controlled text in the input. */
   inputValue?: string;
   /** Initial text in the input for uncontrolled usage. */
@@ -112,18 +148,22 @@ const clearIcon = (
   </svg>
 );
 
+const getItemText = (item: ComboboxItem): string =>
+  item.textValue ?? (typeof item.label === 'string' ? item.label : '');
+
 const normalize = (text: string) => text.trim().toLowerCase();
 
 const labelMatch = (item: ComboboxItem, query: string) => {
   const q = normalize(query);
-  return !q || item.label.toLowerCase().includes(q);
+  return !q || getItemText(item).toLowerCase().includes(q);
 };
 
 /** A typeahead select backed by the Zag.js combobox machine. Filtering is
  * client-side over the `items` prop unless `filter` says otherwise; the
  * listbox is portalled. */
-export function Combobox({
+export function Combobox<TItem extends ComboboxItem = ComboboxItem>({
   items,
+  groups,
   filter,
   inputValue,
   defaultInputValue,
@@ -147,7 +187,7 @@ export function Combobox({
   name,
   id,
   className,
-}: ComboboxProps) {
+}: ComboboxProps<TItem>) {
   const autoId = useId();
   const [typed, setTyped] = useState(defaultInputValue ?? '');
   const query = inputValue ?? typed;
@@ -157,27 +197,82 @@ export function Combobox({
     const match = filter ?? labelMatch;
     return items.filter((item) => match(item, query));
   }, [items, query, filter]);
+  const groupMeta = useMemo(() => {
+    const order = new Map<string, number>();
+    const labels = new Map<string, ReactNode>();
+    if (groups) {
+      groups.forEach((group, index) => {
+        if (!order.has(group.value)) {
+          order.set(group.value, index);
+          labels.set(group.value, group.label);
+        }
+      });
+    }
+    return { order, labels };
+  }, [groups]);
+
+  const hasGroups = useMemo(
+    () => items.some((item) => Boolean(item.group)),
+    [items],
+  );
+
+  // Comparator form keeps unlisted groups in encounter order: Zag's array
+  // `groupSort` returns `1` whenever `indexA === -1`, violating strict weak
+  // ordering when two unlisted groups are compared.
+  const groupSort = useMemo(() => {
+    if (groupMeta.order.size === 0) return undefined;
+    return (a: string, b: string) => {
+      const indexA = groupMeta.order.get(a);
+      const indexB = groupMeta.order.get(b);
+      if (indexA !== undefined && indexB !== undefined) return indexA - indexB;
+      if (indexA !== undefined) return -1;
+      if (indexB !== undefined) return 1;
+      return 0;
+    };
+  }, [groupMeta]);
+
   // What actually reaches the DOM. A combobox over a few thousand options (a
   // font catalogue, a country list, an icon set) otherwise renders every row on
   // open: thousands of list items, each with a set of machine props, which
-  // blocks the main thread for as long as it takes. The collection is built
-  // from the same slice, so keyboard navigation never walks onto a row that is
-  // not there.
-  const visible = useMemo(
-    () => filtered.slice(0, maxVisibleItems),
-    [filtered, maxVisibleItems],
-  );
-  const hidden = filtered.length - visible.length;
-  const collection = useMemo(
-    () =>
-      combobox.collection({
-        items: visible,
-        itemToString: (item) => item.label,
+  // blocks the main thread for as long as it takes. When items are grouped, the
+  // cap is taken after group ordering so visible rows and keyboard traversal
+  // agree and early declared groups are never dropped.
+  const { collection, visible, groupedEntries } = useMemo(() => {
+    if (!hasGroups) {
+      const slice = filtered.slice(0, maxVisibleItems);
+      const col = combobox.collection<TItem>({
+        items: slice,
+        itemToString: getItemText,
         itemToValue: (item) => item.value,
         isItemDisabled: (item) => Boolean(item.disabled),
-      }),
-    [visible],
-  );
+      });
+      return { collection: col, visible: slice, groupedEntries: null };
+    }
+
+    const full = combobox.collection<TItem>({
+      items: filtered,
+      itemToString: getItemText,
+      itemToValue: (item) => item.value,
+      isItemDisabled: (item) => Boolean(item.disabled),
+      groupBy: (item) => item.group ?? '',
+      groupSort,
+    });
+    const entries = full.group();
+    if (filtered.length <= maxVisibleItems) {
+      return { collection: full, visible: filtered, groupedEntries: entries };
+    }
+
+    const slice: TItem[] = [];
+    const cap = Math.max(0, maxVisibleItems);
+    for (const [, groupItems] of entries) {
+      if (slice.length >= cap) break;
+      slice.push(...groupItems.slice(0, cap - slice.length));
+    }
+    const col = full.setItems(slice);
+    return { collection: col, visible: slice, groupedEntries: col.group() };
+  }, [filtered, maxVisibleItems, hasGroups, groupSort]);
+
+  const hidden = filtered.length - visible.length;
   const service = useMachine(combobox.machine, {
     id: id ?? autoId,
     collection,
@@ -238,10 +333,10 @@ export function Combobox({
   useEffect(() => {
     if (multiple || controlled) return;
     const text = normalize(api.inputValue);
-    const picked = api.selectedItems[0] as ComboboxItem | undefined;
-    if (text && picked && normalize(picked.label) === text) return;
+    const picked = api.selectedItems[0] as TItem | undefined;
+    if (text && picked && normalize(getItemText(picked)) === text) return;
     const match = text
-      ? items.find((item) => normalize(item.label) === text)
+      ? items.find((item) => normalize(getItemText(item)) === text)
       : undefined;
     if (match) {
       if (api.value[0] !== match.value) api.setValue([match.value]);
@@ -270,6 +365,17 @@ export function Combobox({
   const connectedSide =
     api.open && hasBody ? (contentSide ?? placementSide) : undefined;
 
+  const renderItem = (item: TItem) => (
+    <div
+      key={item.value}
+      {...api.getItemProps({ item })}
+      aria-label={item.textValue}
+    >
+      <div {...api.getItemTextProps({ item })}>{item.label}</div>
+      <span {...api.getItemIndicatorProps({ item })}>{check}</span>
+    </div>
+  );
+
   return (
     <div
       {...api.getRootProps()}
@@ -290,10 +396,8 @@ export function Combobox({
             // machine kept from the moment it was picked.
             const item =
               items.find((i) => i.value === val) ??
-              (api.selectedItems as ComboboxItem[]).find(
-                (i) => i.value === val,
-              );
-            const text = item?.label ?? val;
+              (api.selectedItems as TItem[]).find((i) => i.value === val);
+            const text = item ? getItemText(item) : val;
             return (
               <span key={val} data-scope="combobox" data-part="chip">
                 {text}
@@ -340,18 +444,39 @@ export function Combobox({
             data-size={size}
           >
             <ScrollArea focusable={false}>
-              <ul {...contentProps}>
-                {visible.map((item) => (
-                  <li key={item.value} {...api.getItemProps({ item })}>
-                    <span {...api.getItemTextProps({ item })}>
-                      {item.label}
-                    </span>
-                    <span {...api.getItemIndicatorProps({ item })}>
-                      {check}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div {...contentProps}>
+                {groupedEntries
+                  ? groupedEntries.map(([groupKey, groupItems]) => {
+                      if (!groupKey) {
+                        return (
+                          <Fragment key="ungrouped">
+                            {groupItems.map(renderItem)}
+                          </Fragment>
+                        );
+                      }
+                      // Encode the key so whitespace in a group name never
+                      // splits the `aria-labelledby` IDREF list.
+                      const groupId = encodeURIComponent(groupKey);
+                      const heading =
+                        groupMeta.labels.get(groupKey) ?? groupKey;
+                      return (
+                        <div
+                          key={`group:${groupKey}`}
+                          {...api.getItemGroupProps({ id: groupId })}
+                        >
+                          <div
+                            {...api.getItemGroupLabelProps({
+                              htmlFor: groupId,
+                            })}
+                          >
+                            {heading}
+                          </div>
+                          {groupItems.map(renderItem)}
+                        </div>
+                      );
+                    })
+                  : visible.map(renderItem)}
+              </div>
               {loading && (
                 <div data-scope="combobox" data-part="loading" role="status">
                   <Spinner aria-hidden="true" />

@@ -3,6 +3,9 @@
  * Zag emits the stroke paths; we frame the canvas, draw a baseline guide, and
  * float a clear trigger.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='signature-pad'][data-part='root'] {
     display: flex;

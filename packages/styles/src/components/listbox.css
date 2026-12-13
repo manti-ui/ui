@@ -3,6 +3,9 @@
  * a translucent panel; the highlighted row (`data-highlighted`) lifts and the
  * selected row (`data-state='checked'`) shows the active-variant check.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='listbox'][data-part='root'] {
     display: flex;
@@ -126,6 +129,20 @@
   [data-scope='listbox'][data-part='item']:focus-visible {
     outline: var(--manti-focus-ring-width) solid var(--variant-ring);
     outline-offset: var(--manti-focus-ring-offset);
+  }
+
+  [data-scope='listbox'][data-part='item-text'] {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--manti-listbox-item-gap);
+    min-width: 0;
+  }
+
+  [data-scope='listbox'][data-part='item'][data-disabled]
+    [data-part='item-text']
+    > * {
+    opacity: var(--manti-opacity-disabled);
   }
 
   [data-scope='listbox'][data-part='item-indicator'] {

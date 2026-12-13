@@ -6,7 +6,8 @@ export const meta: ComponentMeta = {
     {
       name: 'items',
       type: 'TreeNode[]',
-      description: 'Top-level nodes. Branches carry a `children` array.',
+      description:
+        'Top-level nodes. Branches carry a `children` array. `label` accepts any `ReactNode`; supply `textValue` for typeahead whenever `label` is not a string.',
     },
     {
       name: 'label',
@@ -23,7 +24,13 @@ export const meta: ComponentMeta = {
       name: 'icon',
       type: '(node: TreeNode, state: TreeNodeState) => ReactNode',
       description:
-        'Render an icon before each node label, e.g. folder/file icons. Receives the node and its live state (`isBranch`, `expanded`, `selected`).',
+        'Render a decorative, `aria-hidden` icon before each node label, e.g. folder/file icons. Receives the node and its live state (`isBranch`, `expanded`, `selected`, `focused`, `depth`).',
+    },
+    {
+      name: 'end',
+      type: '(node: TreeNode, state: TreeNodeState) => ReactNode',
+      description:
+        'Render content at the trailing edge of each row, after the label (e.g. a status word or badge). Exposed to screen readers as the row description via `aria-describedby`.',
     },
     {
       name: 'selectionMode',
@@ -75,7 +82,13 @@ export const meta: ComponentMeta = {
     { part: 'branch-indicator', description: 'The expand/collapse chevron.' },
     {
       part: 'node-icon',
-      description: 'The optional leading icon rendered by the `icon` prop.',
+      description:
+        'The optional leading icon rendered by the `icon` prop (`aria-hidden`).',
+    },
+    {
+      part: 'node-end',
+      description:
+        'The optional trailing slot rendered by the `end` prop, linked to the row with `aria-describedby`.',
     },
     { part: 'branch-text', description: 'A branch label.' },
     { part: 'branch-content', description: 'The nested children of a branch.' },

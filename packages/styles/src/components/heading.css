@@ -7,6 +7,9 @@
  * without breaking the document outline. `data-level='1'` is the one place the
  * rank feeds the look, matching the bold/semibold split the docs prose uses.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='heading'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
@@ -69,6 +72,26 @@
 
     &[data-size='5xl'] {
       --manti-heading-font-size: var(--manti-text-5xl);
+      --manti-heading-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='6xl'] {
+      --manti-heading-font-size: var(--manti-text-6xl);
+      --manti-heading-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='7xl'] {
+      --manti-heading-font-size: var(--manti-text-7xl);
+      --manti-heading-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='8xl'] {
+      --manti-heading-font-size: var(--manti-text-8xl);
+      --manti-heading-tracking: var(--manti-tracking-tighter);
+    }
+
+    &[data-size='9xl'] {
+      --manti-heading-font-size: var(--manti-text-9xl);
       --manti-heading-tracking: var(--manti-tracking-tighter);
     }
 

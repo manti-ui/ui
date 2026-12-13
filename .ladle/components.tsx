@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import type { ArgTypes, GlobalProvider } from '@ladle/react';
 
-import '@manti-ui/styles/index.css';
+import indexCss from '@manti-ui/styles/index.css?inline';
 import './components.css';
 
 const RADIUS_MODES = ['none', 'sharp', 'default', 'round', 'pill'] as const;
@@ -61,6 +61,28 @@ export const Provider: GlobalProvider = ({
   useEffect(() => {
     document.documentElement.dataset.radius = radius;
   }, [radius]);
+
+  // Every story gets the full `@manti-ui/styles/index.css` bundle unless it
+  // opts out via `meta.mantiStyles: false` to test modular entries in isolation.
+  const useIndexStyles = storyMeta?.mantiStyles !== false;
+  useLayoutEffect(() => {
+    if (!useIndexStyles) return;
+    const style = document.createElement('style');
+    style.dataset.mantiStyles = 'index';
+    style.textContent = indexCss;
+    document.head.appendChild(style);
+    return () => {
+      style.remove();
+    };
+  }, [useIndexStyles]);
+
+  // Manti's page defaults (font, text color, text rendering, selection color)
+  // apply only through `.manti-app`, so the story document opts in on <body>.
+  // A story that shows a page without them sets `meta.mantiApp: false`.
+  const mantiApp = storyMeta?.mantiApp !== false;
+  useEffect(() => {
+    document.body.classList.toggle('manti-app', mantiApp);
+  }, [mantiApp]);
 
   return (
     <div className="manti-ladle-layout" data-layout={layout}>

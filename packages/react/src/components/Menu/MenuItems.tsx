@@ -3,14 +3,26 @@
  * Public components expose one declarative model; the parts below are internal
  * adapters around Zag.js anatomy and behavior.
  */
-import { useEffect, useId } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import type {
+  AnchorHTMLAttributes,
+  ElementType,
+  HTMLAttributeAnchorTarget,
+  ReactNode,
+} from 'react';
 import { menu } from '@manti-ui/folds';
 import { mergeProps, normalizeProps, useMachine } from '@zag-js/react';
 
+import type { PolymorphicProps } from '../../internal/polymorphic.js';
 import { cx } from '../../internal/props.js';
 import { SubmenuIcon } from '../../internal/icons.js';
-import { MenuProvider, menuParts, useMenuContext } from './MenuParts.js';
+import {
+  MenuProvider,
+  createMenuNavigate,
+  menuParts,
+  useMenuContext,
+  useMenuOpenHighlight,
+} from './MenuParts.js';
 import type { MenuItemRootProps, MenuTone } from './MenuParts.js';
 
 interface MenuEntryBase {
@@ -31,10 +43,64 @@ interface MenuEntryBase {
   onSelect?: (value: string) => void;
 }
 
-/** A selectable action in the menu. */
-export interface MenuActionCommand extends MenuEntryBase {
-  type?: 'item';
+interface MenuLinkProps {
+  /** Destination URL. When provided without `as`, renders the item as an `<a>`. */
+  href?: string;
+  /** Browsing context for a link item (for example `'_blank'`). */
+  target?: HTMLAttributeAnchorTarget;
+  /** Relationship of the linked URL (for example `'noopener noreferrer'`). */
+  rel?: string;
 }
+
+type PlainMenuItemRootProps = MenuItemRootProps &
+  Pick<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    'download' | 'hrefLang' | 'ping' | 'referrerPolicy'
+  >;
+
+interface MenuActionCommandOwnProps
+  extends Omit<MenuEntryBase, 'itemProps'>, MenuLinkProps {
+  type?: 'item';
+  /** Props merged onto the actual menu item root. */
+  itemProps?: PlainMenuItemRootProps;
+}
+
+type CustomMenuItemRootProps = MenuItemRootProps & Record<string, unknown>;
+
+type CustomMenuActionCommand = Omit<MenuActionCommandOwnProps, 'itemProps'> & {
+  /** Custom element or router `Link` component rendered as the item root. */
+  as: ElementType;
+  /** Props merged onto the custom item root (e.g. `to` for React Router). */
+  itemProps?: CustomMenuItemRootProps;
+  /** Extra props forwarded directly to the `as` component (e.g. `to`, `prefetch`). */
+  [key: string]: unknown;
+};
+
+/**
+ * A selectable action or navigation link in the menu.
+ *
+ * - Pass `href` (with optional `target` and `rel`) to render a plain `<a>`.
+ * - Pass `as` (for example a React Router or Next.js `Link`) to render through
+ *   a custom component; pass component-specific props such as `to` either
+ *   directly on the entry or in `itemProps`.
+ */
+export type MenuActionCommand<
+  TElement extends ElementType | undefined = undefined,
+> = TElement extends ElementType
+  ? PolymorphicProps<
+      TElement,
+      Omit<MenuActionCommandOwnProps, 'itemProps'> & {
+        /** Props merged onto the custom item root. */
+        itemProps?: MenuItemRootProps<TElement>;
+      }
+    > & {
+      as: TElement;
+    }
+  :
+      | (MenuActionCommandOwnProps & {
+          as?: 'div' | 'a';
+        })
+      | CustomMenuActionCommand;
 
 /** A controlled checkable menu item. */
 export interface MenuCheckboxCommand extends MenuEntryBase {
@@ -88,16 +154,7 @@ function renderCommand(item: MenuCommand, getItemProps?: MenuGetItemProps) {
   const externalProps = mergeProps(
     item.itemProps ?? {},
     getItemProps?.(item) ?? {},
-  ) as MenuItemRootProps;
-  const shared = {
-    value: item.value,
-    disabled: item.disabled,
-    tone: item.tone,
-    icon: item.icon,
-    shortcut: item.shortcut,
-    onSelect: item.onSelect,
-    ...externalProps,
-  };
+  ) as Record<string, unknown>;
 
   if (item.type === 'checkbox' || item.type === 'radio') {
     const Option =
@@ -105,7 +162,13 @@ function renderCommand(item: MenuCommand, getItemProps?: MenuGetItemProps) {
     return (
       <Option
         key={item.value}
-        {...shared}
+        value={item.value}
+        disabled={item.disabled}
+        tone={item.tone}
+        icon={item.icon}
+        shortcut={item.shortcut}
+        onSelect={item.onSelect}
+        {...externalProps}
         checked={item.checked}
         onCheckedChange={item.onCheckedChange}
         closeOnSelect={item.closeOnSelect}
@@ -115,9 +178,46 @@ function renderCommand(item: MenuCommand, getItemProps?: MenuGetItemProps) {
     );
   }
 
+  const {
+    type: _type,
+    value,
+    label,
+    icon,
+    shortcut,
+    disabled,
+    tone,
+    itemProps: _itemProps,
+    onSelect,
+    as,
+    href,
+    target,
+    rel,
+    ...entryRootProps
+  } = item as MenuActionCommandOwnProps & {
+    as?: ElementType;
+    [key: string]: unknown;
+  };
+
+  const linkProps = {
+    ...(href !== undefined ? { href } : {}),
+    ...(target !== undefined ? { target } : {}),
+    ...(rel !== undefined ? { rel } : {}),
+  };
+  const mergedRootProps = mergeProps(linkProps, entryRootProps, externalProps);
+
   return (
-    <menuParts.Item key={item.value} {...shared}>
-      {item.label}
+    <menuParts.Item
+      key={value}
+      as={as}
+      value={value}
+      disabled={disabled}
+      tone={tone}
+      icon={icon}
+      shortcut={shortcut}
+      onSelect={onSelect}
+      {...mergedRootProps}
+    >
+      {label}
     </menuParts.Item>
   );
 }
@@ -147,13 +247,26 @@ function MenuSubmenuItem({
 }) {
   const parent = useMenuContext('Menu submenu');
   const autoId = useId();
+  const parentRef = useRef(parent);
+  parentRef.current = parent;
   const service = useMachine(menu.machine, {
     id: `${autoId}-${item.value}`,
     'aria-label':
       item.ariaLabel ??
       (typeof item.label === 'string' ? item.label : undefined),
+    navigate: createMenuNavigate(
+      () => parentRef.current.navigate,
+      (value) => parentRef.current.emitSelect(value),
+      () => parentRef.current.closeRoot(),
+    ),
   });
   const api = menu.connect(service, normalizeProps);
+  const { listRef } = useMenuOpenHighlight({
+    api,
+    service,
+    items: item.items,
+    nested: true,
+  });
 
   useEffect(() => {
     menu.connect(parent.service, normalizeProps).setChild(service);
@@ -199,6 +312,9 @@ function MenuSubmenuItem({
           size: parent.size,
           registerItem: parent.registerItem,
           emitSelect: parent.emitSelect,
+          navigate: parent.navigate,
+          closeRoot: parent.closeRoot,
+          listRef,
         }}
       >
         <menuParts.Content>

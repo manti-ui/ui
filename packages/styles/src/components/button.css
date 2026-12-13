@@ -1,9 +1,18 @@
 /**
- * Button — the workhorse action. Color variants (primary solid, secondary soft,
- * tertiary ghost, danger, outline) on an emphasis ladder, plus a `link` style
- * that reads as inline text; three sizes, with a smooth press and a loading
- * state that preserves layout width.
+ * Button — the workhorse action. Hue comes from `[data-variant]` (`primary`,
+ * `success`, `info`, `danger`, or any custom `--variant-*` block); visual
+ * emphasis comes from `[data-appearance]` (`solid`, `soft`, `outline`,
+ * `ghost`, `link`); four sizes (`xs` is Button-only), with a smooth press and
+ * a loading state that preserves layout width.
+ *
+ * Founder ruling #121:
+ * https://github.com/manti-ui/ui/issues/121#issuecomment-7442031152
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './spinner.css';
+
 @layer manti.components {
   [data-scope='button'][data-part='root'] {
     /* Component tokens (Tier 3) — public, semver-stable per-button override
@@ -18,6 +27,7 @@
     --manti-button-radius: max(var(--_radius-base), var(--manti-radius-pill));
     --manti-button-height: var(--manti-control-height-md);
     --manti-button-padding-x: var(--manti-space-3);
+    --manti-button-padding-y: var(--manti-space-1);
     --manti-button-font-size: var(--manti-text-sm);
     --manti-button-gap: var(--manti-space-2);
     --manti-button-cursor: default;
@@ -29,15 +39,23 @@
     align-items: center;
     justify-content: center;
     gap: var(--manti-button-gap);
+    max-width: 100%;
     min-height: var(--manti-button-height);
     padding-inline: var(--manti-button-padding-x);
+    padding-block: var(--manti-button-padding-y);
     border: 1px solid transparent;
     border-radius: var(--manti-button-radius);
     font-family: var(--manti-font-sans);
     font-size: var(--manti-button-font-size);
     font-weight: var(--manti-weight-semibold);
-    line-height: var(--manti-leading-tight);
-    white-space: nowrap;
+    line-height: var(--manti-leading-control);
+    /* Labels wrap onto centred lines by default so buttons reflow at 320px and
+       200% text size (founder ruling #133:
+       https://github.com/manti-ui/ui/issues/133#issuecomment-7441674090).
+       `iconOnly` and `noWrap` (`data-no-wrap="true"`) opt back into one line. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
     text-decoration: none;
     cursor: var(--manti-button-cursor);
     user-select: none;
@@ -47,14 +65,30 @@
       color var(--manti-duration-base) var(--manti-ease-smooth),
       transform var(--manti-duration-fast) var(--manti-ease-smooth);
 
+    &[data-size='xs'] {
+      --manti-button-height: var(
+        --manti-size-control-height,
+        var(--manti-control-height-xs)
+      );
+      --manti-button-padding-x: var(
+        --manti-size-control-padding-x,
+        calc(var(--manti-space-1) * 1.5)
+      );
+      --manti-button-padding-y: calc(var(--manti-space-1) / 2);
+      --manti-button-font-size: var(--manti-size-text, var(--manti-text-xs));
+      --manti-button-gap: var(--manti-space-1);
+    }
+
     &[data-size='sm'] {
       --manti-button-height: var(--manti-control-height-sm);
       --manti-button-padding-x: var(--manti-space-2);
+      --manti-button-padding-y: calc(var(--manti-space-1) / 2);
     }
 
     &[data-size='lg'] {
       --manti-button-height: var(--manti-control-height-lg);
       --manti-button-padding-x: var(--manti-space-6);
+      --manti-button-padding-y: var(--manti-space-2);
       --manti-button-font-size: var(--manti-text-base);
     }
 
@@ -63,17 +97,29 @@
     }
 
     &[data-icon-only='true'] {
+      width: var(--manti-button-height);
+      height: var(--manti-button-height);
+      max-width: none;
+      flex-shrink: 0;
       padding-inline: 0;
+      padding-block: 0;
       aspect-ratio: 1;
+      line-height: var(--manti-leading-none);
+      white-space: nowrap;
+      overflow-wrap: normal;
     }
 
-    /* Solid — the default treatment: a crisp, confident fill. Applies to
-       `primary` (branded orange), `danger`, and any custom variant.
-       `secondary`/`tertiary`/`outline`/`link` opt out to the treatments below. A
-       whisper of a top highlight gives it body without looking glossy. */
-    &:not([data-variant='secondary']):not([data-variant='tertiary']):not(
-        [data-variant='outline']
-      ):not([data-variant='link']) {
+    &[data-no-wrap='true'] {
+      max-width: none;
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+
+    /* Solid — the default emphasis: a crisp, confident fill driven by the
+       active `--variant-*` palette. Applies to explicit `data-appearance="solid"`
+       and to raw anatomy without `data-appearance`. */
+    &:not([data-appearance]),
+    &[data-appearance='solid'] {
       background-color: var(--variant-solid);
       color: var(--variant-on-solid);
 
@@ -86,9 +132,9 @@
       }
     }
 
-    /* Secondary (soft) — a flat, quiet surface. Keep the structural border for
+    /* Soft — a flat, quiet tonal surface. Keep the structural border for
        stable sizing, but merge it into the fill so the treatment is borderless. */
-    &[data-variant='secondary'] {
+    &[data-appearance='soft'] {
       background: var(--variant-soft-bg);
       border-color: var(--variant-soft-bg);
       color: var(--variant-soft-text);
@@ -104,12 +150,12 @@
       }
     }
 
-    /* Tertiary (ghost) — the lowest rung: text only, a subtle variant wash on
+    /* Ghost — the lowest box rung: text only, a subtle variant wash on
        hover. Intentionally skips a hover `backdrop-filter`: a blur that toggles
        only on hover snaps in (it isn't transition-able) and, when the button
        sits inside an already-translucent surface like a Dialog, the nested
        backdrop-filter flickers in Chromium. */
-    &[data-variant='tertiary'] {
+    &[data-appearance='ghost'] {
       color: var(--variant-text);
 
       &:hover {
@@ -121,9 +167,9 @@
       }
     }
 
-    /* Outline — a hairline-bordered pill on a transparent surface with a light
-       tonal wash on hover. Shares the ghost's no-hover-blur rationale. */
-    &[data-variant='outline'] {
+    /* Outline — a hairline-bordered control on a transparent surface with a
+       light tonal wash on hover. Shares the ghost's no-hover-blur rationale. */
+    &[data-appearance='outline'] {
       border-color: var(--variant-border);
       color: var(--variant-text);
 
@@ -138,16 +184,21 @@
       }
     }
 
-    /* Link — reads as an inline text link: no fill, no border, no box, just the
-       link color. The underline appears only on hover. Its box collapses so it
-       sits inline with surrounding text, and it uses a pointer cursor. */
-    &[data-variant='link'] {
-      --variant-ring: var(--manti-focus-ring);
+    /* Link — reads as an inline text link: no fill, no border, no box, just
+       the variant text color (falling back to `--manti-link` for the legacy
+       `variant="link"` alias, which defines no palette block). The underline
+       appears only on hover. Its box collapses so it sits inline with
+       surrounding text, and it uses a pointer cursor. */
+    &[data-appearance='link'] {
       --manti-button-cursor: pointer;
+      display: inline;
       min-height: 0;
       padding-inline: 0;
+      padding-block: 0;
+      border-width: 0;
       border-color: transparent;
-      color: var(--manti-link);
+      color: var(--variant-text, var(--manti-link));
+      text-align: inherit;
       text-decoration: none;
       text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
       text-underline-offset: 0.2em;
@@ -162,7 +213,8 @@
     }
 
     &:focus-visible {
-      outline: var(--manti-focus-ring-width) solid var(--variant-ring);
+      outline: var(--manti-focus-ring-width) solid
+        var(--variant-ring, var(--manti-focus-ring));
       outline-offset: var(--manti-focus-ring-offset);
     }
 
@@ -180,8 +232,58 @@
   [data-scope='button'][data-part='label'] {
     display: inline-flex;
     align-items: center;
-    gap: var(--manti-space-2);
+    justify-content: center;
+    gap: var(--manti-button-gap);
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
     transition: opacity var(--manti-duration-fast) var(--manti-ease-soft);
+  }
+
+  /* Icon-only centering: give the label part the full inner square via grid
+     and neutralise inline baseline/descender struts on wrapped SVG/glyph
+     children so icons sit dead centre on both axes at every size. */
+  [data-scope='button'][data-icon-only='true']:not([data-appearance='link'])
+    [data-part='label'] {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    gap: 0;
+    line-height: var(--manti-leading-none);
+  }
+
+  [data-scope='button'][data-icon-only='true']:not([data-appearance='link'])
+    [data-part='label']
+    > :not(svg) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-scope='button'][data-icon-only='true'] svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  [data-scope='button'][data-size='xs']
+    [data-scope='spinner'][data-part='root'] {
+    --manti-spinner-size: var(--manti-size-icon, var(--manti-text-xs));
+  }
+
+  [data-scope='button'][data-appearance='link'] [data-part='label'] {
+    display: inline;
+    text-align: inherit;
+  }
+
+  [data-scope='button'][data-appearance='link'] [data-part='leading-icon'] {
+    margin-inline-end: var(--manti-button-gap);
+    vertical-align: middle;
+  }
+
+  [data-scope='button'][data-appearance='link'] [data-part='trailing-icon'] {
+    margin-inline-start: var(--manti-button-gap);
+    vertical-align: middle;
   }
 
   [data-scope='button'][data-part='leading-icon'],

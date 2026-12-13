@@ -3,6 +3,9 @@
  * backed by the Zag.js editable machine. Preview reads as plain text with a
  * hover affordance; edit mode shows the flat field input plus triggers.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='editable'][data-part='root'] {
     display: flex;

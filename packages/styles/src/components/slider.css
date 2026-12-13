@@ -3,6 +3,9 @@
  * positions the track/range/thumbs inline; this file owns appearance. Works for
  * single and range (multi-thumb) sliders, horizontal and vertical.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='slider'][data-part='root'] {
     display: flex;

@@ -13,11 +13,17 @@ export const meta: ComponentMeta = {
       name: 'items',
       type: 'MenuItem[]',
       description:
-        'Required recursive contents: commands, checkbox/radio choices, separators, groups, and `{ type: "submenu", value, label, items }` entries.',
+        'Required recursive contents: commands, link items (`href`/`target`/`rel` or polymorphic `as`), checkbox/radio choices, separators, groups, and `{ type: "submenu", value, label, items }` entries.',
+    },
+    {
+      name: 'footer',
+      type: 'ReactNode',
+      description:
+        'Non-command content rendered inside the floating panel below `role="menu"` (such as an inline theme `SegmentedControl`). Arrow keys and typeahead skip it; Tab moves into it, interacting with it keeps the menu open, and Escape or an outside press closes the panel.',
     },
     {
       name: 'getItemProps',
-      type: '(item: MenuCommand) => MenuItemRootProps',
+      type: '(item: MenuEntry) => MenuItemRootProps',
       description:
         'Add class, style, ARIA, data attributes, or handlers to item roots.',
     },
@@ -65,6 +71,12 @@ export const meta: ComponentMeta = {
       description: 'Called with the value of the selected command.',
     },
     {
+      name: 'navigate',
+      type: '(details: MenuNavigateDetails) => void',
+      description:
+        'Called when keyboard Enter activates a link item. Defaults to clicking the anchor element so native links and router `Link` components navigate normally.',
+    },
+    {
       name: 'open',
       type: 'boolean',
       description: 'Controlled open state.',
@@ -80,6 +92,23 @@ export const meta: ComponentMeta = {
       description: 'Called whenever the open state changes.',
     },
     {
+      name: 'highlightedValue',
+      type: 'string | null',
+      description:
+        'Controlled highlighted item value. When set, wins over the default of opening a radio menu at its checked option.',
+    },
+    {
+      name: 'defaultHighlightedValue',
+      type: 'string | null',
+      description:
+        'Initial highlighted item value for uncontrolled usage. When set, wins over the default of opening a radio menu at its checked option.',
+    },
+    {
+      name: 'onHighlightChange',
+      type: '(value: string | null) => void',
+      description: 'Called whenever the highlighted item changes.',
+    },
+    {
       name: 'ariaLabel',
       type: 'string',
       description: 'Accessible name for the root menu panel.',
@@ -89,6 +118,16 @@ export const meta: ComponentMeta = {
     {
       part: 'content',
       description: 'The translucent dropdown panel holding the items.',
+    },
+    {
+      part: 'list',
+      description:
+        'The `role="menu"` command list rendered inside `content` when `footer` is present.',
+    },
+    {
+      part: 'footer',
+      description:
+        'Non-command footer slot rendered inside `content` outside `role="menu"`.',
     },
     {
       part: 'item',

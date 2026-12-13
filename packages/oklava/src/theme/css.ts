@@ -122,7 +122,7 @@ export function buildThemeCss(
   // reaches them: Progress spends its `data-variant` slot on linear/circular
   // and reads `--manti-accent-fill` instead, and `::selection` reads its own
   // background. Retint them from the primary scale, on the steps the shipped
-  // roles read (fill 9, selection 5), or a themed app keeps a stray orange
+  // roles read (fill 9, selection 5), or a themed app keeps a stray tomato
   // progress bar and text selection.
   const primary = config.colors.primary;
   if (primary && primary !== baseScale(d, 'primary')) {
@@ -142,6 +142,7 @@ export function buildThemeCss(
     root.push(
       '  /* Density: every space token derives from space-1. */',
       `  --manti-space-1: ${num(BASE_SPACE_REM * config.density)}rem;`,
+      `  --manti-control-height-xs: ${num(BASE_CONTROL_HEIGHT_REM.xs * config.density)}rem;`,
       `  --manti-control-height-sm: ${num(BASE_CONTROL_HEIGHT_REM.sm * config.density)}rem;`,
       `  --manti-control-height-md: ${num(BASE_CONTROL_HEIGHT_REM.md * config.density)}rem;`,
       `  --manti-control-height-lg: ${num(BASE_CONTROL_HEIGHT_REM.lg * config.density)}rem;`,
@@ -153,7 +154,7 @@ export function buildThemeCss(
   }
   if (config.textBase !== d.textBase) {
     root.push(
-      '  /* Type scale root: xs…5xl are calc() multiples of this. */',
+      '  /* Type scale root: xs…9xl are calc() multiples of this. */',
       `  --manti-text-base: ${num(config.textBase)}rem;`,
     );
   }

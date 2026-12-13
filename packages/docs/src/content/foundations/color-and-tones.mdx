@@ -18,7 +18,8 @@ Every primitive is a 12-step scale from [Radix Colors](https://www.radix-ui.com/
 | Scale    | Radix scale | Purpose     | Use it for                                             |
 | -------- | ----------- | ----------- | ------------------------------------------------------ |
 | `gray`   | `slate`     | Neutral UI  | Surfaces, borders, text, and secondary controls        |
-| `orange` | `orange`    | Primary     | Main actions, selected states, and the product accent  |
+| `tomato` | `tomato`    | Primary     | Main actions, selected states, and the product accent  |
+| `orange` | `orange`    | Accent      | Available as a Radix scale; no shipped role reads it   |
 | `green`  | `green`     | Success     | Positive feedback, completed states, and confirmations |
 | `blue`   | `blue`      | Information | Informational feedback, notices, and helpful context   |
 | `amber`  | `amber`     | Warning     | Caution, attention, and states that need review        |
@@ -30,7 +31,7 @@ Each step is available as `--manti-{scale}-{step}`, and each one is a
 `light-dark()` pair of the Radix light and dark step with the same number:
 
 ```css
---manti-orange-9: light-dark(#f76b15, #f76b15);
+--manti-tomato-9: light-dark(#e54d2e, #e54d2e);
 --manti-gray-1: light-dark(#fcfcfd, #111113);
 ```
 
@@ -123,9 +124,12 @@ entry names the gray Radix pairs it with.
 
 - Adopt a [theme preset](/guides/themes): each one is a named pair, such as
   `sky` on `slate` or `grass` on `sage`.
+- Override the primary accent on `:root` with `--manti-accent-1`…`12` and
+  `--manti-accent-ink` (defaulting to `tomato` and `--manti-ink-light`), as the
+  [theming guide](/guides/theming-tokens#override-the-primary-accent) shows.
 - Pick scales by name in [Oklava](/guides/oklava) or the
   [Theme Studio](https://studio.manti.design) and export the CSS.
-- Write the override yourself from `radixScales`, as the
+- Write an override from `radixScales`, as the
   [theming guide](/guides/theming-tokens#pick-a-radix-scale) shows.
 
 The single neutral hue property that used to tint every gray is gone, so there
@@ -135,7 +139,7 @@ is no hue to set. To move the neutral, pick another Radix gray.
 
 Manti ships seven variant palettes:
 
-- `primary` — orange, highest emphasis;
+- `primary` — tomato, highest emphasis;
 - `secondary` — neutral soft surface;
 - `success` — green feedback;
 - `info` — blue feedback;
@@ -191,6 +195,8 @@ Components typed with `MantiVariant` accept custom strings:
 
 ```tsx
 <Button variant="brand">Save</Button>
+<Button variant="brand" appearance="soft">Save draft</Button>
+<Badge variant="brand" appearance="outline">Beta</Badge>
 ```
 
 ## Contributor checks

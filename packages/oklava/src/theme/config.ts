@@ -76,7 +76,7 @@ export const VARIANTS: VariantMeta[] = [
   {
     key: 'primary',
     label: 'Primary',
-    fallback: 'orange',
+    fallback: 'tomato',
     hint: 'Solid actions, active states, focus rings',
   },
   {
@@ -281,7 +281,7 @@ export const FOCUS_WIDTHS: { label: string; value: number }[] = [
 
 /** Default scale values used when generating custom density overrides. */
 export const BASE_SPACE_REM = 0.25;
-export const BASE_CONTROL_HEIGHT_REM = { sm: 1.8, md: 2.2, lg: 2.7 };
+export const BASE_CONTROL_HEIGHT_REM = { xs: 1.5, sm: 1.8, md: 2.2, lg: 2.7 };
 
 export interface ThemePreset {
   id: PresetId;

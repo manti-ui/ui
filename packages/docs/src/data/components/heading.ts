@@ -8,13 +8,13 @@ export const meta: ComponentMeta = {
       type: '1 | 2 | 3 | 4 | 5 | 6',
       default: '2',
       description:
-        'Semantic heading rank. Picks the h1-h6 element and the default size.',
+        'Semantic heading rank. Picks the h1-h6 element and its default size (1 -> 4xl, 2 -> 2xl, 3 -> xl, 4 -> lg, 5 -> base, 6 -> sm).',
     },
     {
       name: 'size',
       type: `TextScale | \`\${TextScale}/\${TextWeight}\``,
       description:
-        'Type-scale stop, optionally with a weight: "4xl" or "4xl/regular". Defaults to the stop implied by level, so rank and visual size stay independent.',
+        'Type-scale stop (`xs` through `9xl`), optionally with a weight: "7xl" or "7xl/bold". Defaults to the stop implied by level, so rank and visual size stay independent.',
     },
     {
       name: 'as',

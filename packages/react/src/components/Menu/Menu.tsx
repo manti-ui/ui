@@ -1,17 +1,29 @@
 import { useEffect, useId, useRef } from 'react';
-import type { HTMLAttributes, ReactElement } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { menu } from '@manti-ui/folds';
 import { normalizeProps, useMachine } from '@zag-js/react';
 
 import { cx } from '../../internal/props.js';
 import { renderTrigger, useFocusOrigin } from '../../internal/floating.js';
 import type { GetAnchorRect, Placement } from '../../internal/floating.js';
-import { MenuProvider, menuParts, useMenuSelection } from './MenuParts.js';
-import type { MenuSize } from './MenuParts.js';
+import {
+  MenuProvider,
+  createMenuNavigate,
+  menuParts,
+  useMenuOpenHighlight,
+  useMenuPanelDismiss,
+  useMenuSelection,
+} from './MenuParts.js';
+import type { MenuNavigateDetails, MenuSize } from './MenuParts.js';
 import { MenuItems } from './MenuItems.js';
 import type { MenuGetItemProps, MenuItem } from './MenuItems.js';
 
-export type { MenuItemRootProps, MenuSize, MenuTone } from './MenuParts.js';
+export type {
+  MenuItemRootProps,
+  MenuNavigateDetails,
+  MenuSize,
+  MenuTone,
+} from './MenuParts.js';
 export type {
   MenuActionCommand,
   MenuCheckboxCommand,
@@ -34,6 +46,13 @@ export interface MenuProps {
   trigger?: ReactElement;
   /** Declarative commands, groups, separators, options, and submenus. */
   items: MenuItem[];
+  /**
+   * Non-command content rendered inside the floating panel below `role="menu"`
+   * (for example an inline theme `SegmentedControl`). Arrow keys and typeahead
+   * skip the footer; Tab moves into it, interacting with it keeps the menu
+   * open, and Escape or an outside press still closes the panel.
+   */
+  footer?: ReactNode;
   /**
    * Placement relative to the trigger, or to the `getAnchorRect` rect.
    * `bottom-center` aliases `bottom`.
@@ -58,12 +77,30 @@ export interface MenuProps {
   size?: MenuSize;
   /** Called with the value of the selected command. */
   onSelect?: (value: string) => void;
+  /**
+   * Called when keyboard Enter activates a link item. Defaults to clicking the
+   * anchor element so native links and router `Link` components navigate
+   * normally.
+   */
+  navigate?: (details: MenuNavigateDetails) => void;
   /** Controlled open state. */
   open?: boolean;
   /** Initial open state for uncontrolled usage. */
   defaultOpen?: boolean;
   /** Called whenever the open state changes. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Controlled highlighted item value. When set, wins over the default of
+   * opening a radio menu at its checked option.
+   */
+  highlightedValue?: string | null;
+  /**
+   * Initial highlighted item value for uncontrolled usage. When set, wins over
+   * the default of opening a radio menu at its checked option.
+   */
+  defaultHighlightedValue?: string | null;
+  /** Called whenever the highlighted item changes. */
+  onHighlightChange?: (value: string | null) => void;
   /** Accessible name for the menu panel. */
   ariaLabel?: string;
   id?: string;
@@ -93,15 +130,20 @@ export interface MenuProps {
 export function Menu({
   trigger,
   items,
+  footer,
   placement = 'bottom-start',
   getAnchorRect,
   finalFocusEl,
   restoreFocus = true,
   size = 'md',
   onSelect,
+  navigate,
   open,
   defaultOpen,
   onOpenChange,
+  highlightedValue,
+  defaultHighlightedValue,
+  onHighlightChange,
   ariaLabel,
   id,
   className,
@@ -113,6 +155,15 @@ export function Menu({
   const floatingPlacement =
     placement === 'bottom-center' ? 'bottom' : placement;
   const selection = useMenuSelection();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const closeRef = useRef<() => void>(() => {});
+  const isOpenRef = useRef(false);
+  const { panelRef, footerRef, machineHandlers } = useMenuPanelDismiss(() =>
+    closeRef.current(),
+  );
   const service = useMachine(menu.machine, {
     id: baseId,
     positioning: { placement: floatingPlacement, getAnchorRect },
@@ -122,8 +173,35 @@ export function Menu({
     onOpenChange: onOpenChange
       ? (details) => onOpenChange(details.open)
       : undefined,
+    highlightedValue,
+    defaultHighlightedValue,
+    onHighlightChange: onHighlightChange
+      ? (details) => {
+          // Focusing a closed trigger moves Zag from `idle` to `closed`, whose
+          // entry action clears `highlightedValue` even though the menu never
+          // opened. Suppress that spurious null so controlled callers do not
+          // lose their initial highlight before the menu opens.
+          if (!isOpenRef.current && details.highlightedValue === null) return;
+          onHighlightChange(details.highlightedValue);
+        }
+      : undefined,
+    navigate: createMenuNavigate(
+      () => navigateRef.current,
+      (value) => selection.emit(value, onSelectRef.current),
+      () => closeRef.current(),
+    ),
+    ...machineHandlers,
   });
   const api = menu.connect(service, normalizeProps);
+  isOpenRef.current = api.open;
+  closeRef.current = () => api.setOpen(false);
+  const { listRef, wrapTriggerProps } = useMenuOpenHighlight({
+    api,
+    service,
+    items,
+    highlightedValue,
+    defaultHighlightedValue,
+  });
   const triggerId = api.getTriggerProps().id;
   const hasTrigger = trigger != null;
 
@@ -162,11 +240,17 @@ export function Menu({
         size,
         registerItem: selection.registerItem,
         emitSelect: (value) => selection.emit(value, onSelect),
+        navigate,
+        closeRoot: () => api.setOpen(false),
         contentProps,
         contentClassName: cx(className),
+        footer,
+        panelRef,
+        listRef,
+        footerRef,
       }}
     >
-      {renderTrigger(trigger, api.getTriggerProps())}
+      {renderTrigger(trigger, wrapTriggerProps(api.getTriggerProps()))}
       <menuParts.Content>
         <MenuItems items={items} getItemProps={getItemProps} />
       </menuParts.Content>

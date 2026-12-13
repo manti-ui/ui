@@ -3,6 +3,9 @@
  * fills with the active variant on the current/completed steps; the separator and
  * progress track the journey.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='steps'][data-part='root'] {
     display: flex;

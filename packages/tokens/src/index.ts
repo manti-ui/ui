@@ -4,8 +4,9 @@
  * Framework-agnostic design token contract for Manti UI.
  *
  * The metaphor is mantı: a dish that appears in many regions and forms. The
- * palette pairs a cool neutral `gray` (Radix `slate`) with `orange`, `green`,
- * `amber`, `red`, and `blue` accents, all taken verbatim from the Radix Colors
+ * palette pairs a cool neutral `gray` (Radix `slate`) with a `tomato` primary
+ * and `orange`, `green`, `amber`, `red`, and `blue` accents, all taken
+ * verbatim from the Radix Colors
  * 12-step scales (`@radix-ui/colors`) under plain, universally understood
  * color names.
  *
@@ -90,7 +91,9 @@ import {
   teal,
   tealDark,
   tomato,
+  tomatoA,
   tomatoDark,
+  tomatoDarkA,
   violet,
   violetA,
   violetDark,
@@ -103,11 +106,11 @@ import {
  * Scale step names. Radix numbers its steps `1…12`, and so does Manti: an
  * unbroken sequence makes "one step stronger" arithmetic instead of a lookup.
  * The Tailwind bridge (`packages/styles/src/tailwind-theme.css`) keeps the
- * 50…950 utility names and maps them onto these, so `bg-orange-500` keeps
+ * 50…950 utility names and maps them onto these, so `bg-tomato-500` keeps
  * resolving to Manti.
  *
- * Every step is theme-aware: `--manti-orange-3` is Radix `orange3` in light and
- * `orangeDark3` in dark, so a step means the same job in both schemes. 1–2
+ * Every step is theme-aware: `--manti-tomato-3` is Radix `tomato3` in light and
+ * `tomatoDark3` in dark, so a step means the same job in both schemes. 1–2
  * page/panel backgrounds, 3–5 component backgrounds, 6–8 borders and focus
  * rings, 9–10 the solid fills, 11–12 text.
  */
@@ -177,7 +180,9 @@ function scale(
 export const colorScales = {
   /** Cool neutral: every surface, text, and border color. */
   gray: scale('slate', slate, slateDark),
-  /** Primary. Warm orange, the signature Manti UI accent. */
+  /** Primary. Radix tomato, the signature Manti UI accent. */
+  tomato: scale('tomato', tomato, tomatoDark),
+  /** Orange. Available as a Radix scale; no shipped role reads it. */
   orange: scale('orange', orange, orangeDark),
   /** Success. */
   green: scale('green', green, greenDark),
@@ -191,10 +196,10 @@ export const colorScales = {
 
 /**
  * The translucent Radix scales the semantic roles read, emitted as
- * `--manti-{name}-a{step}`. Only what a role consumes ships: `gray` (`slateA`)
- * for the panel hairline, `black` (`blackA`, one scale for both schemes) for
+ * `--manti-{name}-a{step}`: `gray` (`slateA`) for the panel hairline, `black` (`blackA`, one scale for both schemes) for
  * the modal overlay, and `violet`, `pink` and `orange` for the three ambient
- * glows behind the app.
+ * glows behind the app. `tomato` (`tomatoA`) ships beside its opaque primary
+ * scale, so a translucent primary tint stays on Radix steps.
  */
 export const alphaScales = {
   gray: scale('slateA', slateA, slateDarkA),
@@ -202,13 +207,14 @@ export const alphaScales = {
   violet: scale('violetA', violetA, violetDarkA),
   pink: scale('pinkA', pinkA, pinkDarkA),
   orange: scale('orangeA', orangeA, orangeDarkA),
+  tomato: scale('tomatoA', tomatoA, tomatoDarkA),
 } as const satisfies Record<string, MantiColorScale>;
 
 /**
  * The two inks a solid fill may carry, each one Radix step held fixed across
  * schemes: the lightest light-scheme slate and the darkest dark-scheme slate.
  * A theme-aware step cannot do this job, because `--manti-gray-12` is dark in
- * light and light in dark, while a label on an orange fill needs the same ink
+ * light and light in dark, while a label on a tomato fill needs the same ink
  * in both. Emitted as `--manti-ink-light` / `--manti-ink-dark`.
  */
 export const colorInks = {
@@ -240,6 +246,41 @@ export function radixInk(scale: string): 'light' | 'dark' {
     : 'light';
 }
 
+const defaultAccentInk: `var(--manti-ink-${'light' | 'dark'})` = `var(--manti-ink-${radixInk(colorScales.tomato.radix)})`;
+
+/**
+ * The public primary-accent alias ramp (`--manti-accent-1`…`--manti-accent-12`)
+ * and its label ink (`--manti-accent-ink`).
+ *
+ * `[data-variant='primary']`, `--manti-accent-fill` and `--manti-selection-bg`
+ * read only these custom properties, never a primitive scale stop directly. By
+ * default the ramp aliases the shipped primary (`tomato`) and the ink follows
+ * Radix's step 9 rule ({@link radixInk} → `--manti-ink-light`).
+ *
+ * Applications override these thirteen properties on `:root` to recolor every
+ * primary surface — Button, Badge, `Text variant="primary"`, Progress, Switch,
+ * form-field focus rings, and text selection — without writing a
+ * `[data-variant='primary']` block.
+ */
+export const accentTokens = {
+  '--manti-accent-1': 'var(--manti-tomato-1)',
+  '--manti-accent-2': 'var(--manti-tomato-2)',
+  '--manti-accent-3': 'var(--manti-tomato-3)',
+  '--manti-accent-4': 'var(--manti-tomato-4)',
+  '--manti-accent-5': 'var(--manti-tomato-5)',
+  '--manti-accent-6': 'var(--manti-tomato-6)',
+  '--manti-accent-7': 'var(--manti-tomato-7)',
+  '--manti-accent-8': 'var(--manti-tomato-8)',
+  '--manti-accent-9': 'var(--manti-tomato-9)',
+  '--manti-accent-10': 'var(--manti-tomato-10)',
+  '--manti-accent-11': 'var(--manti-tomato-11)',
+  '--manti-accent-12': 'var(--manti-tomato-12)',
+  '--manti-accent-ink': defaultAccentInk,
+} as const satisfies Record<`--manti-accent-${MantiScaleStep | 'ink'}`, string>;
+
+/** Every public accent custom-property name (`--manti-accent-1`…`12` | `--manti-accent-ink`). */
+export type MantiAccentToken = keyof typeof accentTokens;
+
 /**
  * Primitive color ramps as the CSS values `--manti-{hue}-{step}` carries, for
  * swatches and docs: `colorPrimitives.gray[1]` is
@@ -260,9 +301,10 @@ export const colorPrimitives = Object.fromEntries(
 
 /**
  * Color variants available to variant-driven components (button, badge,
- * alert, ...). `primary/secondary/tertiary` are an emphasis ladder (orange
- * solid → neutral soft → neutral ghost), `success/info/danger` are semantic
- * hues, and `outline` is a neutral bordered treatment.
+ * alert, ...). `primary`, `success`, `info`, and `danger` are chromatic hues;
+ * `secondary`, `tertiary`, and `outline` carry the neutral slate palette
+ * (deprecated as emphasis aliases on `Button` and `Badge` in favor of the
+ * `appearance` prop; removed there in 1.0).
  */
 export const variants = [
   'primary',
@@ -281,8 +323,9 @@ export type MantiBuiltinVariant = (typeof variants)[number];
  * Variant accepted by variant-driven components. Beyond the built-ins, any
  * string is allowed so applications can register custom variants in plain
  * CSS — declare a `[data-variant='brand']` block that defines the full
- * `--variant-*` vocabulary, then pass `variant="brand"`. The intersection
- * keeps built-in autocomplete.
+ * `--variant-*` vocabulary, then pass `variant="brand"` (combined with any
+ * `appearance` on `Button` and `Badge`). The intersection keeps built-in
+ * autocomplete.
  */
 export type MantiVariant = MantiBuiltinVariant | (string & {});
 
@@ -540,9 +583,9 @@ export type MantiPresetDefinition = {
 export const presets = {
   manti: {
     label: 'Manti',
-    description: 'The shipped default — warm orange over a cool neutral.',
+    description: 'The shipped default — Radix tomato over a cool neutral.',
     default: true,
-    colors: { primary: 'orange' },
+    colors: { primary: 'tomato' },
     neutral: 'slate',
   },
   violet: {
@@ -590,12 +633,13 @@ export type MantiPresetId = keyof typeof presets;
 
 /**
  * Control heights — the shared vertical sizing of form controls (button, input,
- * select, number-input, combobox). A Tier-2 semantic scale so a consumer can
- * resize every control at once; components default their `--manti-*-height`
- * component token to it. Compact outliers (e.g. toggle-group) keep their own
- * values.
+ * select, number-input, combobox), plus the compact `xs` step used by Button.
+ * A Tier-2 semantic scale so a consumer can resize every control at once;
+ * components default their `--manti-*-height` component token to it. Compact
+ * outliers (e.g. toggle-group) keep their own values.
  */
 export const controlHeight = {
+  xs: '1.5rem',
   sm: '1.8rem',
   md: '2.2rem',
   lg: '2.7rem',
@@ -634,6 +678,10 @@ export const space = {
  * `calc(var(--manti-text-base) * ratio)`, so overriding that one custom
  * property rescales the whole type scale proportionally. The ratios are derived
  * from these values at generation time, so the two can never drift.
+ *
+ * `6xl`–`9xl` continue the scale for display sizes rather than introducing a
+ * separate `display-*` family (founder ruling #135:
+ * https://github.com/manti-ui/ui/issues/135#issuecomment-7441591259).
  */
 export const fontSize = {
   xs: '0.75rem',
@@ -645,6 +693,10 @@ export const fontSize = {
   '3xl': '1.875rem',
   '4xl': '2.25rem',
   '5xl': '3rem',
+  '6xl': '3.75rem',
+  '7xl': '4.5rem',
+  '8xl': '6rem',
+  '9xl': '8rem',
 } as const;
 
 export const lineHeight = {
@@ -773,6 +825,7 @@ export const componentTokens = {
     'radius',
     'height',
     'padding-x',
+    'padding-y',
     'font-size',
     'gap',
     'cursor',
@@ -807,6 +860,17 @@ export const componentTokens = {
     'panel-width',
     'area-height',
   ],
+  'color-swatch': ['size', 'radius', 'border-width'],
+  'color-swatch-picker': [
+    'gap',
+    'radius',
+    'ring-width',
+    'ring-inner-width',
+    'label-gap',
+    'label-font-size',
+    'label-font-weight',
+    'label-line-height',
+  ],
   combobox: [
     'height',
     'padding-x',
@@ -814,6 +878,10 @@ export const componentTokens = {
     'content-max-height',
     'content-padding',
     'content-gap',
+    'group-gap',
+    'group-label-padding-y',
+    'group-label-padding-x',
+    'group-label-font-size',
     'item-padding-y',
     'item-padding-x',
     'item-gap',
@@ -889,6 +957,7 @@ export const componentTokens = {
   menu: [
     'min-width',
     'max-width',
+    'max-height',
     'padding',
     'gap',
     'item-padding-y',
@@ -924,6 +993,14 @@ export const componentTokens = {
     'dot-size',
     'label-font-size',
     'item-font-size',
+    'description-font-size',
+    'icon-size',
+    'columns',
+    'card-gap',
+    'card-padding-x',
+    'card-padding-y',
+    'card-radius',
+    'card-min-width',
   ],
   'rating-group': ['size', 'gap'],
   'scroll-area': ['size', 'radius'],
@@ -998,6 +1075,9 @@ export const componentTokens = {
     'item-font-size',
     'branch-indent',
     'leaf-indent',
+    'end-gap',
+    'end-offset',
+    'end-font-size',
   ],
 } as const;
 
@@ -1105,6 +1185,30 @@ export const contrastPairs = [
     scope: 'root',
   },
   {
+    label: 'border-contrast / bg',
+    fg: '--manti-border-contrast',
+    bg: '--manti-bg',
+    kind: 'ui',
+    gate: true,
+    scope: 'root',
+  },
+  {
+    label: 'border-contrast / surface',
+    fg: '--manti-border-contrast',
+    bg: '--manti-surface',
+    kind: 'ui',
+    gate: true,
+    scope: 'root',
+  },
+  {
+    label: 'border-contrast / raised',
+    fg: '--manti-border-contrast',
+    bg: '--manti-surface-raised',
+    kind: 'ui',
+    gate: true,
+    scope: 'root',
+  },
+  {
     label: 'border-strong / surface',
     fg: '--manti-border-strong',
     bg: '--manti-surface',
@@ -1147,6 +1251,7 @@ export const mantiTokens = {
     scales: colorScales,
     alphaScales,
     inks: colorInks,
+    accent: accentTokens,
     scaleRoles: colorScaleRoles,
     contrastPairs,
   },

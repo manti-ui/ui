@@ -56,7 +56,7 @@ const ratio = (value, base) => {
 /**
  * A theme-aware step: Radix's light value and its dark value, so one custom
  * property carries the same step meaning in both schemes. Every opaque step is
- * a `light-dark()` pair, even where Radix gives both schemes one value (orange
+ * a `light-dark()` pair, even where Radix gives both schemes one value (tomato
  * 9), so the shape never depends on the data. An alpha scale Radix ships once
  * for both schemes (`blackA`) is emitted as its plain value.
  */
@@ -79,6 +79,10 @@ for (const [name, scale] of Object.entries(t.alphaScales))
 head('Inks: one Radix step each, fixed across schemes');
 for (const [name, value] of Object.entries(t.colorInks))
   decl(`manti-ink-${name}`, value);
+
+head('Accent alias ramp: defaults to the primary Radix scale (tomato)');
+for (const [name, value] of Object.entries(t.accentTokens))
+  decl(name.slice(2), value);
 
 head('Radius');
 /* Anchored on `--manti-radius-factor`: every step is a multiple of it, so the

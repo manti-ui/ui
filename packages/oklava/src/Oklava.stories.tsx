@@ -33,6 +33,7 @@ function OklavaPage(args: OklavaProps) {
         display: 'flex',
         flexDirection: 'column',
         gap: 'var(--manti-space-5)',
+        boxSizing: 'border-box',
         padding: 'var(--manti-space-6)',
         minHeight: '100vh',
       }}

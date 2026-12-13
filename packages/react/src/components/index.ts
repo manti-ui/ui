@@ -8,7 +8,12 @@ export { Avatar } from './Avatar/Avatar.js';
 export type { AvatarProps } from './Avatar/Avatar.js';
 
 export { Badge } from './Badge/Badge.js';
-export type { BadgeProps, BadgeVariant } from './Badge/Badge.js';
+export type {
+  BadgeAppearance,
+  BadgeProps,
+  BadgeVariant,
+  DeprecatedBadgeVariant,
+} from './Badge/Badge.js';
 
 export { Blockquote } from './Blockquote/Blockquote.js';
 export type {
@@ -17,7 +22,13 @@ export type {
 } from './Blockquote/Blockquote.js';
 
 export { Button } from './Button/Button.js';
-export type { ButtonProps, ButtonSize } from './Button/Button.js';
+export type {
+  ButtonAppearance,
+  ButtonProps,
+  ButtonSize,
+  ButtonVariant,
+  DeprecatedButtonVariant,
+} from './Button/Button.js';
 
 export { Calendar } from './Calendar/Calendar.js';
 export type { CalendarDayValue, CalendarProps } from './Calendar/Calendar.js';
@@ -51,9 +62,25 @@ export type {
   ColorSpaceId,
 } from './ColorPicker/ColorPicker.js';
 
+export { ColorSwatch } from './ColorSwatch/ColorSwatch.js';
+export type {
+  ColorSwatchProps,
+  ColorSwatchSize,
+} from './ColorSwatch/ColorSwatch.js';
+
+export { ColorSwatchPicker } from './ColorSwatchPicker/ColorSwatchPicker.js';
+export type {
+  ColorSwatchPickerItem,
+  ColorSwatchPickerLayout,
+  ColorSwatchPickerOrientation,
+  ColorSwatchPickerProps,
+  ColorSwatchPickerSize,
+} from './ColorSwatchPicker/ColorSwatchPicker.js';
+
 export { Combobox } from './Combobox/Combobox.js';
 export type {
   ComboboxFilter,
+  ComboboxGroup,
   ComboboxItem,
   ComboboxProps,
   ComboboxVariant,
@@ -61,14 +88,6 @@ export type {
 
 export { ContextMenu } from './ContextMenu/ContextMenu.js';
 export type { ContextMenuProps } from './ContextMenu/ContextMenu.js';
-
-export { DataTable } from './DataTable/DataTable.js';
-export type {
-  DataTableColumn,
-  DataTableProps,
-  DataTableRowComponentProps,
-  DataTableSize,
-} from './DataTable/DataTable.js';
 
 export { DatePicker } from './DatePicker/DatePicker.js';
 export type { DatePickerProps } from './DatePicker/DatePicker.js';
@@ -123,10 +142,12 @@ export type {
   MenuGroup,
   MenuItem,
   MenuItemRootProps,
+  MenuNavigateDetails,
   MenuPlacement,
   MenuProps,
   MenuRadioCommand,
   MenuSeparator,
+  MenuSize,
   MenuSubmenu,
   MenuTone,
 } from './Menu/Menu.js';
@@ -156,6 +177,7 @@ export type { ProgressProps } from './Progress/Progress.js';
 export { RadioGroup } from './RadioGroup/RadioGroup.js';
 export type {
   RadioGroupItem,
+  RadioGroupLayout,
   RadioGroupProps,
 } from './RadioGroup/RadioGroup.js';
 
@@ -188,7 +210,11 @@ export { Spinner } from './Spinner/Spinner.js';
 export type { SpinnerProps } from './Spinner/Spinner.js';
 
 export { Splitter } from './Splitter/Splitter.js';
-export type { SplitterPanel, SplitterProps } from './Splitter/Splitter.js';
+export type {
+  SplitterPanel,
+  SplitterProps,
+  SplitterTriggerProps,
+} from './Splitter/Splitter.js';
 
 export { Steps } from './Steps/Steps.js';
 export type { StepItem, StepsProps } from './Steps/Steps.js';
@@ -213,6 +239,7 @@ export type {
   TextProps,
   TextScale,
   TextSize,
+  TextStyle,
   TextWeight,
 } from './Text/Text.js';
 
