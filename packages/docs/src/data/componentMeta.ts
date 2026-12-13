@@ -26,9 +26,10 @@ const inlineMeta: Record<string, ComponentMeta> = {
       },
       {
         name: 'size',
-        type: `'sm' | 'md' | 'lg'`,
+        type: `'xs' | 'sm' | 'md' | 'lg'`,
         default: `'md'`,
-        description: 'Control size.',
+        description:
+          'Control size. xs is a Button-only compact step outside the shared sm | md | lg channel.',
       },
       {
         name: 'loading',

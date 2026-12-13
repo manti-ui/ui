@@ -22,6 +22,20 @@
  * matching `[data-size]` scope.
  */
 @layer manti.base {
+  /* Button-only compact step (`xs`), per the 2026-12-05 founder ruling
+     (https://github.com/manti-ui/ui/issues/122#issuecomment-7441957380).
+     Scoped solely to the button root so no other component gains `xs`, while
+     an `xs` Button resolves radius, text, icon, padding, and control height
+     through the channel instead of falling back to `md`. */
+  :where([data-scope='button'][data-part='root'])[data-size='xs'] {
+    --manti-size-text: var(--manti-text-xs);
+    --manti-size-text-sub: calc(var(--manti-text-base) * 0.6875);
+    --manti-size-icon: var(--manti-text-xs);
+    --manti-size-control-height: var(--manti-control-height-xs);
+    --manti-size-control-padding-x: calc(var(--manti-space-1) * 1.5);
+    --manti-size-control-radius: var(--manti-radius-xs);
+  }
+
   :where(
     [data-scope='button'][data-part='root'],
     [data-scope='field'][data-part='control'],

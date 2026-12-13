@@ -212,7 +212,7 @@ Key token families:
 --manti-text / text-muted / text-subtle / focus-ring
 --manti-fill-subtle / fill / fill-strong
 --manti-radius-* / radius-factor / radius-pill / radius-thumb
---manti-control-height-sm|md|lg
+--manti-control-height-xs|sm|md|lg
 --manti-space-* / text-* / leading-* / weight-*
 --manti-duration-* / ease-* / z-*
 ```

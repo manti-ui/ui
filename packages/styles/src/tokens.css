@@ -212,6 +212,7 @@
     --manti-radius-full: 9999px;
 
     /* Control height */
+    --manti-control-height-xs: 1.5rem;
     --manti-control-height-sm: 1.8rem;
     --manti-control-height-md: 2.2rem;
     --manti-control-height-lg: 2.7rem;

@@ -268,6 +268,7 @@
   /* Control height — shared form-control sizing. Exposed through the spacing
      namespace so `h-control-md` (and min-h-/etc.) resolve to the token and
      follow any override, while plain numeric heights (`h-10`) keep working. */
+  --spacing-control-xs: var(--manti-control-height-xs);
   --spacing-control-sm: var(--manti-control-height-sm);
   --spacing-control-md: var(--manti-control-height-md);
   --spacing-control-lg: var(--manti-control-height-lg);

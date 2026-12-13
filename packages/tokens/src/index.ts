@@ -631,12 +631,13 @@ export type MantiPresetId = keyof typeof presets;
 
 /**
  * Control heights — the shared vertical sizing of form controls (button, input,
- * select, number-input, combobox). A Tier-2 semantic scale so a consumer can
- * resize every control at once; components default their `--manti-*-height`
- * component token to it. Compact outliers (e.g. toggle-group) keep their own
- * values.
+ * select, number-input, combobox), plus the compact `xs` step used by Button.
+ * A Tier-2 semantic scale so a consumer can resize every control at once;
+ * components default their `--manti-*-height` component token to it. Compact
+ * outliers (e.g. toggle-group) keep their own values.
  */
 export const controlHeight = {
+  xs: '1.5rem',
   sm: '1.8rem',
   md: '2.2rem',
   lg: '2.7rem',
