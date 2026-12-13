@@ -22,7 +22,7 @@
     --manti-radio-group-card-padding-x: var(--manti-space-4);
     --manti-radio-group-card-padding-y: var(--manti-space-3);
     --manti-radio-group-card-radius: var(--manti-radius-md);
-    --manti-radio-group-card-min-width: calc(var(--manti-space-16) * 3);
+    --manti-radio-group-card-min-width: calc(var(--manti-space-11) * 4);
 
     display: flex;
     flex-direction: column;
@@ -35,17 +35,34 @@
     }
 
     &[data-layout='card'] {
+      /* Derived track width for the requested column count, with one extra gap
+         of headroom so subpixel rounding never collapses an N-column row early.
+         `max(card-min-width, _card-track)` keeps narrow viewports from crushing
+         tiles below readable width while preserving N columns at wider widths. */
+      --_card-track: calc(
+        (
+            100% - var(--manti-radio-group-columns) *
+              var(--manti-radio-group-card-gap)
+          ) /
+          var(--manti-radio-group-columns)
+      );
       display: grid;
+      width: 100%;
       grid-template-columns: repeat(
-        var(--manti-radio-group-columns),
-        minmax(0, 1fr)
+        auto-fit,
+        minmax(
+          min(
+            100%,
+            max(var(--manti-radio-group-card-min-width), var(--_card-track))
+          ),
+          1fr
+        )
       );
       gap: var(--manti-radio-group-card-gap);
 
       &[data-orientation='horizontal'] {
-        --manti-radio-group-columns: auto-fit;
         grid-template-columns: repeat(
-          var(--manti-radio-group-columns),
+          auto-fit,
           minmax(min(var(--manti-radio-group-card-min-width), 100%), 1fr)
         );
       }
@@ -203,6 +220,8 @@
   }
 
   [data-scope='radio-group'][data-part='item-text'] {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--manti-radio-group-item-font-size);
     font-weight: var(--manti-weight-medium);
     line-height: var(--manti-leading-normal);
@@ -210,6 +229,8 @@
   }
 
   [data-scope='radio-group'][data-part='item-description'] {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--manti-radio-group-description-font-size);
     font-weight: var(--manti-weight-regular);
     line-height: var(--manti-leading-normal);
@@ -222,6 +243,7 @@
      moves from the dot onto the tile boundary. */
   [data-scope='radio-group'][data-part='root'][data-layout='card']
     [data-part='item'] {
+    min-width: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--manti-radio-group-item-gap);
