@@ -69,7 +69,7 @@ export const meta: ComponentMeta = {
       name: 'colorName',
       type: '(color: string) => string | undefined',
       description:
-        'Names the current color for assistive technology. Receives the value in the selected format; a returned string replaces the generated English name in the trigger label and every slider value text.',
+        'Names the current color for assistive technology. Receives the value in the selected format; a returned string replaces the generated English name in the trigger label and every slider value text. Return undefined to keep the generated name.',
     },
     {
       name: 'size',
