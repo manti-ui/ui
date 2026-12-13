@@ -1,8 +1,9 @@
 import { forwardRef } from 'react';
 import type { ElementType, MouseEvent, ReactElement, ReactNode } from 'react';
-import type { MantiVariant } from '@manti-ui/tokens';
+import type { MantiBuiltinVariant } from '@manti-ui/tokens';
 
 import { cx, dataBool } from '../../internal/props.js';
+import { warnOnce } from '../../internal/warn.js';
 import type {
   PolymorphicProps,
   PolymorphicRef,
@@ -11,13 +12,75 @@ import { Spinner } from '../Spinner/Spinner.js';
 
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
+/**
+ * Visual emphasis of a Button, orthogonal to its color `variant`.
+ *
+ * - `solid` — filled accent background (default).
+ * - `soft` — tinted subtle surface with tonal text.
+ * - `outline` — transparent surface with a hairline border.
+ * - `ghost` — borderless text with a tonal wash on hover.
+ * - `link` — inline text link with an underline on hover.
+ */
+export type ButtonAppearance = 'solid' | 'soft' | 'outline' | 'ghost' | 'link';
+
+/**
+ * Legacy emphasis values accepted on `Button`'s `variant` prop for backward
+ * compatibility.
+ *
+ * @deprecated Use `appearance` (`secondary` → `appearance="soft"`,
+ * `tertiary` → `appearance="ghost"`, `outline` → `appearance="outline"`,
+ * `link` → `appearance="link"`). Removed in 1.0.
+ */
+export type DeprecatedButtonVariant =
+  | 'secondary'
+  | 'tertiary'
+  | 'outline'
+  | 'link';
+
+/**
+ * Color hue accepted by `Button`'s `variant` prop. Built-in hues (`primary`,
+ * `success`, `info`, `danger`) and any custom `[data-variant='<name>']` token
+ * block compose with every {@link ButtonAppearance}.
+ *
+ * @remarks
+ * Emphasis values (`secondary`, `tertiary`, `outline`, `link`) on `variant`
+ * are deprecated and will be removed in 1.0; pass `appearance` instead.
+ */
+export type ButtonVariant =
+  | Exclude<MantiBuiltinVariant, 'secondary' | 'tertiary' | 'outline'>
+  | DeprecatedButtonVariant
+  | (string & {});
+
+const DEPRECATED_BUTTON_APPEARANCE: Record<
+  DeprecatedButtonVariant,
+  ButtonAppearance
+> = {
+  secondary: 'soft',
+  tertiary: 'ghost',
+  outline: 'outline',
+  link: 'link',
+};
+
+function isDeprecatedButtonVariant(
+  value: string,
+): value is DeprecatedButtonVariant {
+  return Object.prototype.hasOwnProperty.call(
+    DEPRECATED_BUTTON_APPEARANCE,
+    value,
+  );
+}
+
 interface ButtonOwnProps {
   /**
-   * Color variant — drives hue and emphasis (primary solid → secondary soft →
-   * tertiary ghost, plus danger and outline). The Button-only `link` value
-   * renders as an inline text link.
+   * Color hue — built-in (`primary`, `success`, `info`, `danger`) or any custom
+   * `[data-variant='<name>']` token block.
+   *
+   * Passing emphasis values (`secondary`, `tertiary`, `outline`, `link`) is
+   * deprecated (removed in 1.0); use {@link ButtonOwnProps.appearance} instead.
    */
-  variant?: MantiVariant | 'link';
+  variant?: ButtonVariant;
+  /** Visual emphasis — `solid` (default), `soft`, `outline`, `ghost`, or `link`. */
+  appearance?: ButtonAppearance;
   /** Control size. */
   size?: ButtonSize;
   /** Show a spinner and block interaction while preserving layout width. */
@@ -40,15 +103,16 @@ export type ButtonProps<TElement extends ElementType = 'button'> =
   PolymorphicProps<TElement, ButtonOwnProps>;
 
 /**
- * The workhorse action. Seven color variants forming an emphasis ladder
- * (primary solid → secondary soft → tertiary ghost), four sizes (`xs` is
- * Button-only), a smooth press, and a loading state that keeps the button from
- * collapsing.
+ * The workhorse action. Separates hue (`variant`, built-in or custom) from
+ * visual emphasis (`appearance`: `solid`, `soft`, `outline`, `ghost`, `link`),
+ * ships four sizes (`xs` is Button-only), a smooth press, and a loading state
+ * that keeps the button from collapsing.
  */
 function ButtonImpl<TElement extends ElementType = 'button'>(
   {
     as,
     variant = 'primary',
+    appearance,
     size = 'md',
     loading = false,
     fullWidth,
@@ -73,6 +137,20 @@ function ButtonImpl<TElement extends ElementType = 'button'>(
   const onClick = rootProps.onClick;
   const isButton = Root === 'button';
 
+  const legacyAppearance = isDeprecatedButtonVariant(variant)
+    ? DEPRECATED_BUTTON_APPEARANCE[variant]
+    : undefined;
+
+  if (legacyAppearance !== undefined) {
+    warnOnce(
+      `button:variant:${variant}`,
+      `[Manti UI] <Button variant="${variant}"> is deprecated and will be removed in 1.0. Use appearance="${legacyAppearance}" instead.`,
+    );
+  }
+
+  const resolvedAppearance: ButtonAppearance =
+    appearance ?? legacyAppearance ?? 'solid';
+
   return (
     <Root
       {...rootProps}
@@ -93,6 +171,7 @@ function ButtonImpl<TElement extends ElementType = 'button'>(
               : onClick,
           })}
       data-variant={variant}
+      data-appearance={resolvedAppearance}
       data-size={size}
       data-loading={dataBool(loading)}
       data-full-width={dataBool(fullWidth)}

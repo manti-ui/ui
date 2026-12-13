@@ -49,6 +49,7 @@ export function AiPageHeader() {
           data-scope="button"
           data-part="root"
           data-variant="tertiary"
+          data-appearance="ghost"
           data-size="sm"
           data-icon-only="true"
         >

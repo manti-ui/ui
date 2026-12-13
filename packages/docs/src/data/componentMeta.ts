@@ -19,10 +19,17 @@ const inlineMeta: Record<string, ComponentMeta> = {
     props: [
       {
         name: 'variant',
-        type: `MantiVariant | 'link'`,
+        type: `ButtonVariant`,
         default: `'primary'`,
         description:
-          'Color and emphasis. Supports all built-ins, custom MantiVariant strings, and the Button-only link treatment.',
+          'Color hue. Supports built-in hues (primary, success, info, danger) and any custom [data-variant] token block. Emphasis values (secondary, tertiary, outline, link) remain as deprecated aliases until 1.0.',
+      },
+      {
+        name: 'appearance',
+        type: `'solid' | 'soft' | 'outline' | 'ghost' | 'link'`,
+        default: `'solid'`,
+        description:
+          'Visual emphasis, orthogonal to variant. Combines with any built-in or custom hue.',
       },
       {
         name: 'size',
@@ -187,10 +194,17 @@ const inlineMeta: Record<string, ComponentMeta> = {
     props: [
       {
         name: 'variant',
-        type: `'primary' | 'secondary' | 'success' | 'info' | 'danger' | 'outline'`,
+        type: `BadgeVariant`,
         default: `'secondary'`,
         description:
-          'Color treatment. Badge supports every built-in variant except tertiary.',
+          'Color hue. Supports built-in hues (primary, success, info, danger) and any custom [data-variant] token block. Emphasis values (secondary, outline) remain as deprecated aliases until 1.0.',
+      },
+      {
+        name: 'appearance',
+        type: `'solid' | 'soft' | 'outline'`,
+        default: `'solid'`,
+        description:
+          'Visual emphasis, orthogonal to variant. Defaults to soft when variant is omitted, or solid when a hue variant is set.',
       },
       {
         name: 'size',

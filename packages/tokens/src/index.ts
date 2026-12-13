@@ -301,9 +301,10 @@ export const colorPrimitives = Object.fromEntries(
 
 /**
  * Color variants available to variant-driven components (button, badge,
- * alert, ...). `primary/secondary/tertiary` are an emphasis ladder (tomato
- * solid → neutral soft → neutral ghost), `success/info/danger` are semantic
- * hues, and `outline` is a neutral bordered treatment.
+ * alert, ...). `primary`, `success`, `info`, and `danger` are chromatic hues;
+ * `secondary`, `tertiary`, and `outline` carry the neutral slate palette
+ * (deprecated as emphasis aliases on `Button` and `Badge` in favor of the
+ * `appearance` prop; removed there in 1.0).
  */
 export const variants = [
   'primary',
@@ -322,8 +323,9 @@ export type MantiBuiltinVariant = (typeof variants)[number];
  * Variant accepted by variant-driven components. Beyond the built-ins, any
  * string is allowed so applications can register custom variants in plain
  * CSS — declare a `[data-variant='brand']` block that defines the full
- * `--variant-*` vocabulary, then pass `variant="brand"`. The intersection
- * keeps built-in autocomplete.
+ * `--variant-*` vocabulary, then pass `variant="brand"` (combined with any
+ * `appearance` on `Button` and `Badge`). The intersection keeps built-in
+ * autocomplete.
  */
 export type MantiVariant = MantiBuiltinVariant | (string & {});
 
