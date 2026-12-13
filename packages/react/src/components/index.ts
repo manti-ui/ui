@@ -174,6 +174,7 @@ export type { ProgressProps } from './Progress/Progress.js';
 export { RadioGroup } from './RadioGroup/RadioGroup.js';
 export type {
   RadioGroupItem,
+  RadioGroupLayout,
   RadioGroupProps,
 } from './RadioGroup/RadioGroup.js';
 

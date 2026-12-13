@@ -3,19 +3,29 @@ title: RadioGroup
 slug: /components/radio-group
 group: Inputs
 order: 41
-description: RadioGroup is a single-choice group of value and label options with arrow keys, roving focus and form behavior, in a vertical or horizontal layout.
+description: RadioGroup is a single-choice group of value and label options with optional per-item descriptions, icons, and a selectable card layout with arrow keys, roving focus and form behavior.
 ---
 
 # RadioGroup
 
-Pass options as `{ value, label, disabled? }`. The machine manages arrow keys,
-roving focus, selection, and form behavior.
+Pass options as `{ value, label, description?, icon?, disabled? }`. Each
+description is linked to its radio input through `aria-describedby`, and the
+machine manages arrow keys, roving focus, selection, and form behavior.
 
 <Demo name="radio-group/basic" />
 
 ## Horizontal layout
 
 <Demo name="radio-group/horizontal" />
+
+## Card layout
+
+Set `layout="card"` to render each option as a selectable tile. Override
+`--manti-radio-group-columns` to lay tiles out in a multi-column grid (falling
+back responsively via `--manti-radio-group-card-min-width` on narrow viewports)
+while keeping the single-tab-stop radio keyboard model.
+
+<Demo name="radio-group/cards" />
 
 ## API
 

@@ -341,7 +341,8 @@ Guide: https://manti.design/guides/tailwind
 - [PinInput](https://manti.design/components/pin-input): segmented code input
   with paste and completion behavior.
 - [RadioGroup](https://manti.design/components/radio-group): one selected value
-  from an items array.
+  from an items array, with optional per-item descriptions (`aria-describedby`),
+  icons, and a `layout="card"` tile grid (`--manti-radio-group-columns`).
 - [RatingGroup](https://manti.design/components/rating-group): star rating with
   optional half values.
 - [SegmentedControl](https://manti.design/components/segmented-control):
