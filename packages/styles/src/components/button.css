@@ -1,8 +1,8 @@
 /**
  * Button — the workhorse action. Color variants (primary solid, secondary soft,
  * tertiary ghost, danger, outline) on an emphasis ladder, plus a `link` style
- * that reads as inline text; three sizes, with a smooth press and a loading
- * state that preserves layout width.
+ * that reads as inline text; four sizes (`xs` is Button-only), with a smooth
+ * press and a loading state that preserves layout width.
  */
 @layer manti.components {
   [data-scope='button'][data-part='root'] {
@@ -56,6 +56,20 @@
       color var(--manti-duration-base) var(--manti-ease-smooth),
       transform var(--manti-duration-fast) var(--manti-ease-smooth);
 
+    &[data-size='xs'] {
+      --manti-button-height: var(
+        --manti-size-control-height,
+        var(--manti-control-height-xs)
+      );
+      --manti-button-padding-x: var(
+        --manti-size-control-padding-x,
+        calc(var(--manti-space-1) * 1.5)
+      );
+      --manti-button-padding-y: calc(var(--manti-space-1) / 2);
+      --manti-button-font-size: var(--manti-size-text, var(--manti-text-xs));
+      --manti-button-gap: var(--manti-space-1);
+    }
+
     &[data-size='sm'] {
       --manti-button-height: var(--manti-control-height-sm);
       --manti-button-padding-x: var(--manti-space-2);
@@ -74,10 +88,14 @@
     }
 
     &[data-icon-only='true'] {
+      width: var(--manti-button-height);
+      height: var(--manti-button-height);
       max-width: none;
+      flex-shrink: 0;
       padding-inline: 0;
       padding-block: 0;
       aspect-ratio: 1;
+      line-height: var(--manti-leading-none);
       white-space: nowrap;
       overflow-wrap: normal;
     }
@@ -206,11 +224,42 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--manti-space-2);
+    gap: var(--manti-button-gap);
     min-width: 0;
     max-width: 100%;
     text-align: center;
     transition: opacity var(--manti-duration-fast) var(--manti-ease-soft);
+  }
+
+  /* Icon-only centering: give the label part the full inner square via grid
+     and neutralise inline baseline/descender struts on wrapped SVG/glyph
+     children so icons sit dead centre on both axes at every size. */
+  [data-scope='button'][data-icon-only='true']:not([data-variant='link'])
+    [data-part='label'] {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    gap: 0;
+    line-height: var(--manti-leading-none);
+  }
+
+  [data-scope='button'][data-icon-only='true']:not([data-variant='link'])
+    [data-part='label']
+    > :not(svg) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-scope='button'][data-icon-only='true'] svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  [data-scope='button'][data-size='xs']
+    [data-scope='spinner'][data-part='root'] {
+    --manti-spinner-size: var(--manti-size-icon, var(--manti-text-xs));
   }
 
   [data-scope='button'][data-variant='link'] [data-part='label'] {

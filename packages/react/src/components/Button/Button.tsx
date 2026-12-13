@@ -9,7 +9,7 @@ import type {
 } from '../../internal/polymorphic.js';
 import { Spinner } from '../Spinner/Spinner.js';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 interface ButtonOwnProps {
   /**
@@ -41,8 +41,9 @@ export type ButtonProps<TElement extends ElementType = 'button'> =
 
 /**
  * The workhorse action. Seven color variants forming an emphasis ladder
- * (primary solid → secondary soft → tertiary ghost), three sizes, a smooth
- * press, and a loading state that keeps the button from collapsing.
+ * (primary solid → secondary soft → tertiary ghost), four sizes (`xs` is
+ * Button-only), a smooth press, and a loading state that keeps the button from
+ * collapsing.
  */
 function ButtonImpl<TElement extends ElementType = 'button'>(
   {

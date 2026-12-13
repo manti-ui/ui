@@ -3,8 +3,55 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from './Button.js';
+import type { ButtonSize } from './Button.js';
 
 describe('Button', () => {
+  it('stamps data-size for every ButtonSize including Button-only xs', () => {
+    const sizes: ButtonSize[] = ['xs', 'sm', 'md', 'lg'];
+    render(
+      <>
+        {sizes.map((size) => (
+          <Button key={size} size={size}>
+            {size}
+          </Button>
+        ))}
+      </>,
+    );
+
+    for (const size of sizes) {
+      expect(screen.getByRole('button', { name: size })).toHaveAttribute(
+        'data-size',
+        size,
+      );
+    }
+  });
+
+  it('supports xs with iconOnly and loading states', () => {
+    const { rerender } = render(
+      <Button size="xs" iconOnly aria-label="Upvote">
+        <svg data-testid="upvote-icon" aria-hidden="true" />
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Upvote' });
+    expect(button).toHaveAttribute('data-size', 'xs');
+    expect(button).toHaveAttribute('data-icon-only', 'true');
+    expect(screen.getByTestId('upvote-icon')).toBeInTheDocument();
+
+    rerender(
+      <Button size="xs" loading>
+        Saving
+      </Button>,
+    );
+    const loadingButton = screen.getByRole('button', { name: 'Saving' });
+    expect(loadingButton).toHaveAttribute('data-size', 'xs');
+    expect(loadingButton).toHaveAttribute('data-loading', 'true');
+    expect(loadingButton).toHaveAttribute('aria-busy', 'true');
+    expect(
+      loadingButton.querySelector('[data-part="spinner"]'),
+    ).toBeInTheDocument();
+  });
+
   it('forwards a button ref and exposes icon anatomy', () => {
     const ref = createRef<HTMLButtonElement>();
     render(
