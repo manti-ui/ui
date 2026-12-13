@@ -11,7 +11,10 @@ description: TreeView renders nested items where branches carry children, managi
 Pass nested items; branches contain `children` and leaves do not. The machine
 manages expansion, selection, and arrow keys.
 
-Use the `icon` render prop to display node and state-aware icons.
+Use the `icon` render prop for decorative leading icons, and `end` for
+trailing status or metadata that screen readers announce as the row's
+description. A node's `label` may also be any `ReactNode` (such as an inline
+input) paired with a plain-text `textValue` for typeahead.
 
 <Demo name="tree-view/basic" />
 
