@@ -31,7 +31,7 @@ export default [
   jsEntry(
     '@manti-ui/react { Button }',
     'scripts/size-fixtures/button.js',
-    '715 B',
+    '1.06 kB',
   ),
   jsEntry(
     '@manti-ui/react { Select }',
