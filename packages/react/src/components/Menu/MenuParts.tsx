@@ -39,6 +39,7 @@ import type {
   WithDataAttributes,
 } from '../../internal/props.js';
 import { CheckIcon } from '../../internal/icons.js';
+import type { MenuItem } from './MenuItems.js';
 
 export type MenuApi = menu.Api<PropTypes>;
 
@@ -90,6 +91,8 @@ interface MenuContextValue {
   footer?: ReactNode;
   /** Ref to the floating panel wrapper when `footer` is rendered. */
   panelRef?: MutableRefObject<HTMLDivElement | null>;
+  /** Ref to the `role="menu"` list container (either `content` or `list`). */
+  listRef?: MutableRefObject<HTMLDivElement | null>;
   /** Ref to the footer container when `footer` is rendered. */
   footerRef?: MutableRefObject<HTMLDivElement | null>;
 }
@@ -277,6 +280,216 @@ export function useMenuPanelDismiss(close: () => void) {
   };
 }
 
+/**
+ * Returns the `value` of the first enabled, checked radio item among top-level
+ * entries and groups of `items`. Nested submenus own their own machines, so
+ * this scan intentionally stops at submenu boundaries.
+ */
+export function findCheckedRadioValue(
+  items: readonly MenuItem[],
+): string | null {
+  for (const item of items) {
+    if ('type' in item && item.type === 'group') {
+      for (const entry of item.items) {
+        if (entry.type === 'radio' && entry.checked && !entry.disabled) {
+          return entry.value;
+        }
+      }
+    } else if (
+      'type' in item &&
+      item.type === 'radio' &&
+      item.checked &&
+      !item.disabled
+    ) {
+      return item.value;
+    }
+  }
+  return null;
+}
+
+function findMenuItemElement(
+  listEl: HTMLElement | null,
+  value: string,
+): HTMLElement | null {
+  if (!listEl) return null;
+  for (const el of listEl.querySelectorAll<HTMLElement>('[role^="menuitem"]')) {
+    if (el.dataset.value === value && el.closest('[role="menu"]') === listEl) {
+      return el;
+    }
+  }
+  return null;
+}
+
+function parsePixels(value: string | undefined): number {
+  if (!value) return 0;
+  const parsed = Number.parseFloat(value);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function scrollMenuItemIntoView(
+  listEl: HTMLElement | null,
+  itemEl: HTMLElement | null,
+): void {
+  if (!listEl || !itemEl) return;
+  if (listEl.scrollHeight > listEl.clientHeight) {
+    const listRect = listEl.getBoundingClientRect();
+    const itemRect = itemEl.getBoundingClientRect();
+    const rawScale =
+      listEl.offsetHeight > 0 ? listRect.height / listEl.offsetHeight : 1;
+    const scale = rawScale > 0 ? rawScale : 1;
+    const style = getComputedStyle(listEl);
+    const padTop =
+      parsePixels(style.scrollPaddingTop) || parsePixels(style.paddingTop);
+    const padBottom =
+      parsePixels(style.scrollPaddingBottom) ||
+      parsePixels(style.paddingBottom);
+    const viewTop = listRect.top + (listEl.clientTop + padTop) * scale;
+    const viewBottom =
+      listRect.top +
+      (listEl.clientTop + listEl.clientHeight - padBottom) * scale;
+    if (itemRect.top < viewTop) {
+      listEl.scrollTop -= (viewTop - itemRect.top) / scale;
+    } else if (itemRect.bottom > viewBottom) {
+      listEl.scrollTop += (itemRect.bottom - viewBottom) / scale;
+    }
+    return;
+  }
+  itemEl.scrollIntoView?.({ block: 'nearest' });
+}
+
+export interface MenuOpenHighlightOptions {
+  api: MenuApi;
+  service: menu.Service;
+  items: readonly MenuItem[];
+  highlightedValue?: string | null;
+  defaultHighlightedValue?: string | null;
+  nested?: boolean;
+}
+
+/**
+ * Coordinates the initial highlighted row and scroll-into-view when a menu
+ * opens (ruling: https://github.com/manti-ui/ui/issues/148#issuecomment-7441881312).
+ *
+ * - Precedence: controlled `highlightedValue` > `defaultHighlightedValue` >
+ *   first enabled checked radio item among top-level entries or groups.
+ * - On trigger keyboard opens (`ArrowDown`, `ArrowUp`, `Enter`, `Space`),
+ *   replaces Zag's `ARROW_DOWN`/`ARROW_UP` open with `OPEN` whenever a target
+ *   value exists so Zag's deferred `highlightFirstItem`/`highlightLastItem`
+ *   cannot overwrite the target or emit a spurious `onHighlightChange`.
+ * - Scrolls the highlighted row into view inside the menu panel on both
+ *   keyboard and pointer opens (Zag's built-in `scrollToHighlightedItem` skips
+ *   pointer modality).
+ */
+export function useMenuOpenHighlight({
+  api,
+  service,
+  items,
+  highlightedValue,
+  defaultHighlightedValue,
+  nested = false,
+}: MenuOpenHighlightOptions) {
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const checkedRadioValue = findCheckedRadioValue(items);
+
+  const isControlled = highlightedValue !== undefined;
+  const openTargetValue = isControlled
+    ? highlightedValue
+    : defaultHighlightedValue !== undefined
+      ? defaultHighlightedValue
+      : checkedRadioValue;
+
+  const openTargetRef = useRef(openTargetValue);
+  openTargetRef.current = openTargetValue;
+  const isControlledRef = useRef(isControlled);
+  isControlledRef.current = isControlled;
+  const apiRef = useRef(api);
+  apiRef.current = api;
+  const serviceRef = useRef(service);
+  serviceRef.current = service;
+
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    const justOpened = !wasOpenRef.current && api.open;
+    wasOpenRef.current = api.open;
+    if (!justOpened) return;
+
+    const target = openTargetRef.current;
+    if (target == null) return;
+
+    if (
+      !isControlledRef.current &&
+      serviceRef.current.context.get('highlightedValue') !== target
+    ) {
+      apiRef.current.setHighlightedValue(target);
+    }
+
+    let cancelled = false;
+    const frameId = requestAnimationFrame(() => {
+      if (cancelled) return;
+      // Submenus opened from the keyboard receive `OPEN_AUTOFOCUS`, which runs
+      // Zag's deferred `highlightFirstItem` on a microtask/rAF. Re-assert the
+      // checked radio target unconditionally here: `highlightFirstItem` may
+      // have just queued a React state update in an earlier rAF of the same
+      // tick before `context.get('highlightedValue')` reflects it.
+      if (nested && !isControlledRef.current) {
+        apiRef.current.setHighlightedValue(target);
+      }
+      const valueToScroll = nested
+        ? target
+        : (serviceRef.current.context.get('highlightedValue') ?? target);
+      const itemEl = findMenuItemElement(listRef.current, valueToScroll);
+      scrollMenuItemIntoView(listRef.current, itemEl);
+    });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frameId);
+    };
+  }, [api.open, nested]);
+
+  const wrapTriggerProps = (
+    triggerProps: Record<string, unknown>,
+  ): Record<string, unknown> => {
+    const machineOnKeyDown = triggerProps.onKeyDown as
+      | ((event: ReactKeyboardEvent<HTMLElement>) => void)
+      | undefined;
+
+    return {
+      ...triggerProps,
+      onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => {
+        if (
+          !event.defaultPrevented &&
+          !apiRef.current.open &&
+          openTargetRef.current != null &&
+          !event.altKey &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          (event.key === 'ArrowDown' ||
+            event.key === 'ArrowUp' ||
+            event.key === 'Enter' ||
+            event.key === ' ' ||
+            event.key === 'Spacebar')
+        ) {
+          const currentTarget = event.currentTarget;
+          if (
+            currentTarget.hasAttribute('disabled') ||
+            currentTarget.getAttribute('aria-disabled') === 'true'
+          ) {
+            return;
+          }
+          event.preventDefault();
+          apiRef.current.setOpen(true);
+          return;
+        }
+        machineOnKeyDown?.(event);
+      },
+    };
+  };
+
+  return { listRef, wrapTriggerProps };
+}
+
 /** Identity of the enclosing command, so item slots can ask for their state. */
 interface MenuItemContextValue {
   value: string;
@@ -330,6 +543,7 @@ function MenuContent({
     contentClassName,
     footer,
     panelRef,
+    listRef,
     footerRef,
   } = useMenuContext('Menu.Content');
   const lastHighlightedRef = useRef<string | null>(null);
@@ -350,6 +564,7 @@ function MenuContent({
           data-size={size}
         >
           <div
+            ref={listRef}
             {...mergeProps(rootContentProps ?? {}, rest, api.getContentProps())}
             data-nested={nested ? '' : undefined}
             className={cx(
@@ -481,6 +696,7 @@ function MenuContent({
           )}
         >
           <div
+            ref={listRef}
             data-scope="menu"
             data-part="list"
             id={machineContentProps.id}

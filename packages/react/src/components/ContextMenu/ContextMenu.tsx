@@ -8,6 +8,7 @@ import {
   MenuProvider,
   createMenuNavigate,
   menuParts,
+  useMenuOpenHighlight,
   useMenuPanelDismiss,
   useMenuSelection,
 } from '../Menu/MenuParts.js';
@@ -43,6 +44,18 @@ export interface ContextMenuProps {
   defaultOpen?: boolean;
   /** Called whenever the open state changes. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Controlled highlighted item value. When set, wins over the default of
+   * opening a radio menu at its checked option.
+   */
+  highlightedValue?: string | null;
+  /**
+   * Initial highlighted item value for uncontrolled usage. When set, wins over
+   * the default of opening a radio menu at its checked option.
+   */
+  defaultHighlightedValue?: string | null;
+  /** Called whenever the highlighted item changes. */
+  onHighlightChange?: (value: string | null) => void;
   id?: string;
   /** Class applied to the floating panel. */
   className?: string;
@@ -76,6 +89,9 @@ export function ContextMenu({
   open,
   defaultOpen,
   onOpenChange,
+  highlightedValue,
+  defaultHighlightedValue,
+  onHighlightChange,
   id,
   className,
   contentProps,
@@ -89,6 +105,7 @@ export function ContextMenu({
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const closeRef = useRef<() => void>(() => {});
+  const isOpenRef = useRef(false);
   const { panelRef, footerRef, machineHandlers } = useMenuPanelDismiss(() =>
     closeRef.current(),
   );
@@ -99,6 +116,14 @@ export function ContextMenu({
     onOpenChange: onOpenChange
       ? (details) => onOpenChange(details.open)
       : undefined,
+    highlightedValue,
+    defaultHighlightedValue,
+    onHighlightChange: onHighlightChange
+      ? (details) => {
+          if (!isOpenRef.current && details.highlightedValue === null) return;
+          onHighlightChange(details.highlightedValue);
+        }
+      : undefined,
     navigate: createMenuNavigate(
       () => navigateRef.current,
       (value) => selection.emit(value, onSelectRef.current),
@@ -107,7 +132,15 @@ export function ContextMenu({
     ...machineHandlers,
   });
   const api = menu.connect(service, normalizeProps);
+  isOpenRef.current = api.open;
   closeRef.current = () => api.setOpen(false);
+  const { listRef } = useMenuOpenHighlight({
+    api,
+    service,
+    items,
+    highlightedValue,
+    defaultHighlightedValue,
+  });
 
   return (
     <MenuProvider
@@ -123,6 +156,7 @@ export function ContextMenu({
         contentClassName: cx(className),
         footer,
         panelRef,
+        listRef,
         footerRef,
       }}
     >

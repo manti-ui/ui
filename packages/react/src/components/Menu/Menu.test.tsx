@@ -1064,4 +1064,509 @@ describe('Menu', () => {
       document.querySelector('[data-scope="menu"][data-part="footer"]'),
     ).toBeNull();
   });
+
+  it('opens a grouped radio menu at its checked option on pointer and keyboard opens without first-item overwrite', async () => {
+    const user = userEvent.setup();
+    const models = Array.from({ length: 20 }, (_, index) => ({
+      id: `model-${index + 1}`,
+      name: `Model ${index + 1}`,
+    }));
+    const onHighlightChange = vi.fn();
+
+    render(
+      <Menu
+        trigger={<button type="button">Model</button>}
+        onHighlightChange={onHighlightChange}
+        items={[
+          {
+            type: 'group',
+            label: 'Model',
+            items: models.map((model) => ({
+              type: 'radio' as const,
+              value: model.id,
+              label: model.name,
+              checked: model.id === 'model-15',
+            })),
+          },
+        ]}
+      />,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Model' });
+
+    // Pointer open highlights the checked 15th radio item.
+    await user.click(trigger);
+    const pointerMenu = await screen.findByRole('menu');
+    const model1 = screen.getByRole('menuitemradio', { name: 'Model 1' });
+    const model15 = screen.getByRole('menuitemradio', { name: 'Model 15' });
+    await waitFor(() => {
+      expect(model15).toHaveAttribute('data-highlighted', '');
+      expect(pointerMenu).toHaveAttribute('aria-activedescendant', model15.id);
+    });
+    expect(model1).not.toHaveAttribute('data-highlighted');
+
+    // Close and reopen from the keyboard (ArrowDown, Enter, Space, ArrowUp).
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+
+    for (const key of ['ArrowDown', 'Enter', ' ', 'ArrowUp'] as const) {
+      onHighlightChange.mockClear();
+      trigger.focus();
+      fireEvent.keyDown(trigger, { key });
+
+      const keyboardMenu = await screen.findByRole('menu');
+      const firstRow = screen.getByRole('menuitemradio', { name: 'Model 1' });
+      const checkedRow = screen.getByRole('menuitemradio', {
+        name: 'Model 15',
+      });
+      const lastRow = screen.getByRole('menuitemradio', { name: 'Model 20' });
+
+      // Wait across two animation frames so any deferred machine
+      // `highlightFirstItem` / `highlightLastItem` would have run.
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+
+      expect(checkedRow).toHaveAttribute('data-highlighted', '');
+      expect(keyboardMenu).toHaveAttribute(
+        'aria-activedescendant',
+        checkedRow.id,
+      );
+      expect(firstRow).not.toHaveAttribute('data-highlighted');
+      expect(lastRow).not.toHaveAttribute('data-highlighted');
+      expect(onHighlightChange).not.toHaveBeenCalledWith('model-1');
+      expect(onHighlightChange).not.toHaveBeenCalledWith('model-20');
+
+      if (key === 'ArrowDown') {
+        // Subsequent ArrowDown advances from the checked 15th row to the 16th.
+        fireEvent.keyDown(keyboardMenu, { key: 'ArrowDown' });
+        const model16 = screen.getByRole('menuitemradio', { name: 'Model 16' });
+        await waitFor(() =>
+          expect(model16).toHaveAttribute('data-highlighted', ''),
+        );
+        expect(onHighlightChange).toHaveBeenCalledWith('model-16');
+      }
+
+      fireEvent.keyDown(keyboardMenu, { key: 'Escape' });
+      await waitFor(() =>
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+      );
+    }
+  });
+
+  it('opens a menu with top-level checked radio items at the checked row', async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu
+        trigger={<button type="button">Density</button>}
+        items={[
+          { type: 'radio', value: 'compact', label: 'Compact', checked: false },
+          {
+            type: 'radio',
+            value: 'comfortable',
+            label: 'Comfortable',
+            checked: true,
+          },
+          {
+            type: 'radio',
+            value: 'spacious',
+            label: 'Spacious',
+            checked: false,
+          },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Density' }));
+    const comfortable = await screen.findByRole('menuitemradio', {
+      name: 'Comfortable',
+    });
+    await waitFor(() =>
+      expect(comfortable).toHaveAttribute('data-highlighted', ''),
+    );
+  });
+
+  it('scrolls the highlighted row into view inside the menu panel on both keyboard and pointer opens', async () => {
+    const user = userEvent.setup();
+    const scrollIntoViewSpy = vi.fn();
+    const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrollIntoViewSpy;
+
+    try {
+      render(
+        <Menu
+          trigger={<button type="button">Model</button>}
+          items={[
+            {
+              type: 'group',
+              label: 'Model',
+              items: Array.from({ length: 20 }, (_, index) => ({
+                type: 'radio' as const,
+                value: `model-${index + 1}`,
+                label: `Model ${index + 1}`,
+                checked: index + 1 === 15,
+              })),
+            },
+          ]}
+        />,
+      );
+
+      const trigger = screen.getByRole('button', { name: 'Model' });
+
+      // Pointer open scrolls the checked 15th item into view.
+      await user.click(trigger);
+      const pointerTarget = await screen.findByRole('menuitemradio', {
+        name: 'Model 15',
+      });
+      await waitFor(() =>
+        expect(scrollIntoViewSpy).toHaveBeenCalledWith({ block: 'nearest' }),
+      );
+      expect(scrollIntoViewSpy.mock.instances).toContain(pointerTarget);
+
+      // Close, then open by keyboard.
+      scrollIntoViewSpy.mockClear();
+      await user.keyboard('{Escape}');
+      await waitFor(() =>
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+      );
+
+      trigger.focus();
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+      const keyboardTarget = await screen.findByRole('menuitemradio', {
+        name: 'Model 15',
+      });
+      await waitFor(() =>
+        expect(scrollIntoViewSpy).toHaveBeenCalledWith({ block: 'nearest' }),
+      );
+      expect(scrollIntoViewSpy.mock.instances).toContain(keyboardTarget);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
+  it('adjusts panel scrollTop directly when the menu list overflows its viewport', async () => {
+    render(
+      <Menu
+        trigger={<button type="button">Model</button>}
+        defaultOpen
+        items={[
+          {
+            type: 'group',
+            label: 'Model',
+            items: Array.from({ length: 20 }, (_, index) => ({
+              type: 'radio' as const,
+              value: `model-${index + 1}`,
+              label: `Model ${index + 1}`,
+              checked: index + 1 === 15,
+            })),
+          },
+        ]}
+      />,
+    );
+
+    const menu = screen.getByRole('menu');
+    const checkedRow = screen.getByRole('menuitemradio', { name: 'Model 15' });
+
+    Object.defineProperty(menu, 'scrollHeight', {
+      configurable: true,
+      value: 640,
+    });
+    Object.defineProperty(menu, 'clientHeight', {
+      configurable: true,
+      value: 200,
+    });
+    Object.defineProperty(menu, 'offsetHeight', {
+      configurable: true,
+      value: 200,
+    });
+    menu.getBoundingClientRect = () =>
+      ({
+        top: 0,
+        bottom: 200,
+        height: 200,
+        left: 0,
+        right: 200,
+        width: 200,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    checkedRow.getBoundingClientRect = () =>
+      ({
+        top: 448,
+        bottom: 480,
+        height: 32,
+        left: 0,
+        right: 200,
+        width: 200,
+        x: 0,
+        y: 448,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    await waitFor(() => expect(menu.scrollTop).toBeGreaterThan(0));
+    expect(menu.scrollTop).toBe(280);
+  });
+
+  it('lets controlled highlightedValue override the checked radio default and reports changes via onHighlightChange', async () => {
+    const user = userEvent.setup();
+    const observed: Array<string | null> = [];
+
+    function ControlledHighlightMenu() {
+      const [highlighted, setHighlighted] = useState<string | null>('model-3');
+      return (
+        <Menu
+          trigger={<button type="button">Model</button>}
+          highlightedValue={highlighted}
+          onHighlightChange={(value) => {
+            observed.push(value);
+            setHighlighted(value);
+          }}
+          items={[
+            {
+              type: 'group',
+              label: 'Model',
+              items: [
+                {
+                  type: 'radio',
+                  value: 'model-1',
+                  label: 'Model 1',
+                  checked: false,
+                },
+                {
+                  type: 'radio',
+                  value: 'model-2',
+                  label: 'Model 2',
+                  checked: false,
+                },
+                {
+                  type: 'radio',
+                  value: 'model-3',
+                  label: 'Model 3',
+                  checked: false,
+                },
+                {
+                  type: 'radio',
+                  value: 'model-4',
+                  label: 'Model 4',
+                  checked: false,
+                },
+                {
+                  type: 'radio',
+                  value: 'model-5',
+                  label: 'Model 5',
+                  checked: true,
+                },
+              ],
+            },
+          ]}
+        />
+      );
+    }
+
+    render(<ControlledHighlightMenu />);
+
+    const trigger = screen.getByRole('button', { name: 'Model' });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+
+    const menu = await screen.findByRole('menu');
+    const model1 = screen.getByRole('menuitemradio', { name: 'Model 1' });
+    const model3 = screen.getByRole('menuitemradio', { name: 'Model 3' });
+    const model4 = screen.getByRole('menuitemradio', { name: 'Model 4' });
+    const model5 = screen.getByRole('menuitemradio', { name: 'Model 5' });
+
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+
+    // Controlled `highlightedValue="model-3"` wins over checked `model-5` and is
+    // not overwritten by `highlightFirstItem` (`model-1`).
+    expect(model3).toHaveAttribute('data-highlighted', '');
+    expect(model1).not.toHaveAttribute('data-highlighted');
+    expect(model5).not.toHaveAttribute('data-highlighted');
+    expect(observed).toEqual([]);
+
+    // Moving the highlight fires `onHighlightChange` with the new value.
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    await waitFor(() => expect(model4).toHaveAttribute('data-highlighted', ''));
+    expect(observed).toContain('model-4');
+
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    await waitFor(() => expect(model3).toHaveAttribute('data-highlighted', ''));
+    expect(observed[observed.length - 1]).toBe('model-3');
+
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+    expect(observed[observed.length - 1]).toBeNull();
+  });
+
+  it('respects controlled highlightedValue={null} over a checked radio item', async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu
+        trigger={<button type="button">Model</button>}
+        highlightedValue={null}
+        items={[
+          { type: 'radio', value: 'a', label: 'Alpha', checked: true },
+          { type: 'radio', value: 'b', label: 'Beta', checked: false },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Model' }));
+    const alpha = await screen.findByRole('menuitemradio', { name: 'Alpha' });
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+
+    expect(alpha).not.toHaveAttribute('data-highlighted');
+  });
+
+  it('lets defaultHighlightedValue win over a checked radio item even after trigger focus', async () => {
+    const onHighlightChange = vi.fn();
+    render(
+      <Menu
+        trigger={<button type="button">Model</button>}
+        defaultHighlightedValue="beta"
+        onHighlightChange={onHighlightChange}
+        items={[
+          { type: 'radio', value: 'alpha', label: 'Alpha', checked: false },
+          { type: 'radio', value: 'beta', label: 'Beta', checked: false },
+          { type: 'radio', value: 'gamma', label: 'Gamma', checked: true },
+        ]}
+      />,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Model' });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+
+    const menu = await screen.findByRole('menu');
+    const alpha = screen.getByRole('menuitemradio', { name: 'Alpha' });
+    const beta = screen.getByRole('menuitemradio', { name: 'Beta' });
+    const gamma = screen.getByRole('menuitemradio', { name: 'Gamma' });
+
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+
+    expect(beta).toHaveAttribute('data-highlighted', '');
+    expect(alpha).not.toHaveAttribute('data-highlighted');
+    expect(gamma).not.toHaveAttribute('data-highlighted');
+
+    // Still uncontrolled: ArrowDown moves to Gamma and notifies onHighlightChange.
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    await waitFor(() => expect(gamma).toHaveAttribute('data-highlighted', ''));
+    expect(onHighlightChange).toHaveBeenCalledWith('gamma');
+  });
+
+  it('fires onHighlightChange as highlight moves in a plain menu with no checked radio item', async () => {
+    const onHighlightChange = vi.fn();
+    render(
+      <Menu
+        trigger={<button type="button">Actions</button>}
+        onHighlightChange={onHighlightChange}
+        items={[
+          { value: 'edit', label: 'Edit' },
+          { value: 'duplicate', label: 'Duplicate' },
+        ]}
+      />,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    fireEvent.click(trigger);
+    const menu = await screen.findByRole('menu');
+
+    // Pointer open on a plain menu highlights nothing.
+    expect(screen.getByRole('menuitem', { name: 'Edit' })).not.toHaveAttribute(
+      'data-highlighted',
+    );
+    expect(onHighlightChange).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    await waitFor(() => expect(onHighlightChange).toHaveBeenCalledWith('edit'));
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(onHighlightChange).toHaveBeenCalledWith('duplicate'),
+    );
+
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    await waitFor(() => expect(onHighlightChange).toHaveBeenCalledWith(null));
+  });
+
+  it('highlights the checked radio option inside a menu with a footer slot', async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu
+        trigger={<button type="button">Model</button>}
+        items={[
+          { type: 'radio', value: 'a', label: 'Alpha', checked: false },
+          { type: 'radio', value: 'b', label: 'Beta', checked: true },
+        ]}
+        footer={
+          <SegmentedControl
+            defaultValue="dark"
+            rootProps={{ 'aria-label': 'Theme' }}
+            items={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+          />
+        }
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Model' }));
+    const beta = await screen.findByRole('menuitemradio', { name: 'Beta' });
+    await waitFor(() => expect(beta).toHaveAttribute('data-highlighted', ''));
+  });
+
+  it('opens a submenu containing a checked radio item at the checked row from the keyboard', async () => {
+    render(
+      <Menu
+        trigger={<button type="button">Settings</button>}
+        defaultOpen
+        items={[
+          {
+            type: 'submenu',
+            value: 'theme',
+            label: 'Theme',
+            items: [
+              { type: 'radio', value: 'light', label: 'Light', checked: false },
+              { type: 'radio', value: 'dark', label: 'Dark', checked: false },
+              {
+                type: 'radio',
+                value: 'system',
+                label: 'System',
+                checked: true,
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    const rootMenu = screen.getByRole('menu');
+    fireEvent.keyDown(rootMenu, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(rootMenu).toHaveAttribute('aria-activedescendant'),
+    );
+    fireEvent.keyDown(rootMenu, { key: 'ArrowRight' });
+
+    const system = await screen.findByRole('menuitemradio', { name: 'System' });
+    const light = screen.getByRole('menuitemradio', { name: 'Light' });
+
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+
+    expect(system).toHaveAttribute('data-highlighted', '');
+    expect(light).not.toHaveAttribute('data-highlighted');
+  });
 });

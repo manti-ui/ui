@@ -10,6 +10,7 @@ import {
   MenuProvider,
   createMenuNavigate,
   menuParts,
+  useMenuOpenHighlight,
   useMenuPanelDismiss,
   useMenuSelection,
 } from './MenuParts.js';
@@ -88,6 +89,18 @@ export interface MenuProps {
   defaultOpen?: boolean;
   /** Called whenever the open state changes. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Controlled highlighted item value. When set, wins over the default of
+   * opening a radio menu at its checked option.
+   */
+  highlightedValue?: string | null;
+  /**
+   * Initial highlighted item value for uncontrolled usage. When set, wins over
+   * the default of opening a radio menu at its checked option.
+   */
+  defaultHighlightedValue?: string | null;
+  /** Called whenever the highlighted item changes. */
+  onHighlightChange?: (value: string | null) => void;
   /** Accessible name for the menu panel. */
   ariaLabel?: string;
   id?: string;
@@ -128,6 +141,9 @@ export function Menu({
   open,
   defaultOpen,
   onOpenChange,
+  highlightedValue,
+  defaultHighlightedValue,
+  onHighlightChange,
   ariaLabel,
   id,
   className,
@@ -144,6 +160,7 @@ export function Menu({
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const closeRef = useRef<() => void>(() => {});
+  const isOpenRef = useRef(false);
   const { panelRef, footerRef, machineHandlers } = useMenuPanelDismiss(() =>
     closeRef.current(),
   );
@@ -156,6 +173,18 @@ export function Menu({
     onOpenChange: onOpenChange
       ? (details) => onOpenChange(details.open)
       : undefined,
+    highlightedValue,
+    defaultHighlightedValue,
+    onHighlightChange: onHighlightChange
+      ? (details) => {
+          // Focusing a closed trigger moves Zag from `idle` to `closed`, whose
+          // entry action clears `highlightedValue` even though the menu never
+          // opened. Suppress that spurious null so controlled callers do not
+          // lose their initial highlight before the menu opens.
+          if (!isOpenRef.current && details.highlightedValue === null) return;
+          onHighlightChange(details.highlightedValue);
+        }
+      : undefined,
     navigate: createMenuNavigate(
       () => navigateRef.current,
       (value) => selection.emit(value, onSelectRef.current),
@@ -164,7 +193,15 @@ export function Menu({
     ...machineHandlers,
   });
   const api = menu.connect(service, normalizeProps);
+  isOpenRef.current = api.open;
   closeRef.current = () => api.setOpen(false);
+  const { listRef, wrapTriggerProps } = useMenuOpenHighlight({
+    api,
+    service,
+    items,
+    highlightedValue,
+    defaultHighlightedValue,
+  });
   const triggerId = api.getTriggerProps().id;
   const hasTrigger = trigger != null;
 
@@ -209,10 +246,11 @@ export function Menu({
         contentClassName: cx(className),
         footer,
         panelRef,
+        listRef,
         footerRef,
       }}
     >
-      {renderTrigger(trigger, api.getTriggerProps())}
+      {renderTrigger(trigger, wrapTriggerProps(api.getTriggerProps()))}
       <menuParts.Content>
         <MenuItems items={items} getItemProps={getItemProps} />
       </menuParts.Content>

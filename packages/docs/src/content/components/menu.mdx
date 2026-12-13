@@ -109,6 +109,12 @@ from a set. Both are controlled: pass `checked` and update application state in
 Set `closeOnSelect: false` when a choice should leave the menu open. Radio
 exclusivity comes from application state rather than the group itself.
 
+When top-level entries or groups contain a checked radio item, Menu opens with
+that option highlighted and scrolled into view inside the panel (matching
+[Select](/components/select)), whether opened from the keyboard or pointer. Pass
+`highlightedValue`, `defaultHighlightedValue`, or `onHighlightChange` to
+override or observe which item is highlighted.
+
 ## Submenus
 
 A submenu is another `items` array nested inside an item. No separate submenu

@@ -957,6 +957,7 @@ export const componentTokens = {
   menu: [
     'min-width',
     'max-width',
+    'max-height',
     'padding',
     'gap',
     'item-padding-y',
