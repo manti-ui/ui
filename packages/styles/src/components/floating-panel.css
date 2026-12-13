@@ -3,6 +3,9 @@
  * floating-panel machine. A translucent card with a drag header, body, and edge
  * resize handles.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='floating-panel'][data-part='positioner'] {
     z-index: var(--manti-z-modal);

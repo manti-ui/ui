@@ -5,6 +5,9 @@
  * `data-variant` (linear/circular) — so it carries no color palette and we pin
  * the primary accent for the fill/stroke here.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='progress'][data-part='root'] {
     --variant-solid: var(--manti-accent-fill);

@@ -1,4 +1,7 @@
 /** Blockquote — semantic long-form quotation with a quiet leading accent. */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='blockquote'][data-part='root'] {
     --manti-blockquote-accent-width: var(--manti-focus-ring-width);

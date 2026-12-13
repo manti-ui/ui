@@ -2,6 +2,9 @@
  * Clipboard — copy-to-clipboard field backed by the Zag.js clipboard machine.
  * The trigger swaps a copy/check indicator; the copied state tints the variant.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='clipboard'][data-part='root'] {
     display: flex;

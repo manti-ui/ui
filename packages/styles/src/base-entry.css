@@ -1,0 +1,23 @@
+/**
+ * Manti UI base entry — shipped as `@manti-ui/styles/base.css`.
+ *
+ * Import once alongside individual `@manti-ui/styles/components/<name>.css`
+ * sheets instead of `@manti-ui/styles/index.css`. Declares the full cascade
+ * layer order up front so import order can never rearrange layer priority,
+ * then loads the scoped reset, tokens, page defaults, shared size channel,
+ * shared control defaults, and motion tiers.
+ */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './reset.css';
+@import './tokens.css';
+@import './base.css';
+@import './size.css';
+@import './controls.css';
+
+/* Motion tiers — declared last so [data-motion] overrides win by layer order.
+   Import `none` after `full` so an inner [data-motion="none"] subtree reliably
+   suppresses an outer [data-motion="full"] ancestor on specificity ties. */
+@import './motion/full.css';
+@import './motion/none.css';

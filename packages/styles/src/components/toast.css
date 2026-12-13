@@ -7,6 +7,11 @@
  * The renderer adds an extra `transform` (composed on top of the
  * `translate` stacking offset) while swiping a toast toward its dismiss edge.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './spinner.css';
+
 @layer manti.components {
   [data-scope='toast'][data-part='group'] {
     z-index: var(--manti-z-toast);

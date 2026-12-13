@@ -3,6 +3,9 @@
  * radio-group machine. The control fills and grows a smooth inner dot when
  * selected (`data-state="checked"`).
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='radio-group'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */

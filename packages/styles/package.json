@@ -33,6 +33,14 @@
       "development": "./src/index.css",
       "default": "./dist/index.css"
     },
+    "./base.css": {
+      "development": "./src/base-entry.css",
+      "default": "./dist/base.css"
+    },
+    "./components/*.css": {
+      "development": "./src/components/*.css",
+      "default": "./dist/components/*.css"
+    },
     "./reset.css": {
       "development": "./src/reset-global.css",
       "default": "./dist/reset.css"
@@ -69,6 +77,8 @@
         "import": "./dist/index.js"
       },
       "./index.css": "./dist/index.css",
+      "./base.css": "./dist/base.css",
+      "./components/*.css": "./dist/components/*.css",
       "./reset.css": "./dist/reset.css",
       "./tokens.css": "./dist/tokens.css",
       "./tailwind.css": "./dist/tailwind.css",
@@ -90,7 +100,8 @@
     "report:variant-ink": "node scripts/gen-variant-ink.mjs --report",
     "check:component-tokens": "node scripts/check-component-tokens.mjs",
     "check:color-scale": "node scripts/check-color-scale.mjs",
-    "build": "node scripts/gen-tokens-css.mjs --check && node scripts/check-component-tokens.mjs && node scripts/check-color-scale.mjs && node scripts/gen-variant-ink.mjs --check && node scripts/gen-preset-css.mjs --check && node scripts/check-contrast.mjs --gate && vite build && tsc -p tsconfig.build.json",
+    "check:entries": "node scripts/check-component-entries.mjs",
+    "build": "node scripts/gen-tokens-css.mjs --check && node scripts/check-component-tokens.mjs && node scripts/check-color-scale.mjs && node scripts/gen-variant-ink.mjs --check && node scripts/gen-preset-css.mjs --check && node scripts/check-contrast.mjs --gate && vite build && node scripts/check-component-entries.mjs && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "check:contrast": "node scripts/check-contrast.mjs"
   },

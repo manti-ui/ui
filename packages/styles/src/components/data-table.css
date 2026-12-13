@@ -11,6 +11,13 @@
  * horizontal/vertical scroll sits on `viewport` so the toolbar and footer stay
  * pinned outside it.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './checkbox.css';
+@import './field.css';
+@import './pagination.css';
+
 @layer manti.components {
   [data-scope='data-table'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */

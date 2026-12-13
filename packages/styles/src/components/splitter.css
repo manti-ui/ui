@@ -5,6 +5,9 @@
  * outline on the line (not extra width) so the handle grows visually without
  * reflowing the panels.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='splitter'][data-part='root'] {
     display: flex;

@@ -2,6 +2,9 @@
  * Pin Input — segmented code entry backed by the Zag.js pin-input machine. Each
  * cell is a flat field box; the focused cell rings with the active variant.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='pin-input'][data-part='root'] {
     display: flex;
