@@ -8,7 +8,7 @@ description: Combobox is a typeahead select that filters an options array by lab
 
 # Combobox
 
-Pass options as `{ value, label, disabled? }`. Filtering runs by label while the
+Pass options as `{ value, label, disabled?, group? }`. Filtering runs by label while the
 Zag.js machine manages focus, keyboard navigation, and selection.
 
 <Demo name="combobox/basic" center />
@@ -28,6 +28,15 @@ scale: the portalled list follows the control, so a `sm` Combobox filters into
 Set `multiple` to collect several values.
 
 <Demo name="combobox/multiple" center />
+
+## Item groups
+
+Give items a `group` key and pass `groups` as `{ value, label }[]` to set each
+group's heading and display order. Groups not listed in `groups` render last
+using their key as the heading; groups with no matching rows hide their heading
+while the user types.
+
+<Demo name="combobox/grouped" center />
 
 ## Remote search
 

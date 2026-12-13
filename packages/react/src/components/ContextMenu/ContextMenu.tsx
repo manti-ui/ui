@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { menu } from '@manti-ui/folds';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -6,10 +6,11 @@ import { normalizeProps, useMachine } from '@zag-js/react';
 import { cx } from '../../internal/props.js';
 import {
   MenuProvider,
+  createMenuNavigate,
   menuParts,
   useMenuSelection,
 } from '../Menu/MenuParts.js';
-import type { MenuSize } from '../Menu/MenuParts.js';
+import type { MenuNavigateDetails, MenuSize } from '../Menu/MenuParts.js';
 import { MenuItems } from '../Menu/MenuItems.js';
 import type { MenuGetItemProps, MenuItem } from '../Menu/MenuItems.js';
 
@@ -22,6 +23,12 @@ export interface ContextMenuProps {
   size?: MenuSize;
   /** Called with the value of the selected command. */
   onSelect?: (value: string) => void;
+  /**
+   * Called when keyboard Enter activates a link item. Defaults to clicking the
+   * anchor element so native links and router `Link` components navigate
+   * normally.
+   */
+  navigate?: (details: MenuNavigateDetails) => void;
   /** Controlled open state. */
   open?: boolean;
   /** Initial open state for uncontrolled usage. */
@@ -56,6 +63,7 @@ export function ContextMenu({
   items,
   size = 'md',
   onSelect,
+  navigate,
   open,
   defaultOpen,
   onOpenChange,
@@ -67,6 +75,11 @@ export function ContextMenu({
   const autoId = useId();
   const baseId = id ?? autoId;
   const selection = useMenuSelection();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const closeRef = useRef<() => void>(() => {});
   const service = useMachine(menu.machine, {
     id: baseId,
     open,
@@ -74,8 +87,14 @@ export function ContextMenu({
     onOpenChange: onOpenChange
       ? (details) => onOpenChange(details.open)
       : undefined,
+    navigate: createMenuNavigate(
+      () => navigateRef.current,
+      (value) => selection.emit(value, onSelectRef.current),
+      () => closeRef.current(),
+    ),
   });
   const api = menu.connect(service, normalizeProps);
+  closeRef.current = () => api.setOpen(false);
 
   return (
     <MenuProvider
@@ -85,6 +104,8 @@ export function ContextMenu({
         size,
         registerItem: selection.registerItem,
         emitSelect: (value) => selection.emit(value, onSelect),
+        navigate,
+        closeRoot: () => api.setOpen(false),
         contentProps,
         contentClassName: cx(className),
       }}

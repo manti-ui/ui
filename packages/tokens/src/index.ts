@@ -631,12 +631,13 @@ export type MantiPresetId = keyof typeof presets;
 
 /**
  * Control heights — the shared vertical sizing of form controls (button, input,
- * select, number-input, combobox). A Tier-2 semantic scale so a consumer can
- * resize every control at once; components default their `--manti-*-height`
- * component token to it. Compact outliers (e.g. toggle-group) keep their own
- * values.
+ * select, number-input, combobox), plus the compact `xs` step used by Button.
+ * A Tier-2 semantic scale so a consumer can resize every control at once;
+ * components default their `--manti-*-height` component token to it. Compact
+ * outliers (e.g. toggle-group) keep their own values.
  */
 export const controlHeight = {
+  xs: '1.5rem',
   sm: '1.8rem',
   md: '2.2rem',
   lg: '2.7rem',
@@ -675,6 +676,10 @@ export const space = {
  * `calc(var(--manti-text-base) * ratio)`, so overriding that one custom
  * property rescales the whole type scale proportionally. The ratios are derived
  * from these values at generation time, so the two can never drift.
+ *
+ * `6xl`–`9xl` continue the scale for display sizes rather than introducing a
+ * separate `display-*` family (founder ruling #135:
+ * https://github.com/manti-ui/ui/issues/135#issuecomment-7441591259).
  */
 export const fontSize = {
   xs: '0.75rem',
@@ -686,6 +691,10 @@ export const fontSize = {
   '3xl': '1.875rem',
   '4xl': '2.25rem',
   '5xl': '3rem',
+  '6xl': '3.75rem',
+  '7xl': '4.5rem',
+  '8xl': '6rem',
+  '9xl': '8rem',
 } as const;
 
 export const lineHeight = {
@@ -849,6 +858,17 @@ export const componentTokens = {
     'panel-width',
     'area-height',
   ],
+  'color-swatch': ['size', 'radius', 'border-width'],
+  'color-swatch-picker': [
+    'gap',
+    'radius',
+    'ring-width',
+    'ring-inner-width',
+    'label-gap',
+    'label-font-size',
+    'label-font-weight',
+    'label-line-height',
+  ],
   combobox: [
     'height',
     'padding-x',
@@ -856,6 +876,10 @@ export const componentTokens = {
     'content-max-height',
     'content-padding',
     'content-gap',
+    'group-gap',
+    'group-label-padding-y',
+    'group-label-padding-x',
+    'group-label-font-size',
     'item-padding-y',
     'item-padding-x',
     'item-gap',
@@ -966,6 +990,14 @@ export const componentTokens = {
     'dot-size',
     'label-font-size',
     'item-font-size',
+    'description-font-size',
+    'icon-size',
+    'columns',
+    'card-gap',
+    'card-padding-x',
+    'card-padding-y',
+    'card-radius',
+    'card-min-width',
   ],
   'rating-group': ['size', 'gap'],
   'scroll-area': ['size', 'radius'],
@@ -1147,6 +1179,30 @@ export const contrastPairs = [
     bg: '--manti-bg',
     kind: 'ui',
     gate: false,
+    scope: 'root',
+  },
+  {
+    label: 'border-contrast / bg',
+    fg: '--manti-border-contrast',
+    bg: '--manti-bg',
+    kind: 'ui',
+    gate: true,
+    scope: 'root',
+  },
+  {
+    label: 'border-contrast / surface',
+    fg: '--manti-border-contrast',
+    bg: '--manti-surface',
+    kind: 'ui',
+    gate: true,
+    scope: 'root',
+  },
+  {
+    label: 'border-contrast / raised',
+    fg: '--manti-border-contrast',
+    bg: '--manti-surface-raised',
+    kind: 'ui',
+    gate: true,
     scope: 'root',
   },
   {

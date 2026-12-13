@@ -4,6 +4,7 @@
 // export from every typed entry in the packages' `exports` maps.
 import {
   accentTokens,
+  fontSize,
   mantiTokens,
   radixScales,
   type MantiAccentToken,
@@ -13,7 +14,15 @@ import {
 import { mantiTokenContract } from '@manti-ui/styles';
 import { shortcut, tabs } from '@manti-ui/folds';
 import { table } from '@manti-ui/folds/table';
-import { Button, type ButtonProps } from '@manti-ui/react';
+import {
+  Button,
+  Heading,
+  Text,
+  type ButtonProps,
+  type TextProps,
+  type TextSize,
+  type TextStyle,
+} from '@manti-ui/react';
 import {
   DataTable,
   type DataTableColumn,
@@ -42,11 +51,15 @@ const tableProps: DataTableProps<{ id: string }> = {
 const rowComponentProps: DataTableRowComponentProps<{ id: string }> | null =
   null;
 const tableSorting: table.SortingState = [];
+const displaySize: TextSize = '9xl/bold';
+const textStyle: TextStyle = 'label';
+const textProps: TextProps = { size: displaySize, textStyle };
 const shortcuts: ShortcutMap = {};
 const oklavaProps: OklavaProps = {};
 
 export const consumed = [
   accentTokens[accentToken],
+  fontSize['9xl'],
   mantiTokens,
   radixScales[scale].gray,
   mantiTokenContract,
@@ -58,9 +71,12 @@ export const consumed = [
   DataTable,
   tableProps,
   rowComponentProps,
+  Heading,
+  Text,
   useShortcut,
   Oklava,
   buttonProps,
+  textProps,
   shortcuts,
   oklavaProps,
 ] as const;

@@ -51,9 +51,25 @@ export type {
   ColorSpaceId,
 } from './ColorPicker/ColorPicker.js';
 
+export { ColorSwatch } from './ColorSwatch/ColorSwatch.js';
+export type {
+  ColorSwatchProps,
+  ColorSwatchSize,
+} from './ColorSwatch/ColorSwatch.js';
+
+export { ColorSwatchPicker } from './ColorSwatchPicker/ColorSwatchPicker.js';
+export type {
+  ColorSwatchPickerItem,
+  ColorSwatchPickerLayout,
+  ColorSwatchPickerOrientation,
+  ColorSwatchPickerProps,
+  ColorSwatchPickerSize,
+} from './ColorSwatchPicker/ColorSwatchPicker.js';
+
 export { Combobox } from './Combobox/Combobox.js';
 export type {
   ComboboxFilter,
+  ComboboxGroup,
   ComboboxItem,
   ComboboxProps,
   ComboboxVariant,
@@ -115,10 +131,12 @@ export type {
   MenuGroup,
   MenuItem,
   MenuItemRootProps,
+  MenuNavigateDetails,
   MenuPlacement,
   MenuProps,
   MenuRadioCommand,
   MenuSeparator,
+  MenuSize,
   MenuSubmenu,
   MenuTone,
 } from './Menu/Menu.js';
@@ -148,6 +166,7 @@ export type { ProgressProps } from './Progress/Progress.js';
 export { RadioGroup } from './RadioGroup/RadioGroup.js';
 export type {
   RadioGroupItem,
+  RadioGroupLayout,
   RadioGroupProps,
 } from './RadioGroup/RadioGroup.js';
 
@@ -209,6 +228,7 @@ export type {
   TextProps,
   TextScale,
   TextSize,
+  TextStyle,
   TextWeight,
 } from './Text/Text.js';
 

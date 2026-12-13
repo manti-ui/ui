@@ -126,6 +126,42 @@ export const OptionsAndDanger: Story<MenuProps> = (args) => {
 };
 
 /**
+ * An account menu mixing plain navigation links (`href`, `target`, `rel`),
+ * a disabled link, and a destructive command item. Links keep `role="menuitem"`,
+ * highlight, typeahead, and native middle-click / Cmd-click new-tab behavior.
+ */
+export const AccountMenu: Story<MenuProps> = (args) => <Menu {...args} />;
+AccountMenu.args = {
+  defaultOpen: true,
+  trigger: <Button variant="tertiary">Account</Button>,
+  items: [
+    {
+      type: 'group',
+      label: 'Account',
+      items: [
+        { value: 'profile', label: 'Profile', href: '#profile' },
+        { value: 'settings', label: 'Settings', href: '#settings' },
+        { value: 'admin', label: 'Admin', href: '#admin', disabled: true },
+      ],
+    },
+    { type: 'separator' },
+    {
+      value: 'docs',
+      label: 'Documentation',
+      href: 'https://manti.design',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    },
+    { type: 'separator' },
+    {
+      value: 'sign-out',
+      label: 'Sign out',
+      tone: 'danger',
+    },
+  ],
+};
+
+/**
  * No `trigger`: the menu opens from the `J` key or the external button, sits
  * under the status bar through `getAnchorRect`, and Escape hands focus back
  * to whatever had it before it opened.

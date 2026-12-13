@@ -14,12 +14,91 @@ const variants = [
   'link',
 ] as const;
 
+const allVariants = [
+  'primary',
+  'secondary',
+  'tertiary',
+  'success',
+  'info',
+  'danger',
+  'outline',
+  'link',
+] as const;
+
+const boxVariants = [
+  'primary',
+  'secondary',
+  'tertiary',
+  'success',
+  'info',
+  'danger',
+  'outline',
+] as const;
+
+const sizes = ['xs', 'sm', 'md', 'lg'] as const;
+
 const row: CSSProperties = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '0.75rem',
+  gap: 'var(--manti-space-3)',
   alignItems: 'center',
 };
+
+const stack: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--manti-space-4)',
+  maxWidth: '100%',
+};
+
+const channelIconStyle: CSSProperties = {
+  width: 'var(--manti-size-icon)',
+  height: 'var(--manti-size-icon)',
+};
+
+const chevronUpIcon = (
+  <svg
+    style={channelIconStyle}
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 10l4-4 4 4" />
+  </svg>
+);
+
+const chevronDownIcon = (
+  <svg
+    style={channelIconStyle}
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 6l4 4 4-4" />
+  </svg>
+);
+
+const scaledPlusIcon = (
+  <svg
+    style={channelIconStyle}
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <path d="M8 3v10M3 8h10" />
+  </svg>
+);
 
 export default {
   title: 'Components/Button',
@@ -33,8 +112,8 @@ export default {
     disabled: false,
   },
   argTypes: {
-    variant: { control: { type: 'select' }, options: variants },
-    size: { control: { type: 'inline-radio' }, options: ['sm', 'md', 'lg'] },
+    variant: { control: { type: 'select' }, options: allVariants },
+    size: { control: { type: 'inline-radio' }, options: sizes },
   },
   meta: { layout: 'centered' },
 } satisfies StoryDefault<ButtonProps>;
@@ -52,18 +131,132 @@ export const Variants: Story<ButtonProps> = (args) => (
 );
 
 export const Sizes: Story<ButtonProps> = (args) => (
-  <div style={row}>
-    <Button {...args} size="sm">
-      Small
-    </Button>
-    <Button {...args} size="md">
-      Medium
-    </Button>
-    <Button {...args} size="lg">
-      Large
-    </Button>
+  <div style={stack}>
+    <div style={row}>
+      <Button {...args} size="xs">
+        Extra small
+      </Button>
+      <Button {...args} size="sm">
+        Small
+      </Button>
+      <Button {...args} size="md">
+        Medium
+      </Button>
+      <Button {...args} size="lg">
+        Large
+      </Button>
+    </div>
+    <div style={row}>
+      {sizes.map((size) => (
+        <Button
+          {...args}
+          key={size}
+          size={size}
+          iconOnly
+          aria-label={`Add (${size})`}
+        >
+          {scaledPlusIcon}
+        </Button>
+      ))}
+    </div>
   </div>
 );
+
+export const ExtraSmall: Story<ButtonProps> = (args) => (
+  <div style={stack}>
+    <div style={stack}>
+      <Text size="xs" emphasis="muted">
+        All variants at xs
+      </Text>
+      <div style={row}>
+        {allVariants.map((variant) => (
+          <Button {...args} key={variant} size="xs" variant={variant}>
+            {variant}
+          </Button>
+        ))}
+      </div>
+    </div>
+
+    <div style={stack}>
+      <Text size="xs" emphasis="muted">
+        Icon-only at xs across variants
+      </Text>
+      <div style={row}>
+        {boxVariants.map((variant) => (
+          <Button
+            {...args}
+            key={variant}
+            size="xs"
+            variant={variant}
+            iconOnly
+            aria-label={`${variant} xs icon action`}
+          >
+            {scaledPlusIcon}
+          </Button>
+        ))}
+      </div>
+    </div>
+
+    <div style={stack}>
+      <Text size="xs" emphasis="muted">
+        Icon-only across xs, sm, md and lg (SVG and glyph)
+      </Text>
+      <div style={row}>
+        {sizes.map((size) => (
+          <Button
+            {...args}
+            key={`svg-${size}`}
+            size={size}
+            iconOnly
+            aria-label={`Add (${size})`}
+          >
+            {scaledPlusIcon}
+          </Button>
+        ))}
+        {sizes.map((size) => (
+          <Button
+            {...args}
+            key={`glyph-${size}`}
+            size={size}
+            variant="secondary"
+            iconOnly
+            aria-label={`More options (${size})`}
+          >
+            <span aria-hidden="true">⋯</span>
+          </Button>
+        ))}
+      </div>
+    </div>
+
+    <div style={stack}>
+      <Text size="xs" emphasis="muted">
+        Compact vote stepper (xs iconOnly)
+      </Text>
+      <div style={row}>
+        <Button
+          {...args}
+          size="xs"
+          variant="outline"
+          iconOnly
+          aria-label="Upvote"
+        >
+          {chevronUpIcon}
+        </Button>
+        <Text size="xs/semibold">42</Text>
+        <Button
+          {...args}
+          size="xs"
+          variant="outline"
+          iconOnly
+          aria-label="Downvote"
+        >
+          {chevronDownIcon}
+        </Button>
+      </div>
+    </div>
+  </div>
+);
+ExtraSmall.meta = { layout: 'padded' };
 
 export const WithIcons: Story<ButtonProps> = (args) => (
   <div style={row}>

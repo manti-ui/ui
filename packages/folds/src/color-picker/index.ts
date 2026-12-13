@@ -1,3 +1,4 @@
+export { getColorName } from './color-name.js';
 export {
   COLOR_PICKER_FORMATS,
   OKLCH_CHROMA_MAX,

@@ -254,8 +254,9 @@
      thumb). The frosted panel frame lives on the scroll-area root; the height
      bound goes on the viewport (the actual scroll container — `height: 100%`
      can't resolve against a max-height-only root, so the bound must sit on the
-     element that scrolls). The `ul` just lays out the items. Zag's keyboard
-     scroll-into-view is rewired via `scrollToIndexFn` in the React adapter. */
+     element that scrolls). The content container lays out items and groups.
+     Zag's keyboard scroll-into-view is rewired via `scrollToIndexFn` in the
+     React adapter. */
   [data-scope='combobox'][data-part='positioner']
     [data-scope='scroll-area'][data-part='root'] {
     --manti-combobox-content-max-height: 18rem;
@@ -385,6 +386,50 @@
     color: var(--manti-text-subtle);
     font-size: var(--manti-text-xs);
     line-height: var(--manti-leading-normal);
+  }
+
+  [data-scope='combobox'][data-part='item-group'] {
+    /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
+    --manti-combobox-group-gap: var(
+      --manti-size-panel-padding,
+      var(--manti-space-2)
+    );
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--manti-combobox-content-gap);
+
+    &:not(:first-child) {
+      margin-top: var(--manti-combobox-content-gap);
+      padding-top: var(--manti-combobox-group-gap);
+      border-top: 1px solid var(--manti-border);
+    }
+  }
+
+  [data-scope='combobox'][data-part='item-group-label'] {
+    /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
+    --manti-combobox-group-label-padding-y: var(
+      --manti-size-panel-gap,
+      var(--manti-space-1)
+    );
+    --manti-combobox-group-label-padding-x: var(
+      --manti-size-item-padding-x,
+      var(--manti-space-3)
+    );
+    --manti-combobox-group-label-font-size: var(
+      --manti-size-text-sub,
+      var(--manti-text-xs)
+    );
+
+    padding: var(--manti-combobox-group-label-padding-y)
+      var(--manti-combobox-group-label-padding-x);
+    color: var(--manti-text-subtle);
+    font-size: var(--manti-combobox-group-label-font-size);
+    font-weight: var(--manti-weight-semibold);
+    line-height: var(--manti-leading-snug);
+    text-transform: uppercase;
+    letter-spacing: var(--manti-tracking-widest);
+    user-select: none;
   }
 
   [data-scope='combobox'][data-part='item'] {

@@ -79,10 +79,12 @@ lives in `CLAUDE.md` — keep the two copies byte-for-byte in sync.
 4. **Size travels with the surface a control opens.** `sm | md | lg` is one
    shared rhythm, resolved from the `--manti-size-*` channel in
    `packages/styles/src/size.css`; component tokens default to it rather than to
-   bare values. A popup is portalled out of its control, so the adapter must
-   re-stamp `data-size` on the positioner: a `sm` Select opens a `sm` listbox, a
-   `lg` Menu lays out `lg` rows. Never let a sized control open a fixed-size
-   surface, and never open the channel on a component that spends `data-size` on
+   bare values. `xs` is a Button-only compact step outside that shared rhythm,
+   scoped solely to `[data-scope='button'][data-part='root']` in `size.css`. A
+   popup is portalled out of its control, so the adapter must re-stamp
+   `data-size` on the positioner: a `sm` Select opens a `sm` listbox, a `lg`
+   Menu lays out `lg` rows. Never let a sized control open a fixed-size surface,
+   and never open the channel on a component that spends `data-size` on
    something else (Dialog width, Avatar diameter, DataTable density).
 5. **Typography flows through Text and Heading.** The shared type scale is the
    token set in `@manti-ui/tokens` (`--manti-text-*`, `--manti-weight-*`,

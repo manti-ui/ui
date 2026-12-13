@@ -6,12 +6,22 @@ import { normalizeProps, useMachine } from '@zag-js/react';
 import { cx } from '../../internal/props.js';
 import { renderTrigger, useFocusOrigin } from '../../internal/floating.js';
 import type { GetAnchorRect, Placement } from '../../internal/floating.js';
-import { MenuProvider, menuParts, useMenuSelection } from './MenuParts.js';
-import type { MenuSize } from './MenuParts.js';
+import {
+  MenuProvider,
+  createMenuNavigate,
+  menuParts,
+  useMenuSelection,
+} from './MenuParts.js';
+import type { MenuNavigateDetails, MenuSize } from './MenuParts.js';
 import { MenuItems } from './MenuItems.js';
 import type { MenuGetItemProps, MenuItem } from './MenuItems.js';
 
-export type { MenuItemRootProps, MenuSize, MenuTone } from './MenuParts.js';
+export type {
+  MenuItemRootProps,
+  MenuNavigateDetails,
+  MenuSize,
+  MenuTone,
+} from './MenuParts.js';
 export type {
   MenuActionCommand,
   MenuCheckboxCommand,
@@ -58,6 +68,12 @@ export interface MenuProps {
   size?: MenuSize;
   /** Called with the value of the selected command. */
   onSelect?: (value: string) => void;
+  /**
+   * Called when keyboard Enter activates a link item. Defaults to clicking the
+   * anchor element so native links and router `Link` components navigate
+   * normally.
+   */
+  navigate?: (details: MenuNavigateDetails) => void;
   /** Controlled open state. */
   open?: boolean;
   /** Initial open state for uncontrolled usage. */
@@ -99,6 +115,7 @@ export function Menu({
   restoreFocus = true,
   size = 'md',
   onSelect,
+  navigate,
   open,
   defaultOpen,
   onOpenChange,
@@ -113,6 +130,11 @@ export function Menu({
   const floatingPlacement =
     placement === 'bottom-center' ? 'bottom' : placement;
   const selection = useMenuSelection();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const closeRef = useRef<() => void>(() => {});
   const service = useMachine(menu.machine, {
     id: baseId,
     positioning: { placement: floatingPlacement, getAnchorRect },
@@ -122,8 +144,14 @@ export function Menu({
     onOpenChange: onOpenChange
       ? (details) => onOpenChange(details.open)
       : undefined,
+    navigate: createMenuNavigate(
+      () => navigateRef.current,
+      (value) => selection.emit(value, onSelectRef.current),
+      () => closeRef.current(),
+    ),
   });
   const api = menu.connect(service, normalizeProps);
+  closeRef.current = () => api.setOpen(false);
   const triggerId = api.getTriggerProps().id;
   const hasTrigger = trigger != null;
 
@@ -162,6 +190,8 @@ export function Menu({
         size,
         registerItem: selection.registerItem,
         emitSelect: (value) => selection.emit(value, onSelect),
+        navigate,
+        closeRoot: () => api.setOpen(false),
         contentProps,
         contentClassName: cx(className),
       }}

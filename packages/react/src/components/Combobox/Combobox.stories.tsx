@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Story, StoryDefault } from '@ladle/react';
 
 import { Combobox } from './Combobox.js';
-import type { ComboboxItem, ComboboxProps } from './Combobox.js';
+import type { ComboboxGroup, ComboboxItem, ComboboxProps } from './Combobox.js';
 
 const spices = [
   { value: 'sumac', label: 'Sumac' },
@@ -48,6 +48,66 @@ Multiple.args = {
   label: 'Spices',
   defaultValue: ['sumac', 'mint'],
 };
+
+const labelGroups: ComboboxGroup[] = [
+  { value: 'area', label: 'Area' },
+  { value: 'labels', label: 'Labels' },
+];
+
+const labelItems: ComboboxItem[] = [
+  { value: 'area:pipeline', label: 'pipeline', group: 'area' },
+  { value: 'area:window', label: 'window', group: 'area' },
+  { value: 'area:styles', label: 'styles', group: 'area' },
+  { value: 'flaky', label: 'flaky', group: 'labels' },
+  { value: 'regression', label: 'regression', group: 'labels' },
+  { value: 'good-first-issue', label: 'good first issue', group: 'labels' },
+];
+
+/**
+ * Ticket label picker: `multiple` selection over two headed groups ("Area"
+ * first, then "Labels") at `sm`, `md`, and `lg`. Each portalled listbox tracks
+ * its control's size through the shared size channel.
+ */
+export const Grouped: Story<ComboboxProps> = (args) => (
+  <div
+    style={{
+      display: 'grid',
+      gap: 'var(--manti-space-4)',
+      width: 'calc(var(--manti-space-16) * 5)',
+    }}
+  >
+    <Combobox
+      {...args}
+      size="sm"
+      label="Labels (sm)"
+      items={labelItems}
+      groups={labelGroups}
+      multiple
+      defaultValue={['area:pipeline', 'flaky']}
+      placeholder="Filter labels…"
+    />
+    <Combobox
+      {...args}
+      size="md"
+      label="Labels (md)"
+      items={labelItems}
+      groups={labelGroups}
+      multiple
+      defaultValue={['area:pipeline', 'flaky']}
+      placeholder="Filter labels…"
+    />
+    <Combobox
+      {...args}
+      size="lg"
+      label="Labels (lg)"
+      items={labelItems}
+      groups={labelGroups}
+      multiple
+      defaultValue={['area:pipeline', 'flaky']}
+      placeholder="Filter labels…"
+    />
+  </div>
+);
 
 /**
  * A catalogue far longer than the listbox can usefully render: 2,000 options,

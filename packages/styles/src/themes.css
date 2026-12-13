@@ -49,6 +49,7 @@
     --manti-surface-sunken: var(--manti-gray-1);
     --manti-border: var(--manti-gray-6);
     --manti-border-strong: var(--manti-gray-7);
+    --manti-border-contrast: var(--manti-gray-10);
     --manti-text: var(--manti-gray-12);
     --manti-text-muted: var(--manti-gray-11);
     --manti-text-subtle: var(--manti-gray-11);
@@ -164,6 +165,7 @@
     --manti-surface-sunken: var(--manti-gray-1);
     --manti-border: var(--manti-gray-6);
     --manti-border-strong: var(--manti-gray-7);
+    --manti-border-contrast: var(--manti-gray-10);
     --manti-text: var(--manti-gray-12);
     --manti-text-muted: var(--manti-gray-11);
     --manti-text-subtle: var(--manti-gray-11);
@@ -261,6 +263,7 @@
     --manti-surface-sunken: var(--manti-gray-1);
     --manti-border: var(--manti-gray-6);
     --manti-border-strong: var(--manti-gray-7);
+    --manti-border-contrast: var(--manti-gray-10);
     --manti-text: var(--manti-gray-12);
     --manti-text-muted: var(--manti-gray-11);
     --manti-text-subtle: var(--manti-gray-11);

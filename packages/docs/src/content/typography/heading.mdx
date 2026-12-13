@@ -18,16 +18,23 @@ the type grows.
 ## Level
 
 `level` picks both the element and a sensible default size, so plain markup
-already reads correctly.
+already reads correctly: `1` → `4xl` (`bold`), `2` → `2xl`, `3` → `xl`, `4` →
+`lg`, `5` → `base`, and `6` → `sm` (`semibold` for levels `2`–`6`).
 
 <Demo name="typography/heading-levels" />
 
+If your theme remaps individual `--manti-text-*` stops rather than letting every
+stop derive from `--manti-text-base`, map `--manti-text-3xl` and up as well so
+default `level={1}` (`4xl`) and display headings (`6xl`–`9xl`) stay on your
+scale.
+
 ## Level and size are independent
 
-Document outline and visual hierarchy are different problems. `size` overrides
-the stop `level` implies, which means a section can stay an `h2` for screen
-readers while laying out small, and a hero can be an `h1` at display size —
-without anyone reaching for a styled `<div>`.
+Document outline and visual hierarchy are different problems. `size` accepts
+every stop from `xs` through the `6xl`–`9xl` display stops and overrides the
+stop `level` implies, which means a section can stay an `h2` for screen readers
+while laying out small, and a hero can be an `h1` at display size — without
+anyone reaching for a styled `<div>`.
 
 <Demo name="typography/heading-level-vs-size" />
 
