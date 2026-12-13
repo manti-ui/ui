@@ -33,6 +33,34 @@ inherit the size of the menu that opened them.
 
 <Demo name="menu/sizes" center />
 
+## Link items
+
+Add `href` (with optional `target` and `rel`) to an action item to render it as
+an `<a>` while keeping `role="menuitem"`, highlight state, typeahead, and native
+new-tab clicks (middle-click and Cmd/Ctrl-click).
+
+<Demo name="menu/account" center />
+
+For client-side routers such as React Router or Next.js, pass the router's
+`Link` component via `as` (forward router-specific props like `to` or `prefetch`
+directly on the entry or through `itemProps`):
+
+```tsx
+<Menu
+  trigger={<Button variant="tertiary">Account</Button>}
+  items={[
+    { value: 'profile', label: 'Profile', as: RouterLink, to: '/profile' },
+    { value: 'settings', label: 'Settings', as: RouterLink, to: '/settings' },
+    { type: 'separator' },
+    { value: 'sign-out', label: 'Sign out', tone: 'danger' },
+  ]}
+/>
+```
+
+Keyboard `Enter` clicks the rendered anchor so both plain links and router
+`Link` components navigate and close the menu. Pass `navigate` on `Menu` (or
+`ContextMenu`) to handle keyboard link navigation imperatively instead.
+
 ## Groups and item states
 
 Use a group to label related actions and a separator to divide different sets.
@@ -75,14 +103,16 @@ are handled automatically. If the submenu label is not plain text, provide
 
 `MenuItem[]` accepts these shapes:
 
-| Shape                                      | Use for                   |
-| ------------------------------------------ | ------------------------- |
-| `{ value, label }`                         | Action                    |
-| `{ type: 'checkbox', … }`                  | Independent choice        |
-| `{ type: 'radio', … }`                     | One choice from a set     |
-| `{ type: 'group', label, items }`          | Labelled group            |
-| `{ type: 'separator' }`                    | Divider                   |
-| `{ type: 'submenu', value, label, items }` | Another level of commands |
+| Shape                                      | Use for                      |
+| ------------------------------------------ | ---------------------------- |
+| `{ value, label }`                         | Action                       |
+| `{ value, label, href, target?, rel? }`    | Plain anchor link            |
+| `{ value, label, as: RouterLink, … }`      | Polymorphic router link item |
+| `{ type: 'checkbox', … }`                  | Independent choice           |
+| `{ type: 'radio', … }`                     | One choice from a set        |
+| `{ type: 'group', label, items }`          | Labelled group               |
+| `{ type: 'separator' }`                    | Divider                      |
+| `{ type: 'submenu', value, label, items }` | Another level of commands    |
 
 ## State and events
 
@@ -107,9 +137,9 @@ action and submenu trigger. Prefer semantic properties such as `disabled` and
 
 ## Menu or Popover?
 
-Use Menu when every row is an action, checkbox, radio, or submenu trigger. Use
-Popover for ToggleGroup, Input, Select, Slider, forms, explanatory content, or
-a mixture of controls and commands.
+Use Menu when every row is an action, navigation link, checkbox, radio, or
+submenu trigger. Use Popover for ToggleGroup, Input, Select, Slider, forms,
+explanatory content, or a mixture of controls and commands.
 
 ## API
 

@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
+import type { AnchorHTMLAttributes } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Menu } from './Menu.js';
-import type { MenuProps } from './Menu.js';
+import type { MenuActionCommand, MenuItem, MenuProps } from './Menu.js';
 
 /** Opens a trigger-less menu from an outside button, as a key handler would. */
 function Shortcut(props: Partial<MenuProps>) {
@@ -408,5 +409,418 @@ describe('Menu', () => {
     fireEvent.keyDown(menu, { key: 'Escape' });
 
     await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it('renders link items as anchors with menuitem semantics, highlight, and typeahead', async () => {
+    render(
+      <Menu
+        trigger={<button type="button">Account</button>}
+        defaultOpen
+        items={[
+          { value: 'profile', label: 'Profile', href: '/profile' },
+          {
+            value: 'docs',
+            label: 'Documentation',
+            href: 'https://manti.design',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+          { value: 'sign-out', label: 'Sign out' },
+        ]}
+      />,
+    );
+
+    const profile = screen.getByRole('menuitem', { name: 'Profile' });
+    const docs = screen.getByRole('menuitem', { name: 'Documentation' });
+    const signOut = screen.getByRole('menuitem', { name: 'Sign out' });
+
+    expect(profile.tagName).toBe('A');
+    expect(profile).toHaveAttribute('href', '/profile');
+    expect(profile).toHaveAttribute('tabindex', '-1');
+    expect(profile).toHaveAttribute('data-part', 'item');
+
+    expect(docs.tagName).toBe('A');
+    expect(docs).toHaveAttribute('href', 'https://manti.design');
+    expect(docs).toHaveAttribute('target', '_blank');
+    expect(docs).toHaveAttribute('rel', 'noopener noreferrer');
+
+    expect(signOut.tagName).toBe('DIV');
+
+    const content = screen.getByRole('menu');
+    fireEvent.keyDown(content, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(profile).toHaveAttribute('data-highlighted', ''),
+    );
+    expect(content).toHaveAttribute('aria-activedescendant', profile.id);
+
+    fireEvent.keyDown(content, { key: 'd' });
+    await waitFor(() => expect(docs).toHaveAttribute('data-highlighted', ''));
+    expect(content).toHaveAttribute('aria-activedescendant', docs.id);
+  });
+
+  it('activates a link item on click and keyboard Enter and closes the menu', async () => {
+    const onSelect = vi.fn();
+    const clickSpy = vi.fn();
+    const suppressNav = (event: MouseEvent) => {
+      clickSpy(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener('click', suppressNav);
+    try {
+      const { unmount } = render(
+        <Menu
+          trigger={<button type="button">Account</button>}
+          defaultOpen
+          onSelect={onSelect}
+          items={[{ value: 'profile', label: 'Profile', href: '/profile' }]}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }));
+
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith('profile');
+      expect(clickSpy).toHaveBeenCalledWith(false);
+      await waitFor(() =>
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+      );
+
+      unmount();
+      onSelect.mockClear();
+      clickSpy.mockClear();
+
+      render(
+        <Menu
+          trigger={<button type="button">Account</button>}
+          defaultOpen
+          onSelect={onSelect}
+          items={[{ value: 'profile', label: 'Profile', href: '/profile' }]}
+        />,
+      );
+
+      const content = screen.getByRole('menu');
+      fireEvent.keyDown(content, { key: 'ArrowDown' });
+      await waitFor(() =>
+        expect(content).toHaveAttribute('aria-activedescendant'),
+      );
+      fireEvent.keyDown(content, { key: 'Enter' });
+
+      await waitFor(() =>
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith('profile'),
+      );
+      expect(clickSpy).toHaveBeenCalledWith(false);
+      await waitFor(() =>
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+      );
+    } finally {
+      window.removeEventListener('click', suppressNav);
+    }
+  });
+
+  it('routes keyboard Enter through the navigate prop and closes the menu', async () => {
+    const navigate = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <Menu
+        trigger={<button type="button">Account</button>}
+        defaultOpen
+        navigate={navigate}
+        onSelect={onSelect}
+        items={[{ value: 'settings', label: 'Settings', href: '/settings' }]}
+      />,
+    );
+
+    const content = screen.getByRole('menu');
+    const settings = screen.getByRole('menuitem', { name: 'Settings' });
+    fireEvent.keyDown(content, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(content).toHaveAttribute('aria-activedescendant', settings.id),
+    );
+    fireEvent.keyDown(content, { key: 'Enter' });
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledOnce());
+    expect(navigate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        value: 'settings',
+        node: settings,
+        href: expect.stringContaining('/settings'),
+      }),
+    );
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('settings');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('does not prevent default or close the menu on middle-click, cmd-click, or ctrl-click', () => {
+    const onSelect = vi.fn();
+    const observedDefaultPrevented: boolean[] = [];
+    const inspectAtWindow = (event: MouseEvent) => {
+      observedDefaultPrevented.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener('click', inspectAtWindow);
+    try {
+      render(
+        <Menu
+          trigger={<button type="button">Account</button>}
+          defaultOpen
+          onSelect={onSelect}
+          items={[{ value: 'profile', label: 'Profile', href: '/profile' }]}
+        />,
+      );
+
+      const profile = screen.getByRole('menuitem', { name: 'Profile' });
+
+      profile.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          metaKey: true,
+        }),
+      );
+      profile.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          ctrlKey: true,
+        }),
+      );
+      profile.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          button: 1,
+        }),
+      );
+
+      expect(observedDefaultPrevented).toEqual([false, false, false]);
+
+      const middleAuxClick = new MouseEvent('auxclick', {
+        bubbles: true,
+        cancelable: true,
+        button: 1,
+      });
+      expect(profile.dispatchEvent(middleAuxClick)).toBe(true);
+      expect(middleAuxClick.defaultPrevented).toBe(false);
+
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(screen.getByRole('menu')).toBeInTheDocument();
+    } finally {
+      window.removeEventListener('click', inspectAtWindow);
+    }
+  });
+
+  it('blocks navigation and selection on disabled link items', () => {
+    const onSelect = vi.fn();
+    const onItemClick = vi.fn();
+    render(
+      <Menu
+        trigger={<button type="button">Account</button>}
+        defaultOpen
+        onSelect={onSelect}
+        items={[
+          {
+            value: 'admin',
+            label: 'Admin',
+            href: '/admin',
+            disabled: true,
+            itemProps: { onClick: onItemClick },
+          },
+        ]}
+      />,
+    );
+
+    const admin = screen.getByRole('menuitem', { name: 'Admin' });
+    expect(admin.tagName).toBe('A');
+    expect(admin).toHaveAttribute('href', '/admin');
+    expect(admin).toHaveAttribute('aria-disabled', 'true');
+    expect(admin).toHaveAttribute('data-disabled', '');
+
+    const clickEvent = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+    });
+    admin.dispatchEvent(clickEvent);
+    expect(clickEvent.defaultPrevented).toBe(true);
+
+    const auxClickEvent = new MouseEvent('auxclick', {
+      bubbles: true,
+      cancelable: true,
+      button: 1,
+    });
+    admin.dispatchEvent(auxClickEvent);
+    expect(auxClickEvent.defaultPrevented).toBe(true);
+
+    expect(onItemClick).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('supports router Link components through the polymorphic as prop', async () => {
+    const routerNavigate = vi.fn();
+    const nextPush = vi.fn();
+
+    interface RouterLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+      to: string;
+    }
+    function RouterLink({ to, onClick, ...rest }: RouterLinkProps) {
+      return (
+        <a
+          href={to}
+          {...rest}
+          onClick={(event) => {
+            onClick?.(event);
+            if (
+              !event.defaultPrevented &&
+              event.button === 0 &&
+              !event.metaKey &&
+              !event.ctrlKey
+            ) {
+              event.preventDefault();
+              routerNavigate(to);
+            }
+          }}
+        />
+      );
+    }
+
+    interface NextLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+      href: string;
+      prefetch?: boolean;
+    }
+    function NextLink({ href, prefetch, onClick, ...rest }: NextLinkProps) {
+      return (
+        <a
+          href={href}
+          data-prefetch={prefetch === false ? 'false' : 'true'}
+          {...rest}
+          onClick={(event) => {
+            onClick?.(event);
+            if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey) {
+              event.preventDefault();
+              nextPush(href);
+            }
+          }}
+        />
+      );
+    }
+
+    const typedProfile: MenuActionCommand<typeof RouterLink> = {
+      value: 'profile',
+      label: 'Profile',
+      as: RouterLink,
+      to: '/profile',
+    };
+
+    const items: MenuItem[] = [
+      typedProfile,
+      {
+        value: 'billing',
+        label: 'Billing',
+        as: RouterLink,
+        itemProps: { to: '/billing' },
+      },
+      {
+        value: 'settings',
+        label: 'Settings',
+        as: NextLink,
+        href: '/settings',
+        prefetch: false,
+      },
+    ];
+
+    const onSelect = vi.fn();
+    const { unmount } = render(
+      <Menu
+        trigger={<button type="button">Account</button>}
+        defaultOpen
+        onSelect={onSelect}
+        items={items}
+      />,
+    );
+
+    const profile = screen.getByRole('menuitem', { name: 'Profile' });
+    const billing = screen.getByRole('menuitem', { name: 'Billing' });
+    const settings = screen.getByRole('menuitem', { name: 'Settings' });
+
+    expect(profile.tagName).toBe('A');
+    expect(profile).toHaveAttribute('href', '/profile');
+    expect(billing.tagName).toBe('A');
+    expect(billing).toHaveAttribute('href', '/billing');
+    expect(settings.tagName).toBe('A');
+    expect(settings).toHaveAttribute('href', '/settings');
+    expect(settings).toHaveAttribute('data-prefetch', 'false');
+
+    fireEvent.click(profile);
+    expect(routerNavigate).toHaveBeenCalledExactlyOnceWith('/profile');
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('profile');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+
+    unmount();
+    onSelect.mockClear();
+
+    render(
+      <Menu
+        trigger={<button type="button">Account</button>}
+        defaultOpen
+        onSelect={onSelect}
+        items={items}
+      />,
+    );
+
+    const content = screen.getByRole('menu');
+    fireEvent.keyDown(content, { key: 's' });
+    await waitFor(() =>
+      expect(
+        screen.getByRole('menuitem', { name: 'Settings' }),
+      ).toHaveAttribute('data-highlighted', ''),
+    );
+    fireEvent.keyDown(content, { key: 'Enter' });
+
+    await waitFor(() =>
+      expect(nextPush).toHaveBeenCalledExactlyOnceWith('/settings'),
+    );
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('settings');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('activates link items inside nested submenus with Enter and closes the tree', async () => {
+    const navigate = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <Menu
+        trigger={<button type="button">Workspace</button>}
+        defaultOpen
+        navigate={navigate}
+        onSelect={onSelect}
+        items={[
+          {
+            type: 'submenu',
+            value: 'account',
+            label: 'Account',
+            items: [{ value: 'profile', label: 'Profile', href: '/profile' }],
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Account' }));
+    const profile = await screen.findByRole('menuitem', { name: 'Profile' });
+    const submenu = profile.closest('[role="menu"]')!;
+    fireEvent.keyDown(submenu, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(profile).toHaveAttribute('data-highlighted', ''),
+    );
+    fireEvent.keyDown(submenu, { key: 'Enter' });
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledOnce());
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('profile');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
   });
 });

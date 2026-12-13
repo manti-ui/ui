@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { AnchorHTMLAttributes } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ContextMenu } from './ContextMenu.js';
@@ -46,5 +47,64 @@ describe('ContextMenu', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Copy link' }));
 
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('copy-link');
+  });
+
+  it('renders link items and polymorphic router links through the shared MenuItems model', async () => {
+    const navigate = vi.fn();
+    const onSelect = vi.fn();
+
+    function RouterLink({
+      to,
+      ...rest
+    }: { to: string } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+      return <a href={to} {...rest} />;
+    }
+
+    render(
+      <ContextMenu
+        defaultOpen
+        navigate={navigate}
+        onSelect={onSelect}
+        items={[
+          { value: 'open', label: 'Open details', href: '/items/42' },
+          {
+            value: 'edit',
+            label: 'Edit page',
+            as: RouterLink,
+            to: '/items/42/edit',
+          },
+        ]}
+      >
+        <p>Right-click me</p>
+      </ContextMenu>,
+    );
+
+    const openLink = screen.getByRole('menuitem', { name: 'Open details' });
+    const editLink = screen.getByRole('menuitem', { name: 'Edit page' });
+
+    expect(openLink.tagName).toBe('A');
+    expect(openLink).toHaveAttribute('href', '/items/42');
+    expect(editLink.tagName).toBe('A');
+    expect(editLink).toHaveAttribute('href', '/items/42/edit');
+
+    const content = screen.getByRole('menu');
+    fireEvent.keyDown(content, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(openLink).toHaveAttribute('data-highlighted', ''),
+    );
+    fireEvent.keyDown(content, { key: 'Enter' });
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledOnce());
+    expect(navigate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        value: 'open',
+        node: openLink,
+        href: expect.stringContaining('/items/42'),
+      }),
+    );
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('open');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
   });
 });

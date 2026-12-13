@@ -123,10 +123,12 @@ export type {
   MenuGroup,
   MenuItem,
   MenuItemRootProps,
+  MenuNavigateDetails,
   MenuPlacement,
   MenuProps,
   MenuRadioCommand,
   MenuSeparator,
+  MenuSize,
   MenuSubmenu,
   MenuTone,
 } from './Menu/Menu.js';
