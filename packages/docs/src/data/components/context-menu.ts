@@ -56,6 +56,23 @@ export const meta: ComponentMeta = {
       type: '(open: boolean) => void',
       description: 'Called whenever the open state changes.',
     },
+    {
+      name: 'highlightedValue',
+      type: 'string | null',
+      description:
+        'Controlled highlighted item value. When set, wins over the default of opening a radio menu at its checked option.',
+    },
+    {
+      name: 'defaultHighlightedValue',
+      type: 'string | null',
+      description:
+        'Initial highlighted item value for uncontrolled usage. When set, wins over the default of opening a radio menu at its checked option.',
+    },
+    {
+      name: 'onHighlightChange',
+      type: '(value: string | null) => void',
+      description: 'Called whenever the highlighted item changes.',
+    },
   ],
   anatomy: [
     {

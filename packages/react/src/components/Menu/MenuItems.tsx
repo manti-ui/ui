@@ -21,6 +21,7 @@ import {
   createMenuNavigate,
   menuParts,
   useMenuContext,
+  useMenuOpenHighlight,
 } from './MenuParts.js';
 import type { MenuItemRootProps, MenuTone } from './MenuParts.js';
 
@@ -260,6 +261,12 @@ function MenuSubmenuItem({
     ),
   });
   const api = menu.connect(service, normalizeProps);
+  const { listRef } = useMenuOpenHighlight({
+    api,
+    service,
+    items: item.items,
+    nested: true,
+  });
 
   useEffect(() => {
     menu.connect(parent.service, normalizeProps).setChild(service);
@@ -307,6 +314,7 @@ function MenuSubmenuItem({
           emitSelect: parent.emitSelect,
           navigate: parent.navigate,
           closeRoot: parent.closeRoot,
+          listRef,
         }}
       >
         <menuParts.Content>

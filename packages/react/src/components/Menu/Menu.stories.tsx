@@ -126,6 +126,64 @@ export const OptionsAndDanger: Story<MenuProps> = (args) => {
   );
 };
 
+const MODEL_OPTIONS = [
+  { id: 'model-01', name: 'Manti Nano 1.0' },
+  { id: 'model-02', name: 'Manti Nano 1.5' },
+  { id: 'model-03', name: 'Manti Mini 1.0' },
+  { id: 'model-04', name: 'Manti Mini 1.5' },
+  { id: 'model-05', name: 'Manti Flash 1.0' },
+  { id: 'model-06', name: 'Manti Flash 1.5' },
+  { id: 'model-07', name: 'Manti Flash 2.0' },
+  { id: 'model-08', name: 'Manti Core 1.0' },
+  { id: 'model-09', name: 'Manti Core 1.5' },
+  { id: 'model-10', name: 'Manti Core 2.0' },
+  { id: 'model-11', name: 'Manti Pro 1.0' },
+  { id: 'model-12', name: 'Manti Pro 1.5' },
+  { id: 'model-13', name: 'Manti Pro 2.0' },
+  { id: 'model-14', name: 'Manti Pro 2.5' },
+  { id: 'model-15', name: 'Manti Ultra 2.5' },
+  { id: 'model-16', name: 'Manti Ultra 2.5 Thinking' },
+  { id: 'model-17', name: 'Manti Ultra 3.0' },
+  { id: 'model-18', name: 'Manti Code 1.5' },
+  { id: 'model-19', name: 'Manti Code 2.0' },
+  { id: 'model-20', name: 'Manti Vision 2.0' },
+] as const;
+
+/**
+ * A long radio picker whose list exceeds the panel's `--manti-menu-max-height`.
+ * By default, opening from the keyboard or pointer highlights the checked
+ * option (15th row) and scrolls it into view inside the panel.
+ */
+export const LongRadioList: Story<MenuProps> = (args) => {
+  const [selected, setSelected] = useState<string>('model-15');
+  const current =
+    MODEL_OPTIONS.find((model) => model.id === selected) ?? MODEL_OPTIONS[14];
+  return (
+    <Menu
+      {...args}
+      trigger={<Button variant="tertiary">Model: {current.name}</Button>}
+      items={[
+        {
+          type: 'group',
+          label: 'Model',
+          items: MODEL_OPTIONS.map((model) => ({
+            type: 'radio' as const,
+            value: model.id,
+            label: model.name,
+            checked: model.id === selected,
+            onCheckedChange: (checked) => {
+              if (checked) setSelected(model.id);
+            },
+          })),
+        },
+      ]}
+    />
+  );
+};
+LongRadioList.args = {
+  defaultOpen: true,
+};
+
 /**
  * An account menu mixing plain navigation links (`href`, `target`, `rel`),
  * a disabled link, and a destructive command item. Links keep `role="menuitem"`,

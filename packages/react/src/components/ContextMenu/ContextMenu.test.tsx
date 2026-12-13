@@ -163,4 +163,72 @@ describe('ContextMenu', () => {
       expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
     );
   });
+
+  it('opens a radio ContextMenu at its checked option and scrolls it into view', async () => {
+    const scrollIntoViewSpy = vi.fn();
+    const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrollIntoViewSpy;
+
+    try {
+      render(
+        <ContextMenu
+          items={[
+            {
+              type: 'group',
+              label: 'Sort by',
+              items: [
+                { type: 'radio', value: 'name', label: 'Name', checked: false },
+                { type: 'radio', value: 'date', label: 'Date', checked: false },
+                { type: 'radio', value: 'size', label: 'Size', checked: true },
+              ],
+            },
+          ]}
+        >
+          <p>Right-click me</p>
+        </ContextMenu>,
+      );
+
+      fireEvent.contextMenu(screen.getByText('Right-click me'), {
+        clientX: 40,
+        clientY: 60,
+      });
+
+      const size = await screen.findByRole('menuitemradio', { name: 'Size' });
+      const name = screen.getByRole('menuitemradio', { name: 'Name' });
+      await waitFor(() => expect(size).toHaveAttribute('data-highlighted', ''));
+      expect(name).not.toHaveAttribute('data-highlighted');
+      await waitFor(() =>
+        expect(scrollIntoViewSpy).toHaveBeenCalledWith({ block: 'nearest' }),
+      );
+      expect(scrollIntoViewSpy.mock.instances).toContain(size);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
+  it('supports controlled highlightedValue and onHighlightChange', async () => {
+    const onHighlightChange = vi.fn();
+    render(
+      <ContextMenu
+        defaultOpen
+        highlightedValue="date"
+        onHighlightChange={onHighlightChange}
+        items={[
+          { type: 'radio', value: 'name', label: 'Name', checked: false },
+          { type: 'radio', value: 'date', label: 'Date', checked: false },
+          { type: 'radio', value: 'size', label: 'Size', checked: true },
+        ]}
+      >
+        <p>Right-click me</p>
+      </ContextMenu>,
+    );
+
+    const date = screen.getByRole('menuitemradio', { name: 'Date' });
+    const size = screen.getByRole('menuitemradio', { name: 'Size' });
+    expect(date).toHaveAttribute('data-highlighted', '');
+    expect(size).not.toHaveAttribute('data-highlighted');
+
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowDown' });
+    await waitFor(() => expect(onHighlightChange).toHaveBeenCalledWith('size'));
+  });
 });

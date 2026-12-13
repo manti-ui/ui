@@ -12,6 +12,7 @@
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
     --manti-menu-min-width: 12rem;
     --manti-menu-max-width: 20rem;
+    --manti-menu-max-height: 18rem;
     --manti-menu-submenu-min-width: 10rem;
     --manti-menu-submenu-indicator-size: var(
       --manti-size-icon,
@@ -27,12 +28,20 @@
     gap: var(--manti-menu-gap);
     min-width: var(--manti-menu-min-width);
     max-width: var(--manti-menu-max-width);
+    max-height: var(--manti-menu-max-height);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-padding-block: var(--manti-menu-padding);
     padding: var(--manti-menu-padding);
     background: var(--manti-panel-tint-strong);
     border: 1px solid var(--manti-panel-border);
     border-radius: var(--manti-size-panel-radius, var(--manti-radius-md));
     color: var(--manti-text);
     transform-origin: var(--transform-origin);
+
+    &:has(> [data-part='footer']) {
+      overflow: hidden;
+    }
 
     &:focus-visible {
       outline: none;
@@ -95,6 +104,7 @@
     --manti-menu-item-font-size: var(--manti-size-text, var(--manti-text-sm));
 
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: var(--manti-menu-item-gap);
     padding: var(--manti-menu-item-padding-y) var(--manti-menu-item-padding-x);
@@ -201,6 +211,7 @@
 
   /* Bleed to the panel edge whatever the panel padding is. */
   [data-scope='menu'][data-part='separator'] {
+    flex: none;
     height: 1px;
     margin: var(--manti-space-1) calc(var(--manti-menu-padding) * -1);
     background: var(--manti-border);
@@ -210,8 +221,15 @@
      `role="menu"` stays separate from the non-command footer slot. */
   [data-scope='menu'][data-part='list'] {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: var(--manti-menu-gap);
+    min-height: 0;
+    margin-inline: calc(var(--manti-menu-padding) * -1);
+    padding-inline: var(--manti-menu-padding);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-padding-block: var(--manti-menu-padding);
 
     &:focus-visible {
       outline: none;
@@ -222,6 +240,7 @@
      `role="menu"`. The top divider bleeds to the panel edges just like
      `separator`. */
   [data-scope='menu'][data-part='footer'] {
+    flex: none;
     margin: var(--manti-menu-gap) calc(var(--manti-menu-padding) * -1)
       calc(var(--manti-menu-padding) * -1);
     padding: var(--manti-menu-padding);
