@@ -16,6 +16,12 @@ export const meta: ComponentMeta = {
         'Required recursive contents: commands, link items (`href`/`target`/`rel` or polymorphic `as`), checkbox/radio choices, separators, groups, and `{ type: "submenu", value, label, items }` entries.',
     },
     {
+      name: 'footer',
+      type: 'ReactNode',
+      description:
+        'Non-command content rendered inside the floating panel below `role="menu"` (such as an inline theme `SegmentedControl`). Arrow keys and typeahead skip it; Tab moves into it, interacting with it keeps the menu open, and Escape or an outside press closes the panel.',
+    },
+    {
       name: 'getItemProps',
       type: '(item: MenuEntry) => MenuItemRootProps',
       description:
@@ -95,6 +101,16 @@ export const meta: ComponentMeta = {
     {
       part: 'content',
       description: 'The translucent dropdown panel holding the items.',
+    },
+    {
+      part: 'list',
+      description:
+        'The `role="menu"` command list rendered inside `content` when `footer` is present.',
+    },
+    {
+      part: 'footer',
+      description:
+        'Non-command footer slot rendered inside `content` outside `role="menu"`.',
     },
     {
       part: 'item',

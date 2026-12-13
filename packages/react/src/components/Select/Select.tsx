@@ -9,17 +9,38 @@ import { cx } from '../../internal/props.js';
 import type { Placement } from '../../internal/floating.js';
 import { ScrollArea } from '../ScrollArea/ScrollArea.js';
 
-export interface SelectItem {
+interface SelectItemBase {
   value: string;
-  label: string;
   disabled?: boolean;
 }
 
+/**
+ * An option in {@link Select}. `label` accepts any `ReactNode` (such as an
+ * avatar alongside a name and handle); supply a plain-text `textValue` whenever
+ * `label` is not a string (ruling:
+ * https://github.com/manti-ui/ui/issues/117#issuecomment-7441964315).
+ */
+export type SelectItem<TExtra extends object = object> =
+  | (SelectItemBase &
+      TExtra & {
+        /** Visible option content. Plain strings also supply the text value unless `textValue` overrides them. */
+        label: string;
+        /** Plain-text value for typeahead, trigger text, hidden `<option>`, and accessible name. Optional when `label` is a string. */
+        textValue?: string;
+      })
+  | (SelectItemBase &
+      TExtra & {
+        /** Visible option content (for example, an avatar and secondary text). Requires `textValue`. */
+        label: ReactNode;
+        /** Plain-text value for typeahead, trigger text, hidden `<option>`, and accessible name. Required whenever `label` is not a string. */
+        textValue: string;
+      });
+
 export type SelectVariant = 'default' | 'fill';
 
-export interface SelectProps {
+export interface SelectProps<TItem extends SelectItem = SelectItem> {
   /** The options. */
-  items: SelectItem[];
+  items: TItem[];
   /** Optional field label. */
   label?: ReactNode;
   /** Text shown when nothing is selected. */
@@ -62,10 +83,13 @@ const check = (
   </svg>
 );
 
+const getItemText = (item: SelectItem): string =>
+  item.textValue ?? (typeof item.label === 'string' ? item.label : '');
+
 /** A single/multi select backed by the Zag.js select machine. The machine owns
  * keyboard, typeahead, and dismissal; this adapter renders the trigger and the
  * portalled translucent listbox. */
-export function Select({
+export function Select<TItem extends SelectItem = SelectItem>({
   items,
   label,
   placeholder = 'Select…',
@@ -83,13 +107,13 @@ export function Select({
   'aria-label': ariaLabel,
   id,
   className,
-}: SelectProps) {
+}: SelectProps<TItem>) {
   const autoId = useId();
   const collection = useMemo(
     () =>
-      select.collection({
+      select.collection<TItem>({
         items,
-        itemToString: (item) => item.label,
+        itemToString: getItemText,
         itemToValue: (item) => item.value,
         isItemDisabled: (item) => Boolean(item.disabled),
       }),
@@ -189,10 +213,12 @@ export function Select({
             <ScrollArea focusable={false}>
               <ul {...contentProps}>
                 {items.map((item) => (
-                  <li key={item.value} {...api.getItemProps({ item })}>
-                    <span {...api.getItemTextProps({ item })}>
-                      {item.label}
-                    </span>
+                  <li
+                    key={item.value}
+                    {...api.getItemProps({ item })}
+                    aria-label={item.textValue}
+                  >
+                    <div {...api.getItemTextProps({ item })}>{item.label}</div>
                     <span {...api.getItemIndicatorProps({ item })}>
                       {check}
                     </span>
@@ -206,7 +232,7 @@ export function Select({
       <select {...api.getHiddenSelectProps()}>
         {items.map((item) => (
           <option key={item.value} value={item.value}>
-            {item.label}
+            {getItemText(item)}
           </option>
         ))}
       </select>

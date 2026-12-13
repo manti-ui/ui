@@ -8,6 +8,7 @@ import {
   MenuProvider,
   createMenuNavigate,
   menuParts,
+  useMenuPanelDismiss,
   useMenuSelection,
 } from '../Menu/MenuParts.js';
 import type { MenuNavigateDetails, MenuSize } from '../Menu/MenuParts.js';
@@ -19,6 +20,13 @@ export interface ContextMenuProps {
   children: ReactNode;
   /** Declarative commands, groups, separators, options, and submenus. */
   items: MenuItem[];
+  /**
+   * Non-command content rendered inside the floating panel below `role="menu"`
+   * (for example an inline theme `SegmentedControl`). Arrow keys and typeahead
+   * skip the footer; Tab moves into it, interacting with it keeps the menu
+   * open, and Escape or an outside press still closes the panel.
+   */
+  footer?: ReactNode;
   /** Row rhythm of the panel. Submenus inherit it. */
   size?: MenuSize;
   /** Called with the value of the selected command. */
@@ -61,6 +69,7 @@ export interface ContextMenuProps {
 export function ContextMenu({
   children,
   items,
+  footer,
   size = 'md',
   onSelect,
   navigate,
@@ -80,6 +89,9 @@ export function ContextMenu({
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const closeRef = useRef<() => void>(() => {});
+  const { panelRef, footerRef, machineHandlers } = useMenuPanelDismiss(() =>
+    closeRef.current(),
+  );
   const service = useMachine(menu.machine, {
     id: baseId,
     open,
@@ -92,6 +104,7 @@ export function ContextMenu({
       (value) => selection.emit(value, onSelectRef.current),
       () => closeRef.current(),
     ),
+    ...machineHandlers,
   });
   const api = menu.connect(service, normalizeProps);
   closeRef.current = () => api.setOpen(false);
@@ -108,6 +121,9 @@ export function ContextMenu({
         closeRoot: () => api.setOpen(false),
         contentProps,
         contentClassName: cx(className),
+        footer,
+        panelRef,
+        footerRef,
       }}
     >
       <menuParts.ContextTrigger>{children}</menuParts.ContextTrigger>

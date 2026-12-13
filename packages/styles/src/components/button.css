@@ -1,8 +1,12 @@
 /**
- * Button — the workhorse action. Color variants (primary solid, secondary soft,
- * tertiary ghost, danger, outline) on an emphasis ladder, plus a `link` style
- * that reads as inline text; four sizes (`xs` is Button-only), with a smooth
- * press and a loading state that preserves layout width.
+ * Button — the workhorse action. Hue comes from `[data-variant]` (`primary`,
+ * `success`, `info`, `danger`, or any custom `--variant-*` block); visual
+ * emphasis comes from `[data-appearance]` (`solid`, `soft`, `outline`,
+ * `ghost`, `link`); four sizes (`xs` is Button-only), with a smooth press and
+ * a loading state that preserves layout width.
+ *
+ * Founder ruling #121:
+ * https://github.com/manti-ui/ui/issues/121#issuecomment-7442031152
  */
 @layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
   manti.motion;
@@ -111,13 +115,11 @@
       overflow-wrap: normal;
     }
 
-    /* Solid — the default treatment: a crisp, confident fill. Applies to
-       `primary` (branded tomato), `danger`, and any custom variant.
-       `secondary`/`tertiary`/`outline`/`link` opt out to the treatments below. A
-       whisper of a top highlight gives it body without looking glossy. */
-    &:not([data-variant='secondary']):not([data-variant='tertiary']):not(
-        [data-variant='outline']
-      ):not([data-variant='link']) {
+    /* Solid — the default emphasis: a crisp, confident fill driven by the
+       active `--variant-*` palette. Applies to explicit `data-appearance="solid"`
+       and to raw anatomy without `data-appearance`. */
+    &:not([data-appearance]),
+    &[data-appearance='solid'] {
       background-color: var(--variant-solid);
       color: var(--variant-on-solid);
 
@@ -130,9 +132,9 @@
       }
     }
 
-    /* Secondary (soft) — a flat, quiet surface. Keep the structural border for
+    /* Soft — a flat, quiet tonal surface. Keep the structural border for
        stable sizing, but merge it into the fill so the treatment is borderless. */
-    &[data-variant='secondary'] {
+    &[data-appearance='soft'] {
       background: var(--variant-soft-bg);
       border-color: var(--variant-soft-bg);
       color: var(--variant-soft-text);
@@ -148,12 +150,12 @@
       }
     }
 
-    /* Tertiary (ghost) — the lowest rung: text only, a subtle variant wash on
+    /* Ghost — the lowest box rung: text only, a subtle variant wash on
        hover. Intentionally skips a hover `backdrop-filter`: a blur that toggles
        only on hover snaps in (it isn't transition-able) and, when the button
        sits inside an already-translucent surface like a Dialog, the nested
        backdrop-filter flickers in Chromium. */
-    &[data-variant='tertiary'] {
+    &[data-appearance='ghost'] {
       color: var(--variant-text);
 
       &:hover {
@@ -165,9 +167,9 @@
       }
     }
 
-    /* Outline — a hairline-bordered pill on a transparent surface with a light
-       tonal wash on hover. Shares the ghost's no-hover-blur rationale. */
-    &[data-variant='outline'] {
+    /* Outline — a hairline-bordered control on a transparent surface with a
+       light tonal wash on hover. Shares the ghost's no-hover-blur rationale. */
+    &[data-appearance='outline'] {
       border-color: var(--variant-border);
       color: var(--variant-text);
 
@@ -182,11 +184,12 @@
       }
     }
 
-    /* Link — reads as an inline text link: no fill, no border, no box, just the
-       link color. The underline appears only on hover. Its box collapses so it
-       sits inline with surrounding text, and it uses a pointer cursor. */
-    &[data-variant='link'] {
-      --variant-ring: var(--manti-focus-ring);
+    /* Link — reads as an inline text link: no fill, no border, no box, just
+       the variant text color (falling back to `--manti-link` for the legacy
+       `variant="link"` alias, which defines no palette block). The underline
+       appears only on hover. Its box collapses so it sits inline with
+       surrounding text, and it uses a pointer cursor. */
+    &[data-appearance='link'] {
       --manti-button-cursor: pointer;
       display: inline;
       min-height: 0;
@@ -194,7 +197,7 @@
       padding-block: 0;
       border-width: 0;
       border-color: transparent;
-      color: var(--manti-link);
+      color: var(--variant-text, var(--manti-link));
       text-align: inherit;
       text-decoration: none;
       text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
@@ -210,7 +213,8 @@
     }
 
     &:focus-visible {
-      outline: var(--manti-focus-ring-width) solid var(--variant-ring);
+      outline: var(--manti-focus-ring-width) solid
+        var(--variant-ring, var(--manti-focus-ring));
       outline-offset: var(--manti-focus-ring-offset);
     }
 
@@ -239,7 +243,7 @@
   /* Icon-only centering: give the label part the full inner square via grid
      and neutralise inline baseline/descender struts on wrapped SVG/glyph
      children so icons sit dead centre on both axes at every size. */
-  [data-scope='button'][data-icon-only='true']:not([data-variant='link'])
+  [data-scope='button'][data-icon-only='true']:not([data-appearance='link'])
     [data-part='label'] {
     display: grid;
     place-items: center;
@@ -249,7 +253,7 @@
     line-height: var(--manti-leading-none);
   }
 
-  [data-scope='button'][data-icon-only='true']:not([data-variant='link'])
+  [data-scope='button'][data-icon-only='true']:not([data-appearance='link'])
     [data-part='label']
     > :not(svg) {
     display: inline-flex;
@@ -267,17 +271,17 @@
     --manti-spinner-size: var(--manti-size-icon, var(--manti-text-xs));
   }
 
-  [data-scope='button'][data-variant='link'] [data-part='label'] {
+  [data-scope='button'][data-appearance='link'] [data-part='label'] {
     display: inline;
     text-align: inherit;
   }
 
-  [data-scope='button'][data-variant='link'] [data-part='leading-icon'] {
+  [data-scope='button'][data-appearance='link'] [data-part='leading-icon'] {
     margin-inline-end: var(--manti-button-gap);
     vertical-align: middle;
   }
 
-  [data-scope='button'][data-variant='link'] [data-part='trailing-icon'] {
+  [data-scope='button'][data-appearance='link'] [data-part='trailing-icon'] {
     margin-inline-start: var(--manti-button-gap);
     vertical-align: middle;
   }

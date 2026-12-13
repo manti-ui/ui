@@ -10,13 +10,34 @@ import type { Placement } from '../../internal/floating.js';
 import { ScrollArea } from '../ScrollArea/ScrollArea.js';
 import { Spinner } from '../Spinner/Spinner.js';
 
-export interface ComboboxItem {
+interface ComboboxItemBase {
   value: string;
-  label: string;
   disabled?: boolean;
   /** Group key. Items with the same group render under one heading. */
   group?: string;
 }
+
+/**
+ * An option in {@link Combobox}. `label` accepts any `ReactNode` (such as an
+ * avatar alongside a name and handle); supply a plain-text `textValue` whenever
+ * `label` is not a string (ruling:
+ * https://github.com/manti-ui/ui/issues/117#issuecomment-7441964315).
+ */
+export type ComboboxItem<TExtra extends object = object> =
+  | (ComboboxItemBase &
+      TExtra & {
+        /** Visible option content. Plain strings also supply the text value unless `textValue` overrides them. */
+        label: string;
+        /** Plain-text value for filtering, input text, chips, and accessible name. Optional when `label` is a string. */
+        textValue?: string;
+      })
+  | (ComboboxItemBase &
+      TExtra & {
+        /** Visible option content (for example, an avatar and secondary text). Requires `textValue`. */
+        label: ReactNode;
+        /** Plain-text value for filtering, input text, chips, and accessible name. Required whenever `label` is not a string. */
+        textValue: string;
+      });
 
 export interface ComboboxGroup {
   /** Group key matched against `ComboboxItem.group`. */
@@ -30,18 +51,19 @@ export type ComboboxVariant = 'default' | 'fill';
 /**
  * How `items` is matched against the typed text. `false` renders `items` as
  * given, for a consumer that filters them itself (a remote search); a function
- * replaces the built-in case-insensitive label match.
+ * replaces the built-in case-insensitive text-value match.
  */
-export type ComboboxFilter =
+export type ComboboxFilter<TItem extends ComboboxItem = ComboboxItem> =
   | false
-  | ((item: ComboboxItem, query: string) => boolean);
+  | ((item: TItem, query: string) => boolean);
 
-export interface ComboboxProps {
+export interface ComboboxProps<TItem extends ComboboxItem = ComboboxItem> {
   /**
-   * The option set. By default it is filtered client-side by label as the user
-   * types; see `filter` to filter it yourself.
+   * The option set. By default it is filtered client-side by each item's
+   * plain-text value (`textValue ?? label`) as the user types; see `filter` to
+   * filter it yourself.
    */
-  items: ComboboxItem[];
+  items: TItem[];
   /**
    * Headings and display order for item groups. Groups not listed here render
    * after declared groups using their group key as the heading.
@@ -49,10 +71,10 @@ export interface ComboboxProps {
   groups?: ComboboxGroup[];
   /**
    * How `items` is matched against the typed text. Omit it for the built-in
-   * label match; pass `false` when `items` is already filtered (a remote
-   * search), or a function to match on something other than the label.
+   * text-value match; pass `false` when `items` is already filtered (a remote
+   * search), or a function to match on custom item fields.
    */
-  filter?: ComboboxFilter;
+  filter?: ComboboxFilter<TItem>;
   /** Controlled text in the input. */
   inputValue?: string;
   /** Initial text in the input for uncontrolled usage. */
@@ -126,17 +148,20 @@ const clearIcon = (
   </svg>
 );
 
+const getItemText = (item: ComboboxItem): string =>
+  item.textValue ?? (typeof item.label === 'string' ? item.label : '');
+
 const normalize = (text: string) => text.trim().toLowerCase();
 
 const labelMatch = (item: ComboboxItem, query: string) => {
   const q = normalize(query);
-  return !q || item.label.toLowerCase().includes(q);
+  return !q || getItemText(item).toLowerCase().includes(q);
 };
 
 /** A typeahead select backed by the Zag.js combobox machine. Filtering is
  * client-side over the `items` prop unless `filter` says otherwise; the
  * listbox is portalled. */
-export function Combobox({
+export function Combobox<TItem extends ComboboxItem = ComboboxItem>({
   items,
   groups,
   filter,
@@ -162,7 +187,7 @@ export function Combobox({
   name,
   id,
   className,
-}: ComboboxProps) {
+}: ComboboxProps<TItem>) {
   const autoId = useId();
   const [typed, setTyped] = useState(defaultInputValue ?? '');
   const query = inputValue ?? typed;
@@ -215,18 +240,18 @@ export function Combobox({
   const { collection, visible, groupedEntries } = useMemo(() => {
     if (!hasGroups) {
       const slice = filtered.slice(0, maxVisibleItems);
-      const col = combobox.collection({
+      const col = combobox.collection<TItem>({
         items: slice,
-        itemToString: (item) => item.label,
+        itemToString: getItemText,
         itemToValue: (item) => item.value,
         isItemDisabled: (item) => Boolean(item.disabled),
       });
       return { collection: col, visible: slice, groupedEntries: null };
     }
 
-    const full = combobox.collection({
+    const full = combobox.collection<TItem>({
       items: filtered,
-      itemToString: (item) => item.label,
+      itemToString: getItemText,
       itemToValue: (item) => item.value,
       isItemDisabled: (item) => Boolean(item.disabled),
       groupBy: (item) => item.group ?? '',
@@ -237,7 +262,7 @@ export function Combobox({
       return { collection: full, visible: filtered, groupedEntries: entries };
     }
 
-    const slice: ComboboxItem[] = [];
+    const slice: TItem[] = [];
     const cap = Math.max(0, maxVisibleItems);
     for (const [, groupItems] of entries) {
       if (slice.length >= cap) break;
@@ -308,10 +333,10 @@ export function Combobox({
   useEffect(() => {
     if (multiple || controlled) return;
     const text = normalize(api.inputValue);
-    const picked = api.selectedItems[0] as ComboboxItem | undefined;
-    if (text && picked && normalize(picked.label) === text) return;
+    const picked = api.selectedItems[0] as TItem | undefined;
+    if (text && picked && normalize(getItemText(picked)) === text) return;
     const match = text
-      ? items.find((item) => normalize(item.label) === text)
+      ? items.find((item) => normalize(getItemText(item)) === text)
       : undefined;
     if (match) {
       if (api.value[0] !== match.value) api.setValue([match.value]);
@@ -340,9 +365,13 @@ export function Combobox({
   const connectedSide =
     api.open && hasBody ? (contentSide ?? placementSide) : undefined;
 
-  const renderItem = (item: ComboboxItem) => (
-    <div key={item.value} {...api.getItemProps({ item })}>
-      <span {...api.getItemTextProps({ item })}>{item.label}</span>
+  const renderItem = (item: TItem) => (
+    <div
+      key={item.value}
+      {...api.getItemProps({ item })}
+      aria-label={item.textValue}
+    >
+      <div {...api.getItemTextProps({ item })}>{item.label}</div>
       <span {...api.getItemIndicatorProps({ item })}>{check}</span>
     </div>
   );
@@ -367,10 +396,8 @@ export function Combobox({
             // machine kept from the moment it was picked.
             const item =
               items.find((i) => i.value === val) ??
-              (api.selectedItems as ComboboxItem[]).find(
-                (i) => i.value === val,
-              );
-            const text = item?.label ?? val;
+              (api.selectedItems as TItem[]).find((i) => i.value === val);
+            const text = item ? getItemText(item) : val;
             return (
               <span key={val} data-scope="combobox" data-part="chip">
                 {text}

@@ -18,10 +18,13 @@ import {
 import type {
   ComponentPropsWithoutRef,
   ElementType,
+  FocusEvent as ReactFocusEvent,
   HTMLAttributeAnchorTarget,
   HTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   MouseEventHandler,
+  MutableRefObject,
   ReactNode,
 } from 'react';
 import type { menu } from '@manti-ui/folds';
@@ -83,6 +86,12 @@ interface MenuContextValue {
   /** Defaults merged onto the root menu content. */
   contentProps?: Omit<HTMLAttributes<HTMLDivElement>, 'children'>;
   contentClassName?: string;
+  /** Optional non-command footer rendered inside the floating panel outside `role="menu"`. */
+  footer?: ReactNode;
+  /** Ref to the floating panel wrapper when `footer` is rendered. */
+  panelRef?: MutableRefObject<HTMLDivElement | null>;
+  /** Ref to the footer container when `footer` is rendered. */
+  footerRef?: MutableRefObject<HTMLDivElement | null>;
 }
 
 const MenuContext = createContext<MenuContextValue | null>(null);
@@ -185,6 +194,89 @@ function isModifiedAnchorClick(event: ReactMouseEvent<HTMLElement>): boolean {
   );
 }
 
+const TABBABLE_SELECTOR = [
+  'a[href]',
+  'area[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  'summary',
+  '[tabindex]:not([tabindex="-1"])',
+  '[contenteditable]:not([contenteditable="false"])',
+].join(',');
+
+function hasTabbableDescendant(container: HTMLElement | null): boolean {
+  if (!container) return false;
+  for (const el of container.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR)) {
+    if (
+      el.tabIndex >= 0 &&
+      !el.hasAttribute('disabled') &&
+      el.getAttribute('aria-hidden') !== 'true' &&
+      el.closest('[hidden], [inert]') == null
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+interface MenuOutsideEvent {
+  preventDefault: () => void;
+  detail: {
+    target?: EventTarget | null;
+    originalEvent?: Event;
+  };
+}
+
+/**
+ * Coordinates the optional non-command `footer` slot with Zag's dismissable
+ * layer. Because the footer renders inside the floating panel but outside
+ * `role="menu"`, Zag's `trackDismissableElement` (which watches `role="menu"`)
+ * would otherwise treat pointer downs and focus inside the panel/footer as
+ * outside interactions and close the menu.
+ */
+export function useMenuPanelDismiss(close: () => void) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const footerRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef(close);
+  closeRef.current = close;
+
+  const isInsidePanel = (event: MenuOutsideEvent) => {
+    const panel = panelRef.current;
+    if (!panel) return false;
+    const target = event.detail.target ?? event.detail.originalEvent?.target;
+    return target instanceof Node && panel.contains(target);
+  };
+
+  return {
+    panelRef,
+    footerRef,
+    machineHandlers: {
+      onPointerDownOutside(event: MenuOutsideEvent) {
+        if (isInsidePanel(event)) {
+          event.preventDefault();
+        }
+      },
+      onFocusOutside(event: MenuOutsideEvent) {
+        if (isInsidePanel(event)) {
+          event.preventDefault();
+        }
+      },
+      onEscapeKeyDown(event: { preventDefault: () => void }) {
+        if (footerRef.current == null) return;
+        // Zag's `onPointerDownOutside` flips its internal `restoreFocus` flag
+        // to `false` on focusable clicks even when `preventDefault()` kept the
+        // menu open (such as clicking a control inside `footer`). Closing via
+        // `api.setOpen(false)` sends a clean `CLOSE` so focus returns to the
+        // trigger (or `finalFocusEl` / `focusOrigin`).
+        event.preventDefault();
+        closeRef.current();
+      },
+    },
+  };
+}
+
 /** Identity of the enclosing command, so item slots can ask for their state. */
 interface MenuItemContextValue {
   value: string;
@@ -231,12 +323,140 @@ function MenuContent({
 }: MenuContentProps) {
   const {
     api,
+    service,
     nested,
     size,
     contentProps: rootContentProps,
     contentClassName,
+    footer,
+    panelRef,
+    footerRef,
   } = useMenuContext('Menu.Content');
+  const lastHighlightedRef = useRef<string | null>(null);
+  const tabbedIntoFooterRef = useRef(false);
+
   if (!api.open) return null;
+
+  const hasFooter = !nested && footer != null && typeof footer !== 'boolean';
+
+  if (!hasFooter) {
+    return (
+      <Portal>
+        {/* The panel is portalled out of the trigger, so the size cannot inherit:
+            stamp it on the positioner and the size channel resolves the row
+            rhythm for everything inside. */}
+        <div
+          {...mergeProps(positionerProps ?? {}, api.getPositionerProps())}
+          data-size={size}
+        >
+          <div
+            {...mergeProps(rootContentProps ?? {}, rest, api.getContentProps())}
+            data-nested={nested ? '' : undefined}
+            className={cx(
+              rootContentProps?.className,
+              contentClassName,
+              className,
+            )}
+          >
+            {children}
+          </div>
+        </div>
+      </Portal>
+    );
+  }
+
+  const machineContentProps = api.getContentProps() as WithDataAttributes<
+    HTMLAttributes<HTMLDivElement>
+  >;
+  const {
+    'aria-label': rootAriaLabel,
+    'aria-labelledby': rootAriaLabelledBy,
+    'aria-describedby': rootAriaDescribedBy,
+    ...panelRootContentProps
+  } = rootContentProps ?? {};
+
+  const machineOnKeyDown = machineContentProps.onKeyDown;
+
+  const handleListKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key === 'Tab' &&
+      !event.shiftKey &&
+      hasTabbableDescendant(footerRef?.current ?? null)
+    ) {
+      // Allow native Tab to move focus from `role="menu"` into the sibling
+      // footer instead of letting Zag's `isValidTabEvent` preventDefault it.
+      // Guard against a pending `focusMenu` rAF from a recent Arrow/Home/End
+      // key pulling focus back out of the footer on the next frame.
+      tabbedIntoFooterRef.current = true;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          tabbedIntoFooterRef.current = false;
+        });
+      });
+      const current = service.context.get('highlightedValue');
+      if (current != null) {
+        lastHighlightedRef.current = current;
+        api.setHighlightedValue('');
+      }
+      return;
+    }
+    machineOnKeyDown?.(event);
+  };
+
+  const handleListPointerDown = () => {
+    tabbedIntoFooterRef.current = false;
+  };
+
+  const handleListFocus = (event: ReactFocusEvent<HTMLDivElement>) => {
+    if (
+      event.target !== event.currentTarget ||
+      !(event.relatedTarget instanceof HTMLElement) ||
+      !footerRef?.current?.contains(event.relatedTarget)
+    ) {
+      return;
+    }
+    if (tabbedIntoFooterRef.current) {
+      tabbedIntoFooterRef.current = false;
+      event.relatedTarget.focus({ preventScroll: true });
+      return;
+    }
+    if (service.context.get('highlightedValue') != null) return;
+    const enabledItems = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        '[role^="menuitem"]:not([data-disabled])',
+      ),
+    );
+    const saved = lastHighlightedRef.current;
+    const savedItem = saved
+      ? enabledItems.find((el) => el.dataset.value === saved)
+      : undefined;
+    const targetItem = savedItem ?? enabledItems[enabledItems.length - 1];
+    const nextValue = targetItem?.dataset.value;
+    if (nextValue) {
+      api.setHighlightedValue(nextValue);
+    }
+  };
+
+  const handleFooterKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Tab' && event.shiftKey) {
+      tabbedIntoFooterRef.current = false;
+    }
+  };
+
+  const handleFooterFocus = () => {
+    const current = service.context.get('highlightedValue');
+    if (current != null) {
+      lastHighlightedRef.current = current;
+      api.setHighlightedValue('');
+    }
+  };
+
+  const panelProps = mergeProps(panelRootContentProps, rest, {
+    dir: machineContentProps.dir,
+    hidden: machineContentProps.hidden,
+    onPointerEnter: machineContentProps.onPointerEnter,
+  });
+
   return (
     <Portal>
       {/* The panel is portalled out of the trigger, so the size cannot inherit:
@@ -247,15 +467,47 @@ function MenuContent({
         data-size={size}
       >
         <div
-          {...mergeProps(rootContentProps ?? {}, rest, api.getContentProps())}
-          data-nested={nested ? '' : undefined}
+          ref={panelRef}
+          {...panelProps}
+          data-scope="menu"
+          data-part="content"
+          data-state={machineContentProps['data-state']}
+          data-placement={machineContentProps['data-placement']}
+          data-side={machineContentProps['data-side']}
           className={cx(
             rootContentProps?.className,
             contentClassName,
             className,
           )}
         >
-          {children}
+          <div
+            data-scope="menu"
+            data-part="list"
+            id={machineContentProps.id}
+            role={machineContentProps.role}
+            tabIndex={machineContentProps.tabIndex}
+            dir={machineContentProps.dir}
+            aria-label={machineContentProps['aria-label'] ?? rootAriaLabel}
+            aria-labelledby={
+              machineContentProps['aria-labelledby'] ?? rootAriaLabelledBy
+            }
+            aria-describedby={rootAriaDescribedBy}
+            aria-activedescendant={machineContentProps['aria-activedescendant']}
+            onKeyDown={handleListKeyDown}
+            onPointerDown={handleListPointerDown}
+            onFocus={handleListFocus}
+          >
+            {children}
+          </div>
+          <div
+            ref={footerRef}
+            data-scope="menu"
+            data-part="footer"
+            onKeyDown={handleFooterKeyDown}
+            onFocus={handleFooterFocus}
+          >
+            {footer}
+          </div>
         </div>
       </div>
     </Portal>

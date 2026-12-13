@@ -8,7 +8,12 @@ export { Avatar } from './Avatar/Avatar.js';
 export type { AvatarProps } from './Avatar/Avatar.js';
 
 export { Badge } from './Badge/Badge.js';
-export type { BadgeProps, BadgeVariant } from './Badge/Badge.js';
+export type {
+  BadgeAppearance,
+  BadgeProps,
+  BadgeVariant,
+  DeprecatedBadgeVariant,
+} from './Badge/Badge.js';
 
 export { Blockquote } from './Blockquote/Blockquote.js';
 export type {
@@ -17,7 +22,13 @@ export type {
 } from './Blockquote/Blockquote.js';
 
 export { Button } from './Button/Button.js';
-export type { ButtonProps, ButtonSize } from './Button/Button.js';
+export type {
+  ButtonAppearance,
+  ButtonProps,
+  ButtonSize,
+  ButtonVariant,
+  DeprecatedButtonVariant,
+} from './Button/Button.js';
 
 export { Calendar } from './Calendar/Calendar.js';
 export type { CalendarDayValue, CalendarProps } from './Calendar/Calendar.js';

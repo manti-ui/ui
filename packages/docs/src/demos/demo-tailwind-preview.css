@@ -4,7 +4,8 @@
  * so the aliases keep its editable preview faithful without changing the public
  * demo source or adding another runtime dependency.
  */
-.docs-demo-canvas :is(.flex, .inline-flex) {
+.docs-demo-canvas :is(.flex, .inline-flex),
+[data-scope='combobox'][data-part='positioner'] .flex {
   display: flex;
 }
 
@@ -16,8 +17,14 @@
   display: inline-flex;
 }
 
-.docs-demo-canvas .flex-col {
+.docs-demo-canvas .flex-col,
+[data-scope='combobox'][data-part='positioner'] .flex-col {
   flex-direction: column;
+}
+
+.docs-demo-canvas .min-w-0,
+[data-scope='combobox'][data-part='positioner'] .min-w-0 {
+  min-width: 0;
 }
 
 .docs-demo-canvas .flex-wrap {

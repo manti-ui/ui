@@ -325,6 +325,20 @@
     }
   }
 
+  [data-scope='select'][data-part='item-text'] {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--manti-select-item-gap);
+    min-width: 0;
+  }
+
+  [data-scope='select'][data-part='item'][data-disabled]
+    [data-part='item-text']
+    > * {
+    opacity: var(--manti-opacity-disabled);
+  }
+
   [data-scope='select'][data-part='item-indicator'] {
     display: inline-flex;
     flex: none;

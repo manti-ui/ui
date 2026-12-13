@@ -21,9 +21,9 @@
       color var(--manti-duration-base) var(--manti-ease-smooth),
       transform var(--manti-duration-base) var(--manti-ease-spring);
 
-    /* Lift the higher-emphasis rungs (solid + secondary soft); the tertiary
-       ghost stays flat. */
-    &:not([data-variant='tertiary']):hover {
+    /* Lift the higher-emphasis rungs (solid, soft, outline); ghost and link
+       stay flat. */
+    &:not([data-appearance='ghost']):not([data-appearance='link']):hover {
       transform: translateY(-1px);
     }
 

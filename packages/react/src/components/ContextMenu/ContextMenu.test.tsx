@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { AnchorHTMLAttributes } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl.js';
 import { ContextMenu } from './ContextMenu.js';
 
 describe('ContextMenu', () => {
@@ -103,6 +105,60 @@ describe('ContextMenu', () => {
       }),
     );
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('open');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('renders a non-command footer outside role="menu" with Tab focus, open-on-interact, and Escape dismissal', async () => {
+    const user = userEvent.setup();
+    const onThemeChange = vi.fn();
+    render(
+      <ContextMenu
+        items={[
+          { value: 'copy', label: 'Copy' },
+          { value: 'paste', label: 'Paste' },
+        ]}
+        footer={
+          <SegmentedControl
+            defaultValue="light"
+            onValueChange={onThemeChange}
+            rootProps={{ 'aria-label': 'Theme' }}
+            items={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+          />
+        }
+      >
+        <p>Right-click me</p>
+      </ContextMenu>,
+    );
+
+    fireEvent.contextMenu(screen.getByText('Right-click me'), {
+      clientX: 40,
+      clientY: 60,
+    });
+    const menu = await screen.findByRole('menu');
+    const panel = menu.closest('[data-scope="menu"][data-part="content"]')!;
+    const footer = panel.querySelector(
+      '[data-scope="menu"][data-part="footer"]',
+    )!;
+    expect(panel.contains(footer)).toBe(true);
+    expect(menu.contains(footer)).toBe(false);
+
+    // Tab moves from menu into footer; interacting keeps ContextMenu open.
+    await waitFor(() => expect(menu).toHaveFocus());
+    await user.tab();
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: 'Light' })).toHaveFocus(),
+    );
+    await user.click(screen.getByText('Dark'));
+    expect(onThemeChange).toHaveBeenCalledWith('dark');
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    // Escape closes the ContextMenu from the footer.
+    await user.keyboard('{Escape}');
     await waitFor(() =>
       expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
     );

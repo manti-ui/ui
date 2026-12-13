@@ -1,12 +1,20 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { ButtonSize } from '@manti-ui/react';
+import type { ButtonAppearance, ButtonSize } from '@manti-ui/react';
 import type { MantiVariant } from '@manti-ui/tokens';
+
+const LEGACY_APPEARANCE: Record<string, ButtonAppearance> = {
+  secondary: 'soft',
+  tertiary: 'ghost',
+  outline: 'outline',
+  link: 'link',
+};
 
 export interface LinkButtonProps {
   to: string;
   children: ReactNode;
   variant?: MantiVariant;
+  appearance?: ButtonAppearance;
   size?: ButtonSize;
   external?: boolean;
 }
@@ -20,13 +28,18 @@ export function LinkButton({
   to,
   children,
   variant = 'primary',
+  appearance,
   size = 'md',
   external,
 }: LinkButtonProps) {
+  const resolvedAppearance: ButtonAppearance =
+    appearance ?? LEGACY_APPEARANCE[variant] ?? 'solid';
+
   const anatomy = {
     'data-scope': 'button',
     'data-part': 'root',
     'data-variant': variant,
+    'data-appearance': resolvedAppearance,
     'data-size': size,
   } as const;
 

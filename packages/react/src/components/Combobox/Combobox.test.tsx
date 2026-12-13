@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   fireEvent,
   render,
@@ -8,6 +9,8 @@ import {
 } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Avatar } from '../Avatar/Avatar.js';
+import { Badge } from '../Badge/Badge.js';
 import { Combobox } from './Combobox.js';
 import type {
   ComboboxFilter,
@@ -459,5 +462,156 @@ describe('Combobox item groups', () => {
     expect(
       screen.getByText('3 more. Keep typing to narrow the list.'),
     ).toBeVisible();
+  });
+});
+
+interface RichUser {
+  value: string;
+  label: ReactNode;
+  textValue: string;
+  handle: string;
+  group?: string;
+}
+
+const richUsers: RichUser[] = [
+  {
+    value: 'ada',
+    handle: '@ada',
+    group: 'maintainers',
+    textValue: 'Ada Lovelace',
+    label: (
+      <>
+        <Avatar size="sm">AL</Avatar>
+        <span>Ada Lovelace</span>
+        <Badge>core</Badge>
+      </>
+    ),
+  },
+  {
+    value: 'grace',
+    handle: '@hopper',
+    group: 'maintainers',
+    textValue: 'Grace Hopper',
+    label: (
+      <>
+        <Avatar size="sm">GH</Avatar>
+        <span>Grace Hopper</span>
+        <Badge>compiler</Badge>
+      </>
+    ),
+  },
+  {
+    value: 'linus',
+    handle: '@torvalds',
+    group: 'contributors',
+    textValue: 'Linus Torvalds',
+    label: (
+      <>
+        <Avatar size="sm">LT</Avatar>
+        <span>Linus Torvalds</span>
+        <Badge>kernel</Badge>
+      </>
+    ),
+  },
+];
+
+describe('Combobox rich option content', () => {
+  it('filters by textValue, keeps input and accessible names plain text, and syncs selection with typed text', async () => {
+    // Type-level contract: a non-string label without `textValue` must fail to typecheck.
+    const checkInvalidItem = () => {
+      // @ts-expect-error non-string label requires textValue
+      const missingTextValue: ComboboxItem = {
+        value: 'bad',
+        label: <span>Missing textValue</span>,
+      };
+      return missingTextValue;
+    };
+    void checkInvalidItem;
+
+    const onValueChange = vi.fn();
+    render(
+      <Combobox
+        label="Reviewer"
+        items={richUsers}
+        groups={[
+          { value: 'maintainers', label: 'Maintainers' },
+          { value: 'contributors', label: 'Contributors' },
+        ]}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Reviewer' });
+    // Default filter matches textValue ('Grace Hopper'), not rendered-only badge text ('compiler').
+    type(input, 'compiler');
+    await waitFor(() =>
+      expect(screen.queryByRole('option')).not.toBeInTheDocument(),
+    );
+
+    type(input, 'grace');
+    const graceOption = await screen.findByRole('option', {
+      name: 'Grace Hopper',
+    });
+    expect(graceOption).toBeVisible();
+    expect(graceOption).toHaveTextContent('GH');
+    expect(graceOption).toHaveTextContent('compiler');
+    expect(
+      screen.queryByRole('option', { name: 'Ada Lovelace' }),
+    ).not.toBeInTheDocument();
+
+    // Arrow navigation updates aria-activedescendant and Enter writes plain textValue into the input.
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    await waitFor(() => {
+      expect(graceOption).toHaveAttribute('data-highlighted');
+      expect(input).toHaveAttribute('aria-activedescendant', graceOption.id);
+    });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(onValueChange).toHaveBeenCalledWith(['grace']));
+    expect(input).toHaveValue('Grace Hopper');
+
+    // Editing the input clears stale selection, and typing an exact textValue re-syncs it.
+    type(input, 'Ada Lovelace');
+    await waitFor(() =>
+      expect(onValueChange).toHaveBeenLastCalledWith(['ada']),
+    );
+  });
+
+  it('passes extra consumer fields typed to filter and uses textValue for multiple chips and remove buttons', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <Combobox
+        label="Reviewers"
+        multiple
+        items={richUsers}
+        filter={(item, query) => {
+          const q = query.trim().toLowerCase();
+          return (
+            !q ||
+            item.textValue.toLowerCase().includes(q) ||
+            item.handle.toLowerCase().includes(q)
+          );
+        }}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Reviewers' });
+    type(input, '@torvalds');
+    const linusOption = await screen.findByRole('option', {
+      name: 'Linus Torvalds',
+    });
+    fireEvent.pointerDown(linusOption);
+    fireEvent.click(linusOption);
+
+    await waitFor(() =>
+      expect(onValueChange).toHaveBeenLastCalledWith(['linus']),
+    );
+    const removeButton = screen.getByRole('button', {
+      name: 'Remove Linus Torvalds',
+    });
+    expect(removeButton).toBeInTheDocument();
+    expect(removeButton.closest('[data-part="chip"]')).toHaveTextContent(
+      'Linus Torvalds',
+    );
   });
 });

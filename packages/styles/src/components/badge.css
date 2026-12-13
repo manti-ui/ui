@@ -1,7 +1,11 @@
 /**
- * Badge — a compact status or label chip. The color variant drives the look:
- * primary/danger solid, secondary soft, outline bordered — with an optional
- * leading status dot. Badge intentionally omits the tertiary treatment.
+ * Badge — a compact status or label chip. Hue comes from `[data-variant]`
+ * (`primary`, `success`, `info`, `danger`, or any custom `--variant-*` block);
+ * visual emphasis comes from `[data-appearance]` (`solid`, `soft`, `outline`)
+ * — with an optional leading status dot.
+ *
+ * Founder ruling #121:
+ * https://github.com/manti-ui/ui/issues/121#issuecomment-7442031152
  */
 @layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
   manti.motion;
@@ -34,21 +38,22 @@
       --manti-badge-padding-x: var(--manti-space-3);
     }
 
-    /* Solid — the default treatment (primary, danger, and custom variants). */
-    &:not([data-variant='secondary']):not([data-variant='outline']) {
+    /* Solid — the default emphasis driven by the active `--variant-*` palette. */
+    &:not([data-appearance]),
+    &[data-appearance='solid'] {
       background: var(--variant-solid);
       color: var(--variant-on-solid);
     }
 
-    /* Secondary — a flat neutral chip with an invisible structural border. */
-    &[data-variant='secondary'] {
+    /* Soft — a flat tonal chip with an invisible structural border. */
+    &[data-appearance='soft'] {
       background: var(--variant-soft-bg);
       border-color: var(--variant-soft-bg);
       color: var(--variant-soft-text);
     }
 
     /* Outline — a hairline-bordered chip on a transparent surface. */
-    &[data-variant='outline'] {
+    &[data-appearance='outline'] {
       border-color: var(--variant-border);
       color: var(--variant-text);
     }
