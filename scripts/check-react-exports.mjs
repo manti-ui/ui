@@ -46,9 +46,9 @@ function exportedDeclarations(path) {
   return names;
 }
 
-function barrelExports() {
+function barrelExports(path) {
   const byModule = new Map();
-  for (const statement of sourceFile(indexPath).statements) {
+  for (const statement of sourceFile(path).statements) {
     if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier) {
       continue;
     }
@@ -65,7 +65,19 @@ function barrelExports() {
   return byModule;
 }
 
-const actual = barrelExports();
+// Components intentionally exposed on a subpath instead of the root barrel
+// (for example, DataTable keeps optional `@tanstack/react-table` off the root).
+const subpathBarrels = new Map([
+  [
+    'DataTable',
+    {
+      barrelPath: join(root, 'packages/react/src/data-table/index.ts'),
+      moduleName: '../components/DataTable/DataTable.js',
+    },
+  ],
+]);
+
+const actual = barrelExports(indexPath);
 const failures = [];
 
 for (const directory of readdirSync(componentsDir, { withFileTypes: true })) {
@@ -78,6 +90,21 @@ for (const directory of readdirSync(componentsDir, { withFileTypes: true })) {
   } catch {
     continue;
   }
+  const subpath = subpathBarrels.get(directory.name);
+  if (subpath) {
+    if (actual.has(moduleName)) {
+      failures.push(
+        `${moduleName}: must not be exported from the root barrel (belongs on its subpath)`,
+      );
+    }
+    const subpathActual = barrelExports(subpath.barrelPath);
+    const exported = subpathActual.get(subpath.moduleName) ?? new Set();
+    const missing = [...expected].filter((name) => !exported.has(name));
+    if (missing.length > 0) {
+      failures.push(`${subpath.moduleName} (subpath): ${missing.join(', ')}`);
+    }
+    continue;
+  }
   const exported = actual.get(moduleName) ?? new Set();
   const missing = [...expected].filter((name) => !exported.has(name));
   if (missing.length > 0) {
@@ -86,7 +113,7 @@ for (const directory of readdirSync(componentsDir, { withFileTypes: true })) {
 }
 
 if (failures.length > 0) {
-  console.error('React component exports missing from the root barrel:');
+  console.error('React component export parity check failed:');
   for (const failure of failures) console.error(`- ${failure}`);
   process.exitCode = 1;
 } else {

@@ -13,6 +13,19 @@ renders semantic table markup.
 
 <Demo name="data-table/basic" />
 
+## Import
+
+`DataTable` is exported from `@manti-ui/react/data-table` so applications that
+do not use it need no TanStack install. Install its optional peer dependency
+before importing:
+
+<InstallTabs packages="@tanstack/react-table" />
+
+```tsx
+import { DataTable } from '@manti-ui/react/data-table';
+import type { DataTableColumn } from '@manti-ui/react/data-table';
+```
+
 ## Columns and sorting
 
 Columns use the re-exported `DataTableColumn<TData>` type. Use `accessorKey` for

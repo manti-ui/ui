@@ -1,5 +1,5 @@
-import { DataTable } from '@manti-ui/react';
-import type { DataTableColumn } from '@manti-ui/react';
+import { DataTable } from '@manti-ui/react/data-table';
+import type { DataTableColumn } from '@manti-ui/react/data-table';
 
 interface Member {
   name: string;
