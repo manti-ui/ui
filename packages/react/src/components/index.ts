@@ -54,6 +54,7 @@ export type {
 export { Combobox } from './Combobox/Combobox.js';
 export type {
   ComboboxFilter,
+  ComboboxGroup,
   ComboboxItem,
   ComboboxProps,
   ComboboxVariant,
