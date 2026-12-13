@@ -13,11 +13,11 @@ export const meta: ComponentMeta = {
       name: 'items',
       type: 'MenuItem[]',
       description:
-        'Required recursive contents: commands, checkbox/radio choices, separators, groups, and `{ type: "submenu", value, label, items }` entries.',
+        'Required recursive contents: commands, link items (`href`/`target`/`rel` or polymorphic `as`), checkbox/radio choices, separators, groups, and `{ type: "submenu", value, label, items }` entries.',
     },
     {
       name: 'getItemProps',
-      type: '(item: MenuCommand) => MenuItemRootProps',
+      type: '(item: MenuEntry) => MenuItemRootProps',
       description:
         'Add class, style, ARIA, data attributes, or handlers to item roots.',
     },
@@ -63,6 +63,12 @@ export const meta: ComponentMeta = {
       name: 'onSelect',
       type: '(value: string) => void',
       description: 'Called with the value of the selected command.',
+    },
+    {
+      name: 'navigate',
+      type: '(details: MenuNavigateDetails) => void',
+      description:
+        'Called when keyboard Enter activates a link item. Defaults to clicking the anchor element so native links and router `Link` components navigate normally.',
     },
     {
       name: 'open',

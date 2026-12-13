@@ -15,17 +15,32 @@ import {
   useId,
   useRef,
 } from 'react';
-import type { HTMLAttributes, MouseEventHandler, ReactNode } from 'react';
+import type {
+  ComponentPropsWithoutRef,
+  ElementType,
+  HTMLAttributeAnchorTarget,
+  HTMLAttributes,
+  MouseEvent as ReactMouseEvent,
+  MouseEventHandler,
+  ReactNode,
+} from 'react';
 import type { menu } from '@manti-ui/folds';
 import { mergeProps } from '@zag-js/react';
 import type { PropTypes } from '@zag-js/react';
 
 import { Portal } from '../../internal/Portal.js';
+import type { PolymorphicProps } from '../../internal/polymorphic.js';
 import { cx } from '../../internal/props.js';
-import type { WithDataAttributes } from '../../internal/props.js';
+import type {
+  DataAttributes,
+  WithDataAttributes,
+} from '../../internal/props.js';
 import { CheckIcon } from '../../internal/icons.js';
 
 export type MenuApi = menu.Api<PropTypes>;
+
+/** Details passed to `navigate` when keyboard Enter activates a link item. */
+export type MenuNavigateDetails = menu.NavigateDetails;
 
 /** Semantic visual tone of a command, exposed as `data-tone` / `data-variant`. */
 export type MenuTone = 'default' | 'danger';
@@ -34,8 +49,15 @@ export type MenuTone = 'default' | 'danger';
 export type MenuSize = 'sm' | 'md' | 'lg';
 
 /** Props accepted by a command's root element. */
-export type MenuItemRootProps = WithDataAttributes<
-  Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect'>
+export type MenuItemRootProps<
+  TElement extends ElementType | undefined = undefined,
+> = WithDataAttributes<
+  Omit<
+    TElement extends ElementType
+      ? ComponentPropsWithoutRef<TElement>
+      : HTMLAttributes<HTMLElement>,
+    'children' | 'onSelect'
+  >
 >;
 
 type MenuSelectHandler = (value: string) => void;
@@ -54,6 +76,10 @@ interface MenuContextValue {
   registerItem: (value: string, handler: MenuSelectHandler) => () => void;
   /** Report a command as selected. */
   emitSelect: (value: string) => void;
+  /** Custom navigation handler for keyboard-activated link items. */
+  navigate?: (details: MenuNavigateDetails) => void;
+  /** Close the root menu (used after custom keyboard navigation on a link item). */
+  closeRoot: () => void;
   /** Defaults merged onto the root menu content. */
   contentProps?: Omit<HTMLAttributes<HTMLDivElement>, 'children'>;
   contentClassName?: string;
@@ -105,6 +131,58 @@ export function useMenuSelection() {
   }, []);
 
   return { registerItem, emit };
+}
+
+/**
+ * Builds the Zag `navigate` handler shared by `Menu`, `ContextMenu`, and
+ * recursive submenus.
+ *
+ * Zag's built-in `clickIfLink` dispatches a non-bubbling `MouseEvent('click')`,
+ * which React's root delegation never sees — skipping router `<Link>` click
+ * handlers, `onSelect`, and `ITEM_CLICK` menu closing on Enter. Calling
+ * `node.click()` dispatches a real bubbling click so native anchors and router
+ * links follow the same path as a pointer click. When a caller passes a custom
+ * `navigate` handler that does not click the node itself, still emit selection
+ * and close the root menu.
+ */
+export function createMenuNavigate(
+  getNavigate: () => ((details: MenuNavigateDetails) => void) | undefined,
+  emitSelect: (value: string) => void,
+  closeRoot: () => void,
+): (details: MenuNavigateDetails) => void {
+  return (details) => {
+    const customNavigate = getNavigate();
+    if (!customNavigate) {
+      queueMicrotask(() => details.node.click());
+      return;
+    }
+    let clicked = false;
+    const markClicked = () => {
+      clicked = true;
+    };
+    details.node.addEventListener('click', markClicked, { once: true });
+    try {
+      customNavigate(details);
+    } finally {
+      details.node.removeEventListener('click', markClicked);
+    }
+    if (!clicked) {
+      emitSelect(details.value);
+      closeRoot();
+    }
+  };
+}
+
+function isModifiedAnchorClick(event: ReactMouseEvent<HTMLElement>): boolean {
+  const target = event.currentTarget;
+  if (!target.matches('a[href]')) return false;
+  return (
+    event.button === 1 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  );
 }
 
 /** Identity of the enclosing command, so item slots can ask for their state. */
@@ -273,27 +351,40 @@ interface MenuItemOwnProps {
   closeOnSelect?: boolean;
   /** Called when this command is activated, alongside the root's `onSelect`. */
   onSelect?: MenuSelectHandler;
+  /** Destination URL. Renders the item root as an `<a>` when `as` is not set. */
+  href?: string;
+  /** Browsing context for a link item (for example `'_blank'`). */
+  target?: HTMLAttributeAnchorTarget;
+  /** Relationship of the linked URL (for example `'noopener noreferrer'`). */
+  rel?: string;
 }
 
-export interface MenuItemProps
-  extends
-    MenuItemOwnProps,
-    WithDataAttributes<Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'>> {}
+export type MenuItemProps<TElement extends ElementType = 'div'> =
+  PolymorphicProps<TElement, MenuItemOwnProps & DataAttributes>;
 
-export interface MenuCheckboxItemProps extends MenuItemProps {
+export interface MenuCheckboxItemProps
+  extends
+    Omit<MenuItemOwnProps, 'href' | 'target' | 'rel'>,
+    WithDataAttributes<Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'>> {
   checked: boolean;
   onCheckedChange?: (checked: boolean) => void;
 }
 
 export type MenuRadioItemProps = MenuCheckboxItemProps;
 
-interface MenuCommandItemProps extends MenuItemProps {
+interface MenuCommandItemProps
+  extends
+    MenuItemOwnProps,
+    WithDataAttributes<Omit<HTMLAttributes<HTMLElement>, 'onSelect'>> {
+  as?: ElementType;
   type?: 'checkbox' | 'radio';
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
+  [key: string]: unknown;
 }
 
 function MenuCommandItem({
+  as,
   type,
   value,
   disabled,
@@ -302,6 +393,9 @@ function MenuCommandItem({
   shortcut,
   closeOnSelect,
   onSelect,
+  href,
+  target,
+  rel,
   checked,
   onCheckedChange,
   children,
@@ -327,25 +421,50 @@ function MenuCommandItem({
       })
     : api.getItemProps({ value, disabled, closeOnSelect });
 
-  const machineOnClick = machineItemProps.onClick as
-    | MouseEventHandler<HTMLDivElement>
-    | undefined;
-  const { onClick: externalOnClick, ...rootRest } = rest;
-
-  const correctedMachineProps = {
-    ...machineItemProps,
-    onClick: ((event) => {
-      externalOnClick?.(event);
-      if (event.defaultPrevented) return;
-      if (!disabled) {
-        emitSelect(value);
-        api.setHighlightedValue(value);
-      }
-      machineOnClick?.(event);
-    }) satisfies MouseEventHandler<HTMLDivElement>,
+  const Root = (as ?? (href !== undefined ? 'a' : 'div')) as ElementType;
+  const isCustomRoot = as != null || href !== undefined;
+  const linkProps: Record<string, unknown> = {
+    ...(href !== undefined ? { href } : {}),
+    ...(target !== undefined ? { target } : {}),
+    ...(rel !== undefined ? { rel } : {}),
   };
 
-  const toneProps =
+  const machineOnClick = machineItemProps.onClick as
+    | MouseEventHandler<HTMLElement>
+    | undefined;
+  const {
+    onClick: externalOnClick,
+    onAuxClick: externalOnAuxClick,
+    ...rootRest
+  } = rest;
+  const tabIndexProps: Record<string, unknown> =
+    isCustomRoot && rootRest.tabIndex === undefined ? { tabIndex: -1 } : {};
+
+  const correctedMachineProps: Record<string, unknown> = {
+    ...machineItemProps,
+    onClick: ((event) => {
+      if (disabled) {
+        event.preventDefault();
+        return;
+      }
+      const wasPrevented = event.defaultPrevented;
+      externalOnClick?.(event);
+      if (!wasPrevented && event.defaultPrevented) return;
+      if (isModifiedAnchorClick(event)) return;
+      emitSelect(value);
+      api.setHighlightedValue(value);
+      machineOnClick?.(event);
+    }) satisfies MouseEventHandler<HTMLElement>,
+    onAuxClick: ((event) => {
+      if (disabled) {
+        event.preventDefault();
+        return;
+      }
+      externalOnAuxClick?.(event);
+    }) satisfies MouseEventHandler<HTMLElement>,
+  };
+
+  const toneProps: Record<string, unknown> =
     tone === 'danger'
       ? { 'data-tone': 'danger', 'data-variant': 'danger' }
       : {};
@@ -354,24 +473,31 @@ function MenuCommandItem({
     ? { value, disabled, checked: checked ?? false }
     : { value, disabled };
 
+  const mergedRootProps = mergeProps(
+    rootRest,
+    linkProps,
+    tabIndexProps,
+    correctedMachineProps,
+    toneProps,
+  ) as Record<string, unknown>;
+
   return (
     <MenuItemContext.Provider value={itemState}>
-      <div
-        {...mergeProps(rootRest, correctedMachineProps, toneProps)}
-        className={cx(className)}
-      >
+      <Root {...mergedRootProps} className={cx(className)}>
         {icon != null && <MenuItemIcon>{icon}</MenuItemIcon>}
         <MenuItemText>{children}</MenuItemText>
         {shortcut != null && <MenuItemShortcut>{shortcut}</MenuItemShortcut>}
         {isOption && <MenuItemIndicator />}
-      </div>
+      </Root>
     </MenuItemContext.Provider>
   );
 }
 
-/** A selectable command. */
-function MenuItem(props: MenuItemProps) {
-  return <MenuCommandItem {...props} />;
+/** A selectable command or navigation link. */
+function MenuItem<TElement extends ElementType = 'div'>(
+  props: MenuItemProps<TElement>,
+) {
+  return <MenuCommandItem {...(props as MenuCommandItemProps)} />;
 }
 
 /** A controlled checkable command, rendered as `menuitemcheckbox`. */

@@ -102,6 +102,7 @@
     font-size: var(--manti-menu-item-font-size);
     line-height: var(--manti-leading-snug);
     color: var(--manti-text);
+    text-decoration: none;
     cursor: pointer;
     user-select: none;
     transition: background var(--manti-duration-fast) var(--manti-ease-soft);
