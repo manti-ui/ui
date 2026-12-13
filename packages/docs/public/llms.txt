@@ -324,6 +324,9 @@ Guide: https://manti.design/guides/tailwind
   indeterminate form state.
 - [ColorPicker](https://manti.design/components/color-picker): CSS color input
   with area, hue, alpha, formats, eyedropper, and copy.
+- [ColorSwatchPicker](https://manti.design/components/color-swatch-picker):
+  single-select listbox of named color swatches in a grid or stack, with 2D
+  arrow keys and color-name typeahead.
 - [Combobox](https://manti.design/components/combobox): client-filtered
   typeahead with single or multiple selection.
 - [DatePicker](https://manti.design/components/date-picker): single date or
@@ -411,6 +414,9 @@ Guide: https://manti.design/guides/tailwind
   Description, Body, and Footer surface.
 - [Carousel](https://manti.design/components/carousel): drag, keyboard, and
   snap-based slides.
+- [ColorSwatch](https://manti.design/components/color-swatch): single named
+  color swatch (`role="img"`) with automatic OKLCH color naming and a 3:1
+  contrast edge.
 - [DataTable](https://manti.design/components/data-table): typed TanStack-backed
   grid with sorting, filtering, pagination, and selection. Import from
   `@manti-ui/react/data-table` and install the optional peer
