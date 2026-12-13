@@ -675,6 +675,10 @@ export const space = {
  * `calc(var(--manti-text-base) * ratio)`, so overriding that one custom
  * property rescales the whole type scale proportionally. The ratios are derived
  * from these values at generation time, so the two can never drift.
+ *
+ * `6xl`–`9xl` continue the scale for display sizes rather than introducing a
+ * separate `display-*` family (founder ruling #135:
+ * https://github.com/manti-ui/ui/issues/135#issuecomment-7441591259).
  */
 export const fontSize = {
   xs: '0.75rem',
@@ -686,6 +690,10 @@ export const fontSize = {
   '3xl': '1.875rem',
   '4xl': '2.25rem',
   '5xl': '3rem',
+  '6xl': '3.75rem',
+  '7xl': '4.5rem',
+  '8xl': '6rem',
+  '9xl': '8rem',
 } as const;
 
 export const lineHeight = {

@@ -246,6 +246,10 @@
     --manti-text-3xl: calc(var(--manti-text-base) * 1.875);
     --manti-text-4xl: calc(var(--manti-text-base) * 2.25);
     --manti-text-5xl: calc(var(--manti-text-base) * 3);
+    --manti-text-6xl: calc(var(--manti-text-base) * 3.75);
+    --manti-text-7xl: calc(var(--manti-text-base) * 4.5);
+    --manti-text-8xl: calc(var(--manti-text-base) * 6);
+    --manti-text-9xl: calc(var(--manti-text-base) * 8);
     --manti-leading-none: 1;
     --manti-leading-tight: 1.15;
     --manti-leading-snug: 1.3;

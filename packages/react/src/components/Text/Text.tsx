@@ -19,7 +19,11 @@ export type TextScale =
   | '2xl'
   | '3xl'
   | '4xl'
-  | '5xl';
+  | '5xl'
+  | '6xl'
+  | '7xl'
+  | '8xl'
+  | '9xl';
 
 export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold';
 
@@ -29,6 +33,13 @@ export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold';
  */
 export type TextSize = TextScale | `${TextScale}/${TextWeight}`;
 
+/**
+ * Named typographic treatment orthogonal to `size`, `emphasis`, and `variant`.
+ * Typed as a union so later named styles can join `'label'` (founder ruling
+ * #135: https://github.com/manti-ui/ui/issues/135#issuecomment-7441591259).
+ */
+export type TextStyle = 'label';
+
 /** Neutral hierarchy — how loud the text is, independent of its hue. */
 export type TextEmphasis = 'default' | 'muted' | 'subtle';
 
@@ -37,6 +48,8 @@ export type TextAlign = 'start' | 'center' | 'end' | 'justify';
 interface TextOwnProps {
   /** Type-scale stop, optionally with a weight: `'lg'` or `'lg/semibold'`. */
   size?: TextSize;
+  /** Named typographic style, such as uppercase tracked `'label'`. */
+  textStyle?: TextStyle;
   /** Neutral emphasis ladder: body, secondary, or meta. */
   emphasis?: TextEmphasis;
   /** Semantic color. Wins over `emphasis` when both are set. */
@@ -59,6 +72,7 @@ function TextImpl<TElement extends ElementType = 'p'>(
   {
     as,
     size = 'base',
+    textStyle,
     emphasis = 'default',
     variant,
     align,
@@ -81,6 +95,7 @@ function TextImpl<TElement extends ElementType = 'p'>(
       data-part="root"
       data-size={scale}
       data-weight={weight}
+      data-text-style={textStyle}
       data-emphasis={emphasis === 'default' ? undefined : emphasis}
       data-variant={variant}
       data-align={align}

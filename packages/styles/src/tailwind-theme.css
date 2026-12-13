@@ -61,6 +61,10 @@
   --text-3xl: var(--manti-text-3xl);
   --text-4xl: var(--manti-text-4xl);
   --text-5xl: var(--manti-text-5xl);
+  --text-6xl: var(--manti-text-6xl);
+  --text-7xl: var(--manti-text-7xl);
+  --text-8xl: var(--manti-text-8xl);
+  --text-9xl: var(--manti-text-9xl);
 
   /* Manti's `regular` maps onto Tailwind's `font-normal`; the rest share names. */
   --font-weight-normal: var(--manti-weight-regular);

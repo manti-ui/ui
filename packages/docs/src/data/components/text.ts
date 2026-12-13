@@ -14,7 +14,13 @@ export const meta: ComponentMeta = {
       type: `TextScale | \`\${TextScale}/\${TextWeight}\``,
       default: `'base'`,
       description:
-        'Type-scale stop, optionally with a weight after a slash: "lg" or "lg/semibold". Omitting the weight keeps whatever the stylesheet decides for that stop.',
+        'Type-scale stop (`xs` through `9xl`), optionally with a weight after a slash: "lg" or "lg/semibold". Omitting the weight keeps whatever the stylesheet decides for that stop.',
+    },
+    {
+      name: 'textStyle',
+      type: `'label'`,
+      description:
+        'Named typographic treatment orthogonal to size, emphasis, and variant. "label" sets uppercase text with widest tracking.',
     },
     {
       name: 'emphasis',
