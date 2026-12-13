@@ -97,6 +97,12 @@ export function ColorSwatchPicker({
   // A grid is laid out row by row, so its primary axis is horizontal.
   const resolvedOrientation = layout === 'grid' ? 'horizontal' : orientation;
 
+  const initialSelected = value !== undefined ? value : defaultValue;
+  const defaultHighlightedValue =
+    !disabled && initialSelected != null && collection.has(initialSelected)
+      ? initialSelected
+      : undefined;
+
   const service = useMachine(listbox.machine, {
     id: id ?? autoId,
     collection,
@@ -106,6 +112,7 @@ export function ColorSwatchPicker({
     typeahead: true,
     value: value === undefined ? undefined : value === null ? [] : [value],
     defaultValue: defaultValue == null ? [] : [defaultValue],
+    defaultHighlightedValue,
     disabled,
     onValueChange: onValueChange
       ? (details) => {
@@ -116,6 +123,67 @@ export function ColorSwatchPicker({
   });
   const api = listbox.connect(service, normalizeProps);
   const hasLabel = label != null;
+
+  // Zag skips `setDefaultHighlightedValue` on `CONTENT.FOCUS` whenever a value
+  // is selected (and clears highlight on `ITEM.POINTER_LEAVE` or item removal),
+  // while its Left/Right key handlers no-op when `highlightedValue` is null and
+  // `loopFocus` is false. Highlight the selected (or first enabled) swatch on
+  // focus and on Left/Right entry so keyboard navigation and the focus ring
+  // always work.
+  const selectedHighlight = (): string | null => {
+    const selected = api.value[0];
+    if (selected != null && collection.has(selected)) {
+      const selectedItem = collection.find(selected);
+      if (selectedItem && !collection.getItemDisabled(selectedItem)) {
+        return selected;
+      }
+    }
+    return null;
+  };
+
+  const resolveFocusHighlight = (): string | null =>
+    selectedHighlight() ?? collection.firstValue ?? null;
+
+  const contentProps = api.getContentProps();
+  const handleContentFocus: NonNullable<typeof contentProps.onFocus> = (
+    event,
+  ) => {
+    contentProps.onFocus?.(event);
+    if (disabled) return;
+    const selected = selectedHighlight();
+    const current = api.highlightedValue;
+    const target =
+      selected ??
+      (current != null && collection.has(current)
+        ? current
+        : (collection.firstValue ?? null));
+    if (target != null && target !== current) {
+      api.highlightValue(target);
+    }
+  };
+  const handleContentKeyDown: NonNullable<typeof contentProps.onKeyDown> = (
+    event,
+  ) => {
+    if (
+      !disabled &&
+      !event.defaultPrevented &&
+      (api.highlightedValue == null || !collection.has(api.highlightedValue)) &&
+      (event.key === 'ArrowRight' || event.key === 'ArrowLeft') &&
+      (layout === 'grid' || resolvedOrientation === 'horizontal')
+    ) {
+      const target =
+        resolveFocusHighlight() ??
+        (event.key === 'ArrowLeft'
+          ? collection.lastValue
+          : collection.firstValue);
+      if (target != null) {
+        event.preventDefault();
+        api.highlightValue(target);
+        return;
+      }
+    }
+    contentProps.onKeyDown?.(event);
+  };
 
   return (
     <div
@@ -131,27 +199,38 @@ export function ColorSwatchPicker({
         </label>
       )}
       <div
-        {...api.getContentProps()}
+        {...contentProps}
+        onFocus={handleContentFocus}
+        onKeyDown={handleContentKeyDown}
         data-scope="color-swatch-picker"
         // Zag emits `data-orientation` only; the ARIA attribute is ours.
         aria-orientation={resolvedOrientation}
         aria-labelledby={hasLabel ? api.getLabelProps().id : undefined}
         aria-label={hasLabel ? undefined : (ariaLabel ?? DEFAULT_NAME)}
       >
-        {options.map((option) => (
-          <div
-            key={option.color}
-            {...api.getItemProps({ item: option })}
-            data-scope="color-swatch-picker"
-            aria-label={option.name}
-          >
-            <ColorSwatch
-              color={option.color}
-              colorName={option.name}
-              size={size}
-            />
-          </div>
-        ))}
+        {options.map((option) => {
+          const itemState = api.getItemState({ item: option });
+          return (
+            <div
+              key={option.color}
+              {...api.getItemProps({ item: option })}
+              // Zag gates `data-highlighted` on a non-reactive focus-visible
+              // ref; CSS already gates the outline on `:focus-visible`, so
+              // drive `data-highlighted` directly from focused highlight state.
+              data-highlighted={
+                !itemState.disabled && itemState.focused ? '' : undefined
+              }
+              data-scope="color-swatch-picker"
+              aria-label={option.name}
+            >
+              <ColorSwatch
+                color={option.color}
+                colorName={option.name}
+                size={size}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

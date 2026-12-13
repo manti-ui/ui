@@ -57,9 +57,20 @@
     display: grid;
     grid-template-columns: repeat(var(--column-count), max-content);
     gap: var(--manti-color-swatch-picker-gap);
+    border-radius: var(--manti-color-swatch-picker-radius);
 
     &:focus-visible {
       outline: none;
+    }
+
+    &:focus-visible:not(
+        :has(
+          [data-scope='color-swatch-picker'][data-part='item'][data-highlighted]
+        )
+      ) {
+      outline: var(--manti-focus-ring-width) solid
+        var(--variant-ring, var(--manti-focus-ring));
+      outline-offset: var(--manti-focus-ring-offset);
     }
   }
 
@@ -133,7 +144,12 @@
     }
 
     [data-scope='color-swatch-picker'][data-part='content']:focus-visible
-      [data-scope='color-swatch-picker'][data-part='item'][data-highlighted] {
+      [data-scope='color-swatch-picker'][data-part='item'][data-highlighted],
+    [data-scope='color-swatch-picker'][data-part='content']:focus-visible:not(
+        :has(
+          [data-scope='color-swatch-picker'][data-part='item'][data-highlighted]
+        )
+      ) {
       outline-color: CanvasText;
     }
   }
