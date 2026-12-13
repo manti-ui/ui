@@ -518,6 +518,16 @@ export const componentCatalog: CatalogEntry[] = [
   entry('Collapsible', 'collapsible', 'Single show/hide region.'),
   entry('Code', 'code', 'Token-backed inline code.', '/typography/code'),
   entry('ColorPicker', 'color-picker', 'Area + channel color selection.'),
+  entry(
+    'ColorSwatch',
+    'color-swatch',
+    'Named color swatch with a 3:1 contrast edge.',
+  ),
+  entry(
+    'ColorSwatchPicker',
+    'color-swatch-picker',
+    'Single-select swatch grid or stack with typeahead.',
+  ),
   entry('Combobox', 'combobox', 'Autocomplete text + listbox.'),
   entry('ContextMenu', 'context-menu', 'Right-click menu surface.'),
   entry('DataTable', 'data-table', 'Sortable data grid via TanStack table.'),

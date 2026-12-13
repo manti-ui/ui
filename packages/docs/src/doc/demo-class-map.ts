@@ -20,6 +20,12 @@ export const styleClassMap: Record<string, string> = {
   'clipboard-field': 'w-full max-w-[calc(var(--manti-space-16)*6)]',
   collapsible: 'w-full max-w-[calc(var(--manti-space-16)*6)]',
   'collapsible-note': 'p-3 px-1 pt-3',
+  'color-swatch-row': 'flex flex-wrap items-center gap-4',
+  'color-swatch-stack': 'flex flex-col gap-4',
+  'color-swatch-item': 'inline-flex items-center gap-2',
+  'color-swatch-picker-stack': 'flex flex-col gap-4 items-start',
+  'color-swatch-picker-readout': 'flex items-center gap-2',
+  'color-swatch-picker-group': 'flex flex-wrap gap-6 items-start',
   'combobox-field': 'w-full max-w-[calc(var(--manti-space-16)*5)]',
   'combobox-stack':
     'flex flex-col gap-4 w-full max-w-[calc(var(--manti-space-16)*5)]',

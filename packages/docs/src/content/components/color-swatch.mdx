@@ -1,0 +1,60 @@
+---
+title: ColorSwatch
+slug: /components/color-swatch
+group: Data Display
+order: 22
+description: 'ColorSwatch displays a single CSS color as a named image (role="img") with automatic OKLCH color naming, a 3:1 contrast edge, forced-colors support, and sm to lg sizes.'
+---
+
+# ColorSwatch
+
+ColorSwatch renders a single color as an accessible image (`role="img"`,
+`aria-roledescription="color swatch"`). Pass any CSS color string in `color` —
+`hex`, `rgb`/`rgba`, `hsl`/`hsla`, `oklch`, `transparent`, or a CSS custom
+property.
+
+Its outer frame draws a `--manti-border-contrast` border (gated at 3:1 against
+every neutral surface for WCAG 1.4.11), so pale fills like `#ffffff` still read
+as a crisp shape on light surfaces. For interactive single selection from a
+palette, use [ColorSwatchPicker](/components/color-swatch-picker); for
+free-form color editing, use [ColorPicker](/components/color-picker).
+
+<Demo name="color-swatch/basic" />
+
+## Sizes and accessible naming
+
+`ColorSwatch` automatically names any parseable color using `getColorName` from
+`@manti-ui/folds` (evaluating OKLCH lightness, chroma, hue, and opacity — for
+example `"dark vibrant blue"`, `"vibrant red, 55% transparent"`, or
+`"transparent"` when alpha is `0`).
+
+- Pass `colorName` to replace the generated description with a domain or brand
+  name (e.g. `"Fire truck red"`). Always supply `colorName` when `color` is a
+  CSS custom property (`var(--manti-tomato-9)`), since variables cannot be
+  parsed into OKLCH channels at render time.
+- Pass `aria-label` to prepend context in front of the color name — for example
+  `aria-label="Background color"` announces as
+  `"Background color, dark vibrant blue"`.
+- `size` follows the shared `sm | md | lg` rhythm (`--manti-size-cell`).
+
+<Demo name="color-swatch/sizes" />
+
+## Forced colors
+
+Under `forced-colors: active` (Windows High Contrast), the inner `fill` part
+sets `forced-color-adjust: none` so the actual color remains visible, while the
+outer `root` border switches to `CanvasText`.
+
+## API
+
+<PropsTable component="color-swatch" />
+
+## Styling
+
+### Anatomy
+
+<Anatomy component="color-swatch" />
+
+### Tokens
+
+<TokenTable component="color-swatch" />

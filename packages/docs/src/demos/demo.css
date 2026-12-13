@@ -110,6 +110,45 @@
   padding-block-start: var(--manti-space-3);
 }
 
+.color-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--manti-space-4);
+}
+
+.color-swatch-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--manti-space-4);
+}
+
+.color-swatch-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--manti-space-2);
+}
+
+.color-swatch-picker-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--manti-space-4);
+  align-items: flex-start;
+}
+
+.color-swatch-picker-readout {
+  display: flex;
+  align-items: center;
+  gap: var(--manti-space-2);
+}
+
+.color-swatch-picker-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--manti-space-6);
+  align-items: flex-start;
+}
+
 .combobox-field {
   width: 100%;
   max-width: calc(var(--manti-space-16) * 5);
