@@ -1004,6 +1004,9 @@ export const componentTokens = {
     'item-font-size',
     'branch-indent',
     'leaf-indent',
+    'end-gap',
+    'end-offset',
+    'end-font-size',
   ],
 } as const;
 
