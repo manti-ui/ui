@@ -21,8 +21,9 @@ machine manages arrow keys, roving focus, selection, and form behavior.
 ## Card layout
 
 Set `layout="card"` to render each option as a selectable tile. Override
-`--manti-radio-group-columns` to lay tiles out in a multi-column grid while
-keeping the single-tab-stop radio keyboard model.
+`--manti-radio-group-columns` to lay tiles out in a multi-column grid (falling
+back responsively via `--manti-radio-group-card-min-width` on narrow viewports)
+while keeping the single-tab-stop radio keyboard model.
 
 <Demo name="radio-group/cards" />
 
