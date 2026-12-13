@@ -4,6 +4,9 @@
  * dialog anatomy under a `drawer` scope: the positioner pins the translucent content
  * to the chosen edge (`data-placement`) and the content slides in on open.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='drawer'][data-part='backdrop'] {
     position: fixed;

@@ -4,6 +4,13 @@
  * panel holds the two-dimensional area, channel sliders, and copy controls.
  * The swatch background is user data, not a token.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './button.css';
+@import './field.css';
+@import './tabs.css';
+
 @layer manti.components {
   [data-scope='color-picker'][data-part='root'] {
     display: flex;

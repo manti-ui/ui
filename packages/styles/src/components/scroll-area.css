@@ -5,6 +5,9 @@
  * draggable and (by default) stays visible while content overflows, so it never
  * auto-hides out from under the pointer like a native overlay scrollbar.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='scroll-area'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */

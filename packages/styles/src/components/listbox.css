@@ -3,6 +3,9 @@
  * a translucent panel; the highlighted row (`data-highlighted`) lifts and the
  * selected row (`data-state='checked'`) shows the active-variant check.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='listbox'][data-part='root'] {
     display: flex;

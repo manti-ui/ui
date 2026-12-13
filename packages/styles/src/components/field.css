@@ -7,6 +7,9 @@
  * the password affordances Input adds for `type="password"`; they live on this
  * scope because Input owns them, and inherit every field token and theme.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='field'][data-part='root'] {
     display: flex;

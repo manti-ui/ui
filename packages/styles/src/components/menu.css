@@ -2,6 +2,9 @@
  * Menu — backed by the Zag.js menu machine. A translucent dropdown of commands with
  * keyboard navigation. The highlighted item is driven by `data-highlighted`.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='menu'][data-part='positioner'] {
     --manti-menu-z-index: var(--manti-z-popover);

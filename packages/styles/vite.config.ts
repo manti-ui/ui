@@ -1,5 +1,5 @@
+import { basename, resolve } from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 
 import { defineConfig, type Plugin } from 'vite';
 
@@ -52,6 +52,16 @@ function emitStandaloneCss(): Plugin {
   };
 }
 
+const componentEntries = Object.fromEntries(
+  readdirSync(resolve(import.meta.dirname, 'src/components'))
+    .filter((file) => file.endsWith('.css'))
+    .sort()
+    .map((file) => [
+      `components/${basename(file, '.css')}`,
+      resolve(import.meta.dirname, 'src/components', file),
+    ]),
+);
+
 export default defineConfig({
   plugins: [emitStandaloneCss()],
   css: {
@@ -67,15 +77,23 @@ export default defineConfig({
     // safari17.5 keeps that prefix AND still preserves `light-dark()` (supported
     // from 17.5), so the documented theming behavior is unaffected.
     cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    cssCodeSplit: true,
     cssMinify: 'lightningcss',
     lib: {
-      cssFileName: 'index',
-      entry: 'src/lib-entry.ts',
+      entry: resolve(import.meta.dirname, 'src/lib-entry.ts'),
       fileName: 'index',
       formats: ['es'],
     },
     rollupOptions: {
       external: ['@manti-ui/tokens'],
+      input: {
+        index: resolve(import.meta.dirname, 'src/lib-entry.ts'),
+        base: resolve(import.meta.dirname, 'src/base-entry.css'),
+        ...componentEntries,
+      },
+      output: {
+        assetFileNames: '[name][extname]',
+      },
     },
   },
 });

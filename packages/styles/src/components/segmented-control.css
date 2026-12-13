@@ -7,6 +7,9 @@
  * The sliding pill fills with the active variant (`--variant-solid`); the selected
  * segment's label flips to `--variant-on-solid`. Variant defaults to primary.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='segmented-control'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
@@ -131,7 +134,7 @@
     font-family: var(--manti-font-sans);
     font-size: var(--manti-text-sm);
     font-weight: var(--manti-weight-medium);
-    line-height: inherit;
+    line-height: var(--manti-leading-control);
   }
 
   [data-scope='segmented-control'][data-part='root'][data-size='lg']

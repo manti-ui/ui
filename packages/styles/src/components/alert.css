@@ -2,6 +2,9 @@
  * Alert — an inline message with an icon, title, description, and an optional
  * dismiss action. Always a soft panel; the color variant sets the hue.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='alert'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
