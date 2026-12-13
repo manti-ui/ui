@@ -1,0 +1,81 @@
+---
+title: ColorSwatchPicker
+slug: /components/color-swatch-picker
+group: Inputs
+order: 23
+description: 'ColorSwatchPicker is a single-select listbox of named ColorSwatch options supporting grid and stack layouts, 2D arrow-key navigation, color-name typeahead, and a two-ring selected cue.'
+---
+
+# ColorSwatchPicker
+
+ColorSwatchPicker is a single-select listbox of
+[ColorSwatch](/components/color-swatch) options powered by Zag's `listbox`
+machine. Each option is announced by its color's generated English name (or its
+custom `colorName`) and framed by a border-only two-ring selection indicator
+(`--manti-text` outer ring + `--manti-bg` inner ring) that holds contrast on
+white, black, and mid-luminance fills in both light and dark themes.
+
+Use `value` and `onValueChange` for controlled selection, or `defaultValue` for
+uncontrolled usage. Omit both to start with nothing selected.
+
+<Demo name="color-swatch-picker/basic" />
+
+## Grid layout, sizes, and disabled state
+
+`layout="grid"` (the default) arranges swatches into rows of `columns` (default
+`Math.min(items.length, 8)`) with two-dimensional arrow-key navigation. `size`
+follows the shared `sm | md | lg` channel and forwards directly to each nested
+`ColorSwatch`. Pass `disabled` to lock the entire picker.
+
+<Demo name="color-swatch-picker/grid" />
+
+## Stack layout and custom names
+
+Set `layout="stack"` to keep all swatches in a single line, controlled by
+`orientation="horizontal"` or `orientation="vertical"` (default). Supplying
+`colorName` on an item replaces the generated name for both screen readers and
+keyboard typeahead — focus the picker below and press `s` to jump straight to
+`"Sunset"`.
+
+<Demo name="color-swatch-picker/stack" />
+
+## Keyboard navigation and forced colors
+
+The `content` part holds DOM focus and tracks the active option with
+`aria-activedescendant`, drawing an offset focus ring outside the selection
+rings so focus and selection never compete for the same border.
+
+- **Arrow keys**: move in two dimensions in `grid` mode, or along the active
+  axis in `stack` mode.
+- **Home / End**: jump to the first or last swatch.
+- **Space / Enter**: select the highlighted swatch (moving highlight alone does
+  not change the selected value).
+- **Typeahead**: typing the start of a color's generated or custom `colorName`
+  moves highlight to the matching swatch.
+
+Under `forced-colors: active`, unselected options paint their border `Canvas`,
+the selected option draws its outer ring in `Highlight` and inner ring in
+`CanvasText`, and the focus outline uses `CanvasText`.
+
+## API
+
+<PropsTable component="color-swatch-picker" />
+
+### `ColorSwatchPickerItem`
+
+Each entry in `items` has the following shape:
+
+| Property    | Type     | Description                                                                         |
+| ----------- | -------- | ----------------------------------------------------------------------------------- |
+| `color`     | `string` | Required. Any CSS color string; displayed in the swatch and used as the item value. |
+| `colorName` | `string` | Optional human name replacing the generated English color name and typeahead label. |
+
+## Styling
+
+### Anatomy
+
+<Anatomy component="color-swatch-picker" />
+
+### Tokens
+
+<TokenTable component="color-swatch-picker" />

@@ -33,15 +33,17 @@ const api = component.connect(service, normalizeProps);
 
 Some components reuse an existing adapter:
 
-| Component        | Machine    |
-| ---------------- | ---------- |
-| Calendar         | DatePicker |
-| ContextMenu      | Menu       |
-| Drawer           | Dialog     |
-| SegmentedControl | RadioGroup |
+| Component         | Machine    |
+| ----------------- | ---------- |
+| Calendar          | DatePicker |
+| ColorSwatchPicker | Listbox    |
+| ContextMenu       | Menu       |
+| Drawer            | Dialog     |
+| SegmentedControl  | RadioGroup |
 
 Manti also authors framework-agnostic behavior for Shortcut, Swipe, and
-DataTable. Marquee and ScrollArea are Manti components without Zag machines.
+DataTable. ColorSwatch, Marquee, and ScrollArea are Manti components without
+Zag machines.
 
 Shelved source remains under `backlog/` and ships in no package. See the
 [component catalog](/components) for currently available React components.

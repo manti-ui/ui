@@ -14,7 +14,9 @@ eyedropper, and an editable copy field. `format` controls the output string;
 `colorSpace="oklch"` keeps palette interaction in native OKLCH channels, so
 changing the area or sliders does not round-trip through sRGB. `defaultFormat`
 sets the initial format when `format` is uncontrolled. Use `formats` to limit
-the copy tabs; the selected format is included automatically.
+the copy tabs; the selected format is included automatically. For a static named
+swatch, use [ColorSwatch](/components/color-swatch); to pick from a fixed
+palette, use [ColorSwatchPicker](/components/color-swatch-picker).
 
 <Demo name="color-picker/basic" center />
 
