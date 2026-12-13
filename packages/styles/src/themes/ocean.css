@@ -4,25 +4,19 @@
 
 @layer manti.theme {
   :root {
-    --manti-accent-fill: light-dark(#7ce2fe, #7ce2fe);
-    --manti-selection-bg: light-dark(#bee7f5, #154467);
-  }
-  [data-variant='primary'] {
-    --variant-solid: light-dark(#7ce2fe, #7ce2fe);
-    --variant-solid-hover: light-dark(#74daf8, #a8eeff);
-    --variant-solid-active: color-mix(
-      in oklab,
-      light-dark(#74daf8, #a8eeff) 88%,
-      var(--manti-gray-12)
-    );
-    --variant-on-solid: var(--manti-text-on-bright);
-    --variant-soft-bg: light-dark(#e1f6fd, #112840);
-    --variant-soft-bg-hover: light-dark(#d1f0fa, #113555);
-    --variant-soft-bg-active: light-dark(#bee7f5, #154467);
-    --variant-soft-text: light-dark(#00749e, #75c7f0);
-    --variant-border: light-dark(#8dcae3, #1f6692);
-    --variant-text: light-dark(#00749e, #75c7f0);
-    --variant-ring: light-dark(#60b3d7, #197cae);
+    --manti-accent-1: light-dark(#f9feff, #0d141f);
+    --manti-accent-2: light-dark(#f1fafd, #111a27);
+    --manti-accent-3: light-dark(#e1f6fd, #112840);
+    --manti-accent-4: light-dark(#d1f0fa, #113555);
+    --manti-accent-5: light-dark(#bee7f5, #154467);
+    --manti-accent-6: light-dark(#a9daed, #1b537b);
+    --manti-accent-7: light-dark(#8dcae3, #1f6692);
+    --manti-accent-8: light-dark(#60b3d7, #197cae);
+    --manti-accent-9: light-dark(#7ce2fe, #7ce2fe);
+    --manti-accent-10: light-dark(#74daf8, #a8eeff);
+    --manti-accent-11: light-dark(#00749e, #75c7f0);
+    --manti-accent-12: light-dark(#1d3e56, #c2f3ff);
+    --manti-accent-ink: var(--manti-ink-dark);
   }
   [data-variant='info'] {
     --variant-solid: light-dark(#00a2c7, #00a2c7);
