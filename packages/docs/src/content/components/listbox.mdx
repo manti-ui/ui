@@ -8,8 +8,8 @@ description: Listbox is a selectable list of value and label options with roving
 
 # Listbox
 
-Pass options as `{ value, label, disabled? }`. The machine manages roving focus,
-typeahead, and selection.
+Pass options as `{ value, label, textValue?, disabled? }`. The machine manages
+roving focus, typeahead, and selection.
 
 <Demo name="listbox/basic" center />
 
@@ -26,6 +26,13 @@ same size.
 Set `selectionMode="multiple"` and use array values.
 
 <Demo name="listbox/multiple" center />
+
+## Rich options
+
+An option's `label` accepts any `ReactNode` (such as an `Avatar`, secondary
+line, or `Badge`). Supply a plain-text `textValue` whenever `label` is not a
+string; typeahead and each option's accessible name read `textValue ?? label`.
+Extra fields on custom item objects are preserved via `ListboxProps<TItem>`.
 
 ## API
 

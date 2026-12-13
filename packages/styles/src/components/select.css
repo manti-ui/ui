@@ -151,7 +151,6 @@
       border-color: var(--manti-border);
       border-bottom-width: 0;
     }
-
   }
 
   [data-scope='select'][data-part='root'][data-appearance='fill'][data-invalid]
@@ -319,6 +318,20 @@
       color: var(--manti-text-subtle);
       cursor: not-allowed;
     }
+  }
+
+  [data-scope='select'][data-part='item-text'] {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--manti-select-item-gap);
+    min-width: 0;
+  }
+
+  [data-scope='select'][data-part='item'][data-disabled]
+    [data-part='item-text']
+    > * {
+    opacity: var(--manti-opacity-disabled);
   }
 
   [data-scope='select'][data-part='item-indicator'] {

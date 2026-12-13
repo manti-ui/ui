@@ -489,6 +489,20 @@
     }
   }
 
+  [data-scope='combobox'][data-part='item-text'] {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--manti-combobox-item-gap);
+    min-width: 0;
+  }
+
+  [data-scope='combobox'][data-part='item'][data-disabled]
+    [data-part='item-text']
+    > * {
+    opacity: var(--manti-opacity-disabled);
+  }
+
   [data-scope='combobox'][data-part='item-indicator'] {
     display: inline-flex;
     flex: none;

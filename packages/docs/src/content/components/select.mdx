@@ -8,8 +8,8 @@ description: Select is a listbox control taking value and label options with str
 
 # Select
 
-Pass options as `{ value, label, disabled? }`. Values are string arrays for both
-single and multiple selection.
+Pass options as `{ value, label, textValue?, disabled? }`. Values are string
+arrays for both single and multiple selection.
 
 <Demo name="select/basic" center />
 
@@ -26,6 +26,14 @@ rows.
 ## Multiple selection
 
 <Demo name="select/multiple" center />
+
+## Rich options
+
+An option's `label` accepts any `ReactNode` (such as an `Avatar` beside a name
+and handle). Supply a plain-text `textValue` whenever `label` is not a string;
+the trigger, typeahead, hidden `<option>`, and each option's accessible name all
+read `textValue ?? label`. Extra fields on custom item objects are preserved via
+`SelectProps<TItem>`.
 
 ## API
 

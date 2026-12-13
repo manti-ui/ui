@@ -8,8 +8,9 @@ description: Combobox is a typeahead select that filters an options array by lab
 
 # Combobox
 
-Pass options as `{ value, label, disabled?, group? }`. Filtering runs by label while the
-Zag.js machine manages focus, keyboard navigation, and selection.
+Pass options as `{ value, label, textValue?, disabled?, group? }`. Filtering
+runs by each item's plain-text value (`textValue ?? label`) while the Zag.js
+machine manages focus, keyboard navigation, and selection.
 
 <Demo name="combobox/basic" center />
 
@@ -37,6 +38,16 @@ using their key as the heading; groups with no matching rows hide their heading
 while the user types.
 
 <Demo name="combobox/grouped" center />
+
+## Rich options
+
+An option's `label` accepts any `ReactNode`, such as an `Avatar` paired with
+two lines of `Text`. Whenever `label` is not a string, supply a plain-text
+`textValue` — built-in filtering, the input text, multi-select chips, remove
+buttons, and each option's accessible name all read `textValue ?? label`. Extra
+fields on custom item types flow typed into `filter`.
+
+<Demo name="combobox/user-picker" center />
 
 ## Remote search
 

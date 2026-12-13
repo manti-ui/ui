@@ -5,8 +5,9 @@ export const meta: ComponentMeta = {
   props: [
     {
       name: 'items',
-      type: 'SelectItem[]',
-      description: 'The options. Each is `{ value, label, disabled? }`.',
+      type: 'TItem[]',
+      description:
+        'The options (TItem extends SelectItem). Each is { value, label, textValue?, disabled? } plus any extra consumer fields. label accepts any ReactNode; supply a plain-text textValue whenever label is not a string for typeahead, the trigger text, the hidden <option>, and the option’s accessible name.',
     },
     {
       name: 'label',
@@ -98,6 +99,7 @@ export const meta: ComponentMeta = {
     },
     { part: 'content', description: 'The translucent listbox panel.' },
     { part: 'item', description: 'Each selectable option.' },
+    { part: 'item-text', description: 'The option label content.' },
     {
       part: 'item-indicator',
       description: 'The checkmark shown on the selected option.',
