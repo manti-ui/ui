@@ -24,6 +24,11 @@ import { Input } from '../Input/Input.js';
 import { Tabs } from '../Tabs/Tabs.js';
 
 import type { ColorPickerProps } from './ColorPicker.js';
+import {
+  resolveColorName,
+  triggerLabel,
+  withColorName,
+} from './color-utils.js';
 
 type DragTarget = 'area' | 'hue' | 'alpha';
 type SliderChannel = 'hue' | 'alpha';
@@ -100,6 +105,7 @@ export function NativeColorPicker({
   onFormatChange,
   onValueChange,
   showValueText = true,
+  colorName,
   placement = 'bottom-start',
   disabled,
   name,
@@ -157,6 +163,7 @@ export function NativeColorPicker({
 
   const formatted = formatColorValue(color, selectedFormat);
   const swatchColor = formatOklchValue(color);
+  const spokenName = resolveColorName(formatted, color, colorName);
   const gradients = getOklchGradients(color);
   const areaPosition = getOklchAreaPosition(color);
 
@@ -365,7 +372,10 @@ export function NativeColorPicker({
           aria-valuemin={range.minValue}
           aria-valuemax={range.maxValue}
           aria-valuenow={channelValue}
-          aria-valuetext={`${channel} ${channelValue}`}
+          aria-valuetext={withColorName(
+            `${channel} ${channelValue}`,
+            spokenName,
+          )}
           onKeyDown={(event) => updateChannelFromKey(event, channel)}
           style={{
             left: `${offset * 100}%`,
@@ -402,7 +412,7 @@ export function NativeColorPicker({
           {...focusVisibleProps}
           data-scope="color-picker"
           data-part="trigger"
-          aria-label={`Select color. Current color is ${formatted}`}
+          aria-label={triggerLabel(spokenName, formatted)}
           disabled={disabled}
           data-value-text={showValueText}
         >
@@ -455,7 +465,10 @@ export function NativeColorPicker({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={areaPosition.x * 100}
-                aria-valuetext={`chroma ${color.chroma}, lightness ${color.lightness}`}
+                aria-valuetext={withColorName(
+                  `chroma ${color.chroma}, lightness ${color.lightness}`,
+                  spokenName,
+                )}
                 onKeyDown={updateAreaFromKey}
                 style={{
                   left: `${areaPosition.x * 100}%`,
