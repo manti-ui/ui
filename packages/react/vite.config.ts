@@ -3,11 +3,13 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   build: {
     lib: {
-      // Multi-entry: the root package plus the standalone `@manti-ui/react/shortcut`
-      // subpath. Output file names follow the entry keys (`index.js`, `shortcut.js`).
+      // Multi-entry: the root package plus standalone subpaths
+      // (`@manti-ui/react/shortcut`, `@manti-ui/react/data-table`). Output file
+      // names follow the entry keys (`index.js`, `shortcut.js`, `data-table.js`).
       entry: {
         index: 'src/index.ts',
         shortcut: 'src/shortcut/index.ts',
+        'data-table': 'src/data-table/index.ts',
       },
       formats: ['es'],
     },

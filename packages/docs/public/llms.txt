@@ -411,7 +411,9 @@ Guide: https://manti.design/guides/tailwind
 - [Carousel](https://manti.design/components/carousel): drag, keyboard, and
   snap-based slides.
 - [DataTable](https://manti.design/components/data-table): typed TanStack-backed
-  grid with sorting, filtering, pagination, and selection.
+  grid with sorting, filtering, pagination, and selection. Import from
+  `@manti-ui/react/data-table` and install the optional peer
+  `@tanstack/react-table`.
 - [Marquee](https://manti.design/components/marquee): reduced-motion-aware
   looping content strip.
 - [ScrollArea](https://manti.design/components/scroll-area): bounded viewport

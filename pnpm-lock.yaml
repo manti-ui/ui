@@ -177,9 +177,6 @@ importers:
 
   packages/folds:
     dependencies:
-      '@tanstack/table-core':
-        specifier: ^8.21.3
-        version: 8.21.3
       '@zag-js/accordion':
         specifier: ^1.43.0
         version: 1.43.0
@@ -297,6 +294,10 @@ importers:
       '@zag-js/tree-view':
         specifier: ^1.43.0
         version: 1.43.0
+    devDependencies:
+      '@tanstack/table-core':
+        specifier: ^8.21.3
+        version: 8.21.3
 
   packages/oklava:
     dependencies:
@@ -328,13 +329,13 @@ importers:
       '@manti-ui/tokens':
         specifier: workspace:^
         version: link:../tokens
-      '@tanstack/react-table':
-        specifier: ^8.21.3
-        version: 8.21.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@zag-js/react':
         specifier: ^1.43.0
         version: 1.43.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
     devDependencies:
+      '@tanstack/react-table':
+        specifier: ^8.21.3
+        version: 8.21.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       react:
         specifier: ^19.2.7
         version: 19.2.7

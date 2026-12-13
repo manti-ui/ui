@@ -5,7 +5,7 @@ import type {
   ReactNode,
   TdHTMLAttributes,
 } from 'react';
-import { table as tableContract } from '@manti-ui/folds';
+import { table as tableContract } from '@manti-ui/folds/table';
 import {
   flexRender,
   getCoreRowModel,

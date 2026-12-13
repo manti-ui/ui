@@ -2,9 +2,12 @@ import { useState } from 'react';
 import type { Story, StoryDefault } from '@ladle/react';
 
 import { Badge } from '../Badge/Badge.js';
-import { DataTable } from './DataTable.js';
-import type { DataTableColumn, DataTableProps } from './DataTable.js';
-import type { DataTableRowComponentProps } from './DataTable.js';
+import { DataTable } from '@manti-ui/react/data-table';
+import type {
+  DataTableColumn,
+  DataTableProps,
+  DataTableRowComponentProps,
+} from '@manti-ui/react/data-table';
 
 interface Invoice {
   id: string;
