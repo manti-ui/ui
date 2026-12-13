@@ -101,7 +101,7 @@ export const meta: ComponentMeta = {
     {
       part: 'trigger',
       description:
-        'The button that opens the picker; shows the current swatch and value.',
+        'The button that opens the picker; shows the current swatch and value, and announces the color name.',
     },
     {
       part: 'value-swatch',
