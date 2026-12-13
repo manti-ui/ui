@@ -28,25 +28,19 @@
     --manti-gray-a10: light-dark(#00100a83, #e5fdf674);
     --manti-gray-a11: light-dark(#000a07a0, #f4fefbb0);
     --manti-gray-a12: light-dark(#000805e5, #fdfffeed);
-    --manti-accent-fill: light-dark(#46a758, #46a758);
-    --manti-selection-bg: light-dark(#c9e8ca, #25482d);
-  }
-  [data-variant='primary'] {
-    --variant-solid: light-dark(#46a758, #46a758);
-    --variant-solid-hover: light-dark(#3e9b4f, #53b365);
-    --variant-solid-active: color-mix(
-      in oklab,
-      light-dark(#3e9b4f, #53b365) 88%,
-      var(--manti-gray-12)
-    );
-    --variant-on-solid: var(--manti-text-on-accent);
-    --variant-soft-bg: light-dark(#e9f6e9, #1b2a1e);
-    --variant-soft-bg-hover: light-dark(#daf1db, #1d3a24);
-    --variant-soft-bg-active: light-dark(#c9e8ca, #25482d);
-    --variant-soft-text: light-dark(#2a7e3b, #71d083);
-    --variant-border: light-dark(#94ce9a, #366740);
-    --variant-text: light-dark(#2a7e3b, #71d083);
-    --variant-ring: light-dark(#65ba74, #3e7949);
+    --manti-accent-1: light-dark(#fbfefb, #0e1511);
+    --manti-accent-2: light-dark(#f5fbf5, #141a15);
+    --manti-accent-3: light-dark(#e9f6e9, #1b2a1e);
+    --manti-accent-4: light-dark(#daf1db, #1d3a24);
+    --manti-accent-5: light-dark(#c9e8ca, #25482d);
+    --manti-accent-6: light-dark(#b2ddb5, #2d5736);
+    --manti-accent-7: light-dark(#94ce9a, #366740);
+    --manti-accent-8: light-dark(#65ba74, #3e7949);
+    --manti-accent-9: light-dark(#46a758, #46a758);
+    --manti-accent-10: light-dark(#3e9b4f, #53b365);
+    --manti-accent-11: light-dark(#2a7e3b, #71d083);
+    --manti-accent-12: light-dark(#203c25, #c2f0c2);
+    --manti-accent-ink: var(--manti-ink-light);
   }
   [data-variant='success'] {
     --variant-solid: light-dark(#29a383, #29a383);

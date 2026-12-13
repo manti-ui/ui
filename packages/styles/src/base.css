@@ -74,8 +74,8 @@
   }
 
   /* Text selection picks up the primary accent — the one deliberate spot of
-     brand colour outside the semantic variants. It paints tomato-5, the
-     selected-state step, under gray-12 text. */
+     brand colour outside the semantic variants. It paints accent-5 (tomato-5
+     by default), the selected-state step, under gray-12 text. */
   ::selection {
     background: var(--manti-selection-bg);
     color: var(--manti-selection-text);
