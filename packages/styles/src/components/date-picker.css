@@ -4,6 +4,9 @@
  * cells carry machine state (`data-selected`, `data-today`, `data-in-range`,
  * `data-disabled`, `data-outside-range`).
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='date-picker'][data-part='root'] {
     display: flex;

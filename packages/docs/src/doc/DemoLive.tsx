@@ -3,6 +3,7 @@ import * as React from 'react';
 import type { ReactNode } from 'react';
 import * as manti from '@manti-ui/react';
 import { Alert, Button } from '@manti-ui/react';
+import { DataTable } from '@manti-ui/react/data-table';
 import { LiveContext, LiveEditor, LiveProvider, LivePreview } from 'react-live';
 import { Highlight, Prism } from 'prism-react-renderer';
 import type { PrismTheme } from 'prism-react-renderer';
@@ -39,7 +40,7 @@ function bindable(namespace: object) {
 // What the demo code can reach without importing. `scope` is react-live's stand-in for
 // the module system, so it has to cover exactly what the demo files import: every Manti
 // export, plus React and its hooks. `React` itself is included for `React.*` access.
-const scope = { React, ...bindable(React), ...bindable(manti) };
+const scope = { React, ...bindable(React), ...bindable(manti), DataTable };
 
 export interface DemoLiveProps {
   /** The demo's source, verbatim — imports and all. */

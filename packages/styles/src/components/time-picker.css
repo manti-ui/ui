@@ -3,6 +3,11 @@
  * flat field; the portalled panel lays out hour/minute/period columns of
  * selectable cells (`data-selected` highlights the active value).
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './scroll-area.css';
+
 @layer manti.components {
   [data-scope='time-picker'][data-part='root'] {
     display: flex;

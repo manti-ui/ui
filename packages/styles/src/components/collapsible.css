@@ -3,6 +3,9 @@
  * machine. The content animates its height smoothly using the `--height` custom
  * property the machine exposes.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='collapsible'][data-part='root'] {
     display: flex;

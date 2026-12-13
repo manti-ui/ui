@@ -1,5 +1,6 @@
-import { Badge, DataTable } from '@manti-ui/react';
-import type { DataTableColumn } from '@manti-ui/react';
+import { Badge } from '@manti-ui/react';
+import { DataTable } from '@manti-ui/react/data-table';
+import type { DataTableColumn } from '@manti-ui/react/data-table';
 
 interface Invoice {
   id: string;
@@ -34,11 +35,7 @@ const columns: DataTableColumn<Invoice>[] = [
     header: 'Status',
     cell: ({ getValue }) => {
       const status = getValue<Invoice['status']>();
-      return (
-        <Badge variant={statusVariant[status]}>
-          {status}
-        </Badge>
-      );
+      return <Badge variant={statusVariant[status]}>{status}</Badge>;
     },
   },
   {

@@ -7,6 +7,9 @@
  * without breaking the document outline. `data-level='1'` is the one place the
  * rank feeds the look, matching the bold/semibold split the docs prose uses.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='heading'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */

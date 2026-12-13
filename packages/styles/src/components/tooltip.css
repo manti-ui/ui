@@ -3,6 +3,9 @@
  * `positioner`; the `content` bubble fades and lifts in smoothly on open
  * (`data-state="open"`).
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='tooltip'][data-part='trigger'] {
     display: inline-flex;

@@ -32,6 +32,11 @@
       "development": "./src/shortcut/index.ts",
       "types": "./dist/shortcut/index.d.ts",
       "import": "./dist/shortcut.js"
+    },
+    "./data-table": {
+      "development": "./src/data-table/index.ts",
+      "types": "./dist/data-table/index.d.ts",
+      "import": "./dist/data-table.js"
     }
   },
   "main": "./dist/index.js",
@@ -47,6 +52,10 @@
       "./shortcut": {
         "types": "./dist/shortcut/index.d.ts",
         "import": "./dist/shortcut.js"
+      },
+      "./data-table": {
+        "types": "./dist/data-table/index.d.ts",
+        "import": "./dist/data-table.js"
       }
     },
     "main": "./dist/index.js",
@@ -60,15 +69,21 @@
   "dependencies": {
     "@manti-ui/folds": "workspace:^",
     "@manti-ui/tokens": "workspace:^",
-    "@tanstack/react-table": "^8.21.3",
     "@zag-js/react": "^1.43.0"
   },
   "peerDependencies": {
     "@manti-ui/styles": "workspace:^",
+    "@tanstack/react-table": "^8.21.3",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
+  "peerDependenciesMeta": {
+    "@tanstack/react-table": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@tanstack/react-table": "^8.21.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   }

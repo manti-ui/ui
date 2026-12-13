@@ -3,6 +3,9 @@
  * machine. Tags are variant soft pills inside the shared flat field surface;
  * the entry input flows after the last tag and wraps as needed.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='tags-input'][data-part='root'] {
     display: flex;

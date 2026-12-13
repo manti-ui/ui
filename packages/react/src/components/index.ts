@@ -89,14 +89,6 @@ export type {
 export { ContextMenu } from './ContextMenu/ContextMenu.js';
 export type { ContextMenuProps } from './ContextMenu/ContextMenu.js';
 
-export { DataTable } from './DataTable/DataTable.js';
-export type {
-  DataTableColumn,
-  DataTableProps,
-  DataTableRowComponentProps,
-  DataTableSize,
-} from './DataTable/DataTable.js';
-
 export { DatePicker } from './DatePicker/DatePicker.js';
 export type { DatePickerProps } from './DatePicker/DatePicker.js';
 

@@ -8,6 +8,11 @@
  * Founder ruling #121:
  * https://github.com/manti-ui/ui/issues/121#issuecomment-7442031152
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './spinner.css';
+
 @layer manti.components {
   [data-scope='button'][data-part='root'] {
     /* Component tokens (Tier 3) — public, semver-stable per-button override
@@ -43,7 +48,7 @@
     font-family: var(--manti-font-sans);
     font-size: var(--manti-button-font-size);
     font-weight: var(--manti-weight-semibold);
-    line-height: var(--manti-leading-tight);
+    line-height: var(--manti-leading-control);
     /* Labels wrap onto centred lines by default so buttons reflow at 320px and
        200% text size (founder ruling #133:
        https://github.com/manti-ui/ui/issues/133#issuecomment-7441674090).

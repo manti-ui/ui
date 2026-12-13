@@ -4,6 +4,9 @@
  * (`data-selected`) takes the soft variant. Branch content indents one step per
  * depth and the chevron rotates on expand (`data-state='open'`).
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='tree-view'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */

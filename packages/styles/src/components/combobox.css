@@ -3,6 +3,12 @@
  * control is a flat field with an inline toggle; the portalled content matches
  * the Select/Listbox anatomy.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
+@import './scroll-area.css';
+@import './spinner.css';
+
 @layer manti.components {
   /* The control lives in the root and the listbox in the portalled positioner,
      so anything both sides need is declared on both: the adapter stamps the

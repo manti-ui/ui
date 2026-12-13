@@ -3,6 +3,9 @@
  * preview than the tooltip, sharing the translucent panel material. Fades and lifts
  * in on open.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='hover-card'][data-part='positioner'] {
     z-index: var(--manti-z-popover) !important;

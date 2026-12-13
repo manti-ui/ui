@@ -7,6 +7,9 @@
  * shape. In forced colors only the fill opts out of the palette, so it keeps
  * its real color, while the edge is drawn in `CanvasText`.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='color-swatch'][data-part='root'] {
     /* Component tokens (Tier 3) — public per-component override surface. Size

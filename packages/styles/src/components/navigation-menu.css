@@ -3,6 +3,9 @@
  * in a horizontal bar; the active dropdown reveals a translucent content card of
  * links. The indicator tracks the open trigger.
  */
+@layer manti.reset, manti.tokens, manti.theme, manti.base, manti.components,
+  manti.motion;
+
 @layer manti.components {
   [data-scope='navigation-menu'][data-part='root'] {
     position: relative;
