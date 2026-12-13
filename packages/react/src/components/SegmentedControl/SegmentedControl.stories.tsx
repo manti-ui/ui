@@ -1,5 +1,8 @@
+import type { CSSProperties } from 'react';
 import type { Story, StoryDefault } from '@ladle/react';
 
+import { Code } from '../Code/Code.js';
+import { Text } from '../Text/Text.js';
 import { SegmentedControl } from './SegmentedControl.js';
 import type { SegmentedControlProps } from './SegmentedControl.js';
 
@@ -72,3 +75,40 @@ WithDisabledSegment.args = {
     { value: 'fried', label: 'Fried', disabled: true },
   ],
 };
+
+/**
+ * `lg` follows `--manti-size-control-height` (2.7rem / 43.2px). Override
+ * `--manti-segmented-control-height` for a 44px touch target on this control
+ * alone, or `--manti-control-height-lg` for every control.
+ */
+export const TouchTargetOverride: Story<SegmentedControlProps> = () => (
+  <div
+    style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 'var(--manti-space-3)',
+      alignItems: 'flex-start',
+    }}
+  >
+    <Text size="sm" emphasis="muted">
+      Override <Code>--manti-segmented-control-height</Code> (or{' '}
+      <Code>--manti-control-height-lg</Code> for every control) to reach a 44px
+      touch target.
+    </Text>
+    <SegmentedControl
+      size="lg"
+      defaultValue="grid"
+      rootProps={{
+        'aria-label': 'Layout (44px touch target)',
+        style: {
+          '--manti-segmented-control-height': 'var(--manti-space-11)',
+        } as CSSProperties,
+      }}
+      items={[
+        { value: 'list', label: 'List' },
+        { value: 'grid', label: 'Grid' },
+        { value: 'board', label: 'Board' },
+      ]}
+    />
+  </div>
+);
