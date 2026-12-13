@@ -21,8 +21,8 @@ export default {
 } satisfies StoryDefault;
 
 const SCHEMES = ['light', 'dark'] as const;
-const BADGE_VARIANTS = variants.filter(
-  (variant): variant is BadgeVariant => variant !== 'tertiary',
+const BADGE_VARIANTS: readonly BadgeVariant[] = variants.filter(
+  (variant) => variant !== 'tertiary',
 );
 
 const page: CSSProperties = {

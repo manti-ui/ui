@@ -3,13 +3,18 @@ title: Button
 slug: /components/button
 group: Buttons & Actions
 order: 11
-description: Button is an action control with seven variants plus a link treatment, sizes, leading and trailing icon parts, a loading state, and an as prop for anchors.
+description: Button is an action control with separate variant (hue) and appearance (solid, soft, outline, ghost, link) axes, four sizes, icon parts, loading state, and an as prop for anchors.
 ---
 
 # Button
 
-Button supports the seven built-in variants, custom `MantiVariant` strings, and
-a Button-only `link` treatment.
+Button separates **hue** (`variant`) from **emphasis** (`appearance`):
+
+- `variant` selects the color palette — built-in hues (`primary`, `success`,
+  `info`, `danger`) or any custom `[data-variant='<name>']` block that defines
+  the `--variant-*` tokens.
+- `appearance` selects the surface treatment — `solid` (default), `soft`,
+  `outline`, `ghost`, or `link`.
 
 Set `as="a"` for navigation without nesting interactive elements. Native props
 and the ref type follow the selected root. Leading and trailing icons are
@@ -17,6 +22,25 @@ decorative and render in public `leading-icon` / `trailing-icon` anatomy parts;
 the accessible name must come from children or `aria-label`.
 
 <Demo name="button/variants" center />
+
+## Appearances
+
+Every built-in and custom `variant` composes with all five appearances from the
+`--variant-*` tokens alone, with no component-specific CSS.
+
+<Demo name="button/appearances" />
+
+### Migrating legacy `variant` values
+
+The emphasis values previously passed to `variant` continue to render as
+deprecated aliases (removed in 1.0) and warn once in development:
+
+| Deprecated `variant`  | Replacement `appearance` |
+| --------------------- | ------------------------ |
+| `variant="secondary"` | `appearance="soft"`      |
+| `variant="tertiary"`  | `appearance="ghost"`     |
+| `variant="outline"`   | `appearance="outline"`   |
+| `variant="link"`      | `appearance="link"`      |
 
 ## Sizes
 

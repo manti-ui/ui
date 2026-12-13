@@ -35,6 +35,37 @@ const boxVariants = [
   'outline',
 ] as const;
 
+const appearances = ['solid', 'soft', 'outline', 'ghost', 'link'] as const;
+
+const hueMatrix = ['primary', 'success', 'info', 'danger', 'ember'] as const;
+
+const disabledHues = ['primary', 'danger', 'ember'] as const;
+
+/**
+ * Custom variant defined strictly as a `[data-variant='ember']` token block
+ * backed by Manti's Radix orange scale — zero component-specific CSS and zero
+ * raw color literals.
+ */
+const customEmberVariantCss = `
+[data-variant='ember'] {
+  --variant-solid: var(--manti-orange-9);
+  --variant-solid-hover: var(--manti-orange-10);
+  --variant-solid-active: color-mix(
+    in oklab,
+    var(--manti-orange-10) 88%,
+    var(--manti-text)
+  );
+  --variant-on-solid: var(--manti-text-on-accent);
+  --variant-soft-bg: var(--manti-orange-3);
+  --variant-soft-bg-hover: var(--manti-orange-4);
+  --variant-soft-bg-active: var(--manti-orange-5);
+  --variant-soft-text: var(--manti-orange-11);
+  --variant-border: var(--manti-orange-7);
+  --variant-text: var(--manti-orange-11);
+  --variant-ring: var(--manti-orange-8);
+}
+`;
+
 const sizes = ['xs', 'sm', 'md', 'lg'] as const;
 
 const row: CSSProperties = {
@@ -105,6 +136,7 @@ export default {
   args: {
     children: 'Knead dough',
     variant: 'primary',
+    appearance: 'solid',
     size: 'md',
     loading: false,
     fullWidth: false,
@@ -113,6 +145,7 @@ export default {
   },
   argTypes: {
     variant: { control: { type: 'select' }, options: allVariants },
+    appearance: { control: { type: 'select' }, options: appearances },
     size: { control: { type: 'inline-radio' }, options: sizes },
   },
   meta: { layout: 'centered' },
@@ -123,12 +156,66 @@ export const Playground: Story<ButtonProps> = (args) => <Button {...args} />;
 export const Variants: Story<ButtonProps> = (args) => (
   <div style={row}>
     {variants.map((variant) => (
-      <Button {...args} key={variant} variant={variant}>
+      <Button {...args} key={variant} variant={variant} appearance={undefined}>
         {variant}
       </Button>
     ))}
   </div>
 );
+
+/**
+ * Hue (`variant`) × emphasis (`appearance`) matrix across built-in hues and a
+ * custom `[data-variant='ember']` token block (no component-specific CSS),
+ * including disabled states for primary, danger, and the custom hue.
+ */
+export const Appearances: Story<ButtonProps> = (args) => (
+  <div style={stack}>
+    <style>{customEmberVariantCss}</style>
+
+    {hueMatrix.map((hue) => (
+      <div key={hue} style={stack}>
+        <Text size="xs" emphasis="muted">
+          {hue === 'ember' ? 'ember (custom [data-variant])' : hue}
+        </Text>
+        <div style={row}>
+          {appearances.map((appearance) => (
+            <Button
+              {...args}
+              key={`${hue}-${appearance}`}
+              variant={hue}
+              appearance={appearance}
+              disabled={false}
+            >
+              {appearance}
+            </Button>
+          ))}
+        </div>
+      </div>
+    ))}
+
+    {disabledHues.map((hue) => (
+      <div key={`disabled-${hue}`} style={stack}>
+        <Text size="xs" emphasis="muted">
+          {hue === 'ember' ? 'ember (custom) — disabled' : `${hue} — disabled`}
+        </Text>
+        <div style={row}>
+          {appearances.map((appearance) => (
+            <Button
+              {...args}
+              key={`disabled-${hue}-${appearance}`}
+              variant={hue}
+              appearance={appearance}
+              disabled
+            >
+              {appearance}
+            </Button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+Appearances.meta = { layout: 'padded' };
 
 export const Sizes: Story<ButtonProps> = (args) => (
   <div style={stack}>
@@ -170,7 +257,13 @@ export const ExtraSmall: Story<ButtonProps> = (args) => (
       </Text>
       <div style={row}>
         {allVariants.map((variant) => (
-          <Button {...args} key={variant} size="xs" variant={variant}>
+          <Button
+            {...args}
+            key={variant}
+            size="xs"
+            variant={variant}
+            appearance={undefined}
+          >
             {variant}
           </Button>
         ))}
@@ -188,6 +281,7 @@ export const ExtraSmall: Story<ButtonProps> = (args) => (
             key={variant}
             size="xs"
             variant={variant}
+            appearance={undefined}
             iconOnly
             aria-label={`${variant} xs icon action`}
           >
@@ -219,6 +313,7 @@ export const ExtraSmall: Story<ButtonProps> = (args) => (
             key={`glyph-${size}`}
             size={size}
             variant="secondary"
+            appearance={undefined}
             iconOnly
             aria-label={`More options (${size})`}
           >
@@ -237,6 +332,7 @@ export const ExtraSmall: Story<ButtonProps> = (args) => (
           {...args}
           size="xs"
           variant="outline"
+          appearance={undefined}
           iconOnly
           aria-label="Upvote"
         >
@@ -247,6 +343,7 @@ export const ExtraSmall: Story<ButtonProps> = (args) => (
           {...args}
           size="xs"
           variant="outline"
+          appearance={undefined}
           iconOnly
           aria-label="Downvote"
         >
@@ -266,6 +363,7 @@ export const WithIcons: Story<ButtonProps> = (args) => (
     <Button
       {...args}
       variant="secondary"
+      appearance={undefined}
       trailingIcon={<span aria-hidden>→</span>}
     >
       Continue
@@ -288,7 +386,7 @@ export const PolymorphicLink: Story<ButtonProps<'a'>> = (args) => (
 export const Disabled: Story<ButtonProps> = (args) => (
   <div style={row}>
     {variants.map((variant) => (
-      <Button {...args} key={variant} variant={variant}>
+      <Button {...args} key={variant} variant={variant} appearance={undefined}>
         {variant}
       </Button>
     ))}
@@ -345,13 +443,18 @@ export const Wrapping: Story<ButtonProps> = (args) => (
         Default wrapping (narrow container)
       </Text>
       <Button {...args}>Mark Ada paid me</Button>
-      <Button {...args} variant="secondary">
+      <Button {...args} variant="secondary" appearance={undefined}>
         Back to this month and review pending payouts
       </Button>
-      <Button {...args} variant="outline" leadingIcon={plusIcon}>
+      <Button
+        {...args}
+        variant="outline"
+        appearance={undefined}
+        leadingIcon={plusIcon}
+      >
         Add member to this batch
       </Button>
-      <Button {...args} variant="secondary">
+      <Button {...args} variant="secondary" appearance={undefined}>
         Supercalifragilisticexpialidocious
       </Button>
       <Button {...args} loading>
@@ -402,6 +505,7 @@ export const Wrapping: Story<ButtonProps> = (args) => (
         <Button
           {...args}
           variant="secondary"
+          appearance={undefined}
           iconOnly
           aria-label="More options"
         >

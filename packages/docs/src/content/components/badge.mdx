@@ -3,15 +3,37 @@ title: Badge
 slug: /components/badge
 group: Data Display
 order: 14
-description: Badge is a compact label or status chip in primary, secondary, success, info, danger and outline variants, with sizes and an optional leading dot marker.
+description: Badge is a compact label or status chip with separate variant (hue) and appearance (solid, soft, outline) axes, sizes, and an optional leading dot marker.
 ---
 
 # Badge
 
-Badge supports every built-in variant except `tertiary`: `primary`, `secondary`,
-`success`, `info`, `danger`, and `outline`.
+Badge separates **hue** (`variant`) from **emphasis** (`appearance`):
+
+- `variant` selects the color palette — built-in hues (`primary`, `success`,
+  `info`, `danger`) or any custom `[data-variant='<name>']` block that defines
+  the `--variant-*` tokens.
+- `appearance` selects the surface treatment — `solid` (default when a hue
+  `variant` is set), `soft` (default when `variant` is omitted), or `outline`.
 
 <Demo name="badge/variants" center />
+
+## Appearances
+
+Every built-in and custom `variant` composes with `solid`, `soft`, and
+`outline` from the `--variant-*` tokens alone, with no component-specific CSS.
+
+<Demo name="badge/appearances" />
+
+### Migrating legacy `variant` values
+
+The emphasis values previously passed to `variant` continue to render as
+deprecated aliases (removed in 1.0) and warn once in development:
+
+| Deprecated `variant`  | Replacement `appearance` |
+| --------------------- | ------------------------ |
+| `variant="secondary"` | `appearance="soft"`      |
+| `variant="outline"`   | `appearance="outline"`   |
 
 ## Dot
 
