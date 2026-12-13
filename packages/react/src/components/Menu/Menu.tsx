@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import type { HTMLAttributes, ReactElement } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { menu } from '@manti-ui/folds';
 import { normalizeProps, useMachine } from '@zag-js/react';
 
@@ -10,6 +10,7 @@ import {
   MenuProvider,
   createMenuNavigate,
   menuParts,
+  useMenuPanelDismiss,
   useMenuSelection,
 } from './MenuParts.js';
 import type { MenuNavigateDetails, MenuSize } from './MenuParts.js';
@@ -44,6 +45,13 @@ export interface MenuProps {
   trigger?: ReactElement;
   /** Declarative commands, groups, separators, options, and submenus. */
   items: MenuItem[];
+  /**
+   * Non-command content rendered inside the floating panel below `role="menu"`
+   * (for example an inline theme `SegmentedControl`). Arrow keys and typeahead
+   * skip the footer; Tab moves into it, interacting with it keeps the menu
+   * open, and Escape or an outside press still closes the panel.
+   */
+  footer?: ReactNode;
   /**
    * Placement relative to the trigger, or to the `getAnchorRect` rect.
    * `bottom-center` aliases `bottom`.
@@ -109,6 +117,7 @@ export interface MenuProps {
 export function Menu({
   trigger,
   items,
+  footer,
   placement = 'bottom-start',
   getAnchorRect,
   finalFocusEl,
@@ -135,6 +144,9 @@ export function Menu({
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const closeRef = useRef<() => void>(() => {});
+  const { panelRef, footerRef, machineHandlers } = useMenuPanelDismiss(() =>
+    closeRef.current(),
+  );
   const service = useMachine(menu.machine, {
     id: baseId,
     positioning: { placement: floatingPlacement, getAnchorRect },
@@ -149,6 +161,7 @@ export function Menu({
       (value) => selection.emit(value, onSelectRef.current),
       () => closeRef.current(),
     ),
+    ...machineHandlers,
   });
   const api = menu.connect(service, normalizeProps);
   closeRef.current = () => api.setOpen(false);
@@ -194,6 +207,9 @@ export function Menu({
         closeRoot: () => api.setOpen(false),
         contentProps,
         contentClassName: cx(className),
+        footer,
+        panelRef,
+        footerRef,
       }}
     >
       {renderTrigger(trigger, api.getTriggerProps())}

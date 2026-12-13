@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import type { AnchorHTMLAttributes } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl.js';
 import { Menu } from './Menu.js';
 import type { MenuActionCommand, MenuItem, MenuProps } from './Menu.js';
 
@@ -822,5 +824,244 @@ describe('Menu', () => {
     await waitFor(() =>
       expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
     );
+  });
+
+  it('renders footer inside the floating panel outside role="menu" without breaking arrows or typeahead', async () => {
+    const onSelect = vi.fn();
+    render(
+      <Menu
+        trigger={<button type="button">Account</button>}
+        defaultOpen
+        onSelect={onSelect}
+        items={[
+          { value: 'profile', label: 'Profile' },
+          { value: 'settings', label: 'Settings' },
+        ]}
+        footer={
+          <SegmentedControl
+            defaultValue="light"
+            rootProps={{ 'aria-label': 'Theme' }}
+            items={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+          />
+        }
+      />,
+    );
+
+    const menu = screen.getByRole('menu');
+    const panel = menu.closest('[data-scope="menu"][data-part="content"]')!;
+    const footer = panel.querySelector(
+      '[data-scope="menu"][data-part="footer"]',
+    )!;
+    const radioGroup = screen.getByRole('radiogroup', { name: 'Theme' });
+
+    expect(panel).toBeInTheDocument();
+    expect(panel.contains(menu)).toBe(true);
+    expect(panel.contains(footer)).toBe(true);
+    expect(footer.contains(radioGroup)).toBe(true);
+    expect(menu.contains(footer)).toBe(false);
+    expect(menu).toHaveAttribute('data-part', 'list');
+
+    // Arrow navigation and typeahead stay strictly on the command items.
+    const profile = screen.getByRole('menuitem', { name: 'Profile' });
+    const settings = screen.getByRole('menuitem', { name: 'Settings' });
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(profile).toHaveAttribute('data-highlighted', ''),
+    );
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(settings).toHaveAttribute('data-highlighted', ''),
+    );
+    // ArrowDown past the last command does not enter the footer.
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(settings).toHaveAttribute('data-highlighted', '');
+
+    // Typeahead matches only command labels, never footer labels ("Light"/"Dark").
+    fireEvent.keyDown(menu, { key: 'p' });
+    await waitFor(() =>
+      expect(profile).toHaveAttribute('data-highlighted', ''),
+    );
+    fireEvent.keyDown(menu, { key: 'd' });
+    expect(profile).toHaveAttribute('data-highlighted', '');
+  });
+
+  it('moves focus between role="menu" and footer with Tab / Shift+Tab and keeps menu open during footer interaction', async () => {
+    const user = userEvent.setup();
+    const onThemeChange = vi.fn();
+
+    function AccountWithTheme() {
+      const [theme, setTheme] = useState('light');
+      return (
+        <Menu
+          trigger={<button type="button">Account</button>}
+          items={[
+            { value: 'profile', label: 'Profile' },
+            { value: 'settings', label: 'Settings' },
+          ]}
+          footer={
+            <SegmentedControl
+              value={theme}
+              onValueChange={(next) => {
+                setTheme(next);
+                onThemeChange(next);
+              }}
+              rootProps={{ 'aria-label': 'Theme' }}
+              items={[
+                { value: 'light', label: 'Light' },
+                { value: 'dark', label: 'Dark' },
+                { value: 'system', label: 'System' },
+              ]}
+            />
+          }
+        />
+      );
+    }
+
+    render(<AccountWithTheme />);
+
+    const trigger = screen.getByRole('button', { name: 'Account' });
+    await user.click(trigger);
+
+    const menu = await screen.findByRole('menu');
+    await waitFor(() => expect(menu).toHaveFocus());
+
+    // Highlight a command, then Tab into the footer's checked radio.
+    await user.keyboard('{ArrowDown}');
+    const profile = screen.getByRole('menuitem', { name: 'Profile' });
+    await waitFor(() =>
+      expect(profile).toHaveAttribute('data-highlighted', ''),
+    );
+
+    await user.tab();
+    const lightRadio = screen.getByRole('radio', { name: 'Light' });
+    await waitFor(() => expect(lightRadio).toHaveFocus());
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(profile).not.toHaveAttribute('data-highlighted');
+
+    // Operating the embedded SegmentedControl by pointer keeps the menu open.
+    await user.click(screen.getByText('Dark'));
+    expect(onThemeChange).toHaveBeenCalledWith('dark');
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    // Shift+Tab moves focus back from footer to role="menu" and restores highlight.
+    await user.tab({ shift: true });
+    await waitFor(() => expect(menu).toHaveFocus());
+    await waitFor(() =>
+      expect(profile).toHaveAttribute('data-highlighted', ''),
+    );
+  });
+
+  it('closes on Escape from the footer (even after clicking a focusable footer control) and returns focus to the trigger', async () => {
+    const user = userEvent.setup();
+    const onFooterAction = vi.fn();
+
+    render(
+      <Menu
+        trigger={<button type="button">Account</button>}
+        items={[{ value: 'profile', label: 'Profile' }]}
+        footer={
+          <button type="button" onClick={onFooterAction}>
+            Toggle theme
+          </button>
+        }
+      />,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Account' });
+    await user.click(trigger);
+    await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
+
+    // Click a focusable button inside the footer: menu stays open.
+    const footerBtn = screen.getByRole('button', { name: 'Toggle theme' });
+    await user.click(footerBtn);
+    expect(onFooterAction).toHaveBeenCalledOnce();
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(footerBtn).toHaveFocus();
+
+    // Press Escape from the footer: menu closes and focus returns to trigger.
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it('closes on an outside pointer press when footer is present while ignoring presses on the panel', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <button type="button">Outside target</button>
+        <Menu
+          trigger={<button type="button">Account</button>}
+          items={[{ value: 'profile', label: 'Profile' }]}
+          footer={
+            <button type="button" onClick={() => {}}>
+              Theme control
+            </button>
+          }
+        />
+      </>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Account' }));
+    const menu = await screen.findByRole('menu');
+    const panel = menu.closest('[data-scope="menu"][data-part="content"]')!;
+
+    // Pressing on the panel/footer keeps the menu open.
+    await user.click(screen.getByRole('button', { name: 'Theme control' }));
+    expect(panel).toBeInTheDocument();
+
+    // Pressing outside closes the menu.
+    await user.click(screen.getByRole('button', { name: 'Outside target' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('returns focus to the prior element on Escape from footer in a trigger-less menu', async () => {
+    const user = userEvent.setup();
+    render(
+      <Shortcut
+        footer={
+          <button type="button" onClick={() => {}}>
+            Theme control
+          </button>
+        }
+      />,
+    );
+
+    const { outside } = await openFromOutside();
+    await user.tab();
+    const footerBtn = screen.getByRole('button', { name: 'Theme control' });
+    await waitFor(() => expect(footerBtn).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(outside).toHaveFocus());
+  });
+
+  it('does not render an empty footer wrapper when footer is false or null', () => {
+    render(
+      <Menu
+        trigger={<button type="button">Account</button>}
+        defaultOpen
+        items={[{ value: 'profile', label: 'Profile' }]}
+        footer={false}
+      />,
+    );
+
+    const menu = screen.getByRole('menu');
+    expect(menu).toHaveAttribute('data-part', 'content');
+    expect(
+      document.querySelector('[data-scope="menu"][data-part="footer"]'),
+    ).toBeNull();
   });
 });
