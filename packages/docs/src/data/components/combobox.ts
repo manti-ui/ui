@@ -7,7 +7,13 @@ export const meta: ComponentMeta = {
       name: 'items',
       type: 'ComboboxItem[]',
       description:
-        'The option set, filtered client-side by label as the user types unless filter says otherwise. Each item is { value, label, disabled? }.',
+        'The option set, filtered client-side by label as the user types unless filter says otherwise. Each item is { value, label, disabled?, group? }.',
+    },
+    {
+      name: 'groups',
+      type: 'ComboboxGroup[]',
+      description:
+        'Headings and display order for item groups ({ value, label }). Groups not listed render after declared groups using their group key as the heading.',
     },
     {
       name: 'filter',
@@ -141,6 +147,14 @@ export const meta: ComponentMeta = {
     },
     { part: 'positioner', description: 'Positions the floating listbox.' },
     { part: 'content', description: 'The translucent listbox panel.' },
+    {
+      part: 'item-group',
+      description: 'A headed group of options (role="group").',
+    },
+    {
+      part: 'item-group-label',
+      description: 'The visible heading that labels its item-group.',
+    },
     { part: 'item', description: 'A selectable option.' },
     {
       part: 'item-indicator',
