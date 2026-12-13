@@ -3,6 +3,7 @@ import type { Story, StoryDefault } from '@ladle/react';
 
 import { Button } from './Button.js';
 import type { ButtonProps } from './Button.js';
+import { Text } from '../Text/Text.js';
 
 const variants = [
   'primary',
@@ -28,6 +29,7 @@ export default {
     size: 'md',
     loading: false,
     fullWidth: false,
+    noWrap: false,
     disabled: false,
   },
   argTypes: {
@@ -100,3 +102,120 @@ export const Disabled: Story<ButtonProps> = (args) => (
   </div>
 );
 Disabled.args = { disabled: true };
+
+const narrowBox: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: 'var(--manti-space-3)',
+  width: 'min(10.5rem, 100%)',
+  maxWidth: '100%',
+  padding: 'var(--manti-space-3)',
+  border: '1px dashed var(--manti-border-strong)',
+  borderRadius: 'var(--manti-radius-md)',
+};
+
+const plusIcon = (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 14 14"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <path d="M7 2.5v9M2.5 7h9" />
+  </svg>
+);
+
+/**
+ * Long labels wrap onto centred lines by default so buttons reflow at 320px
+ * and 200% text size. Single long words break via `overflow-wrap: anywhere`,
+ * `loading` preserves the wrapped box dimensions, `link` stays inline with
+ * surrounding text, `iconOnly` stays square on one line, and `noWrap` keeps
+ * a label on one line where a compact toolbar requires it.
+ */
+export const Wrapping: Story<ButtonProps> = (args) => (
+  <div
+    style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 'var(--manti-space-4)',
+      width: 'min(20rem, 100%)',
+      maxWidth: '100%',
+    }}
+  >
+    <div style={narrowBox}>
+      <Text size="xs" emphasis="muted">
+        Default wrapping (narrow container)
+      </Text>
+      <Button {...args}>Mark Ada paid me</Button>
+      <Button {...args} variant="secondary">
+        Back to this month and review pending payouts
+      </Button>
+      <Button {...args} variant="outline" leadingIcon={plusIcon}>
+        Add member to this batch
+      </Button>
+      <Button {...args} variant="secondary">
+        Supercalifragilisticexpialidocious
+      </Button>
+      <Button {...args} loading>
+        Mark Ada paid me
+      </Button>
+    </div>
+
+    <div style={narrowBox}>
+      <Text size="xs" emphasis="muted">
+        Inline link variant
+      </Text>
+      <Text size="sm">
+        Review{' '}
+        <Button as="a" variant="link" href="#button-wrap-link">
+          the monthly payout schedule
+        </Button>{' '}
+        before confirming.
+      </Text>
+    </div>
+
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 'var(--manti-space-2)',
+        maxWidth: '100%',
+      }}
+    >
+      <Text size="xs" emphasis="muted">
+        Single-line escape hatch (noWrap) and iconOnly
+      </Text>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--manti-space-2)',
+          maxWidth: '100%',
+          overflowX: 'auto',
+          padding: 'var(--manti-space-3)',
+          border: '1px dashed var(--manti-border-strong)',
+          borderRadius: 'var(--manti-radius-md)',
+        }}
+      >
+        <Button {...args} noWrap>
+          Back to this month
+        </Button>
+        <Button
+          {...args}
+          variant="secondary"
+          iconOnly
+          aria-label="More options"
+        >
+          <span aria-hidden>⋯</span>
+        </Button>
+      </div>
+    </div>
+  </div>
+);
+Wrapping.meta = { layout: 'padded' };

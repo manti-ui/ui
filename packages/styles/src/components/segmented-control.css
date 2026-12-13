@@ -9,9 +9,17 @@
  */
 @layer manti.components {
   [data-scope='segmented-control'][data-part='root'] {
+    /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
     --manti-segmented-control-radius: var(
       --manti-size-control-radius,
       var(--manti-radius-md)
+    );
+    /* Follows the shared size channel (sm 1.8rem, md 2.2rem, lg 2.7rem);
+       44px (2.75rem) AAA touch targets stay a consumer override.
+       Ruling: https://github.com/manti-ui/ui/issues/136#issuecomment-7441389318 */
+    --manti-segmented-control-height: var(
+      --manti-size-control-height,
+      var(--manti-control-height-md)
     );
     position: relative;
     display: inline-flex;
@@ -67,7 +75,6 @@
 
   [data-scope='segmented-control'][data-part='item'] {
     /* Component tokens (Tier 3) — public per-component override surface; default to semantic tokens. See docs/styling.md. */
-    --manti-segmented-control-height: 2rem;
     --manti-segmented-control-padding-x: var(--manti-space-3);
 
     position: relative;
@@ -112,13 +119,11 @@
 
   [data-scope='segmented-control'][data-part='root'][data-size='sm']
     [data-part='item'] {
-    --manti-segmented-control-height: 1.75rem;
     --manti-segmented-control-padding-x: var(--manti-space-2);
   }
 
   [data-scope='segmented-control'][data-part='root'][data-size='lg']
     [data-part='item'] {
-    --manti-segmented-control-height: 2.5rem;
     --manti-segmented-control-padding-x: var(--manti-space-4);
   }
 

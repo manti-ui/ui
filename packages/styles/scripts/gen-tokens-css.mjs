@@ -80,6 +80,10 @@ head('Inks: one Radix step each, fixed across schemes');
 for (const [name, value] of Object.entries(t.colorInks))
   decl(`manti-ink-${name}`, value);
 
+head('Accent alias ramp: defaults to the primary Radix scale (tomato)');
+for (const [name, value] of Object.entries(t.accentTokens))
+  decl(name.slice(2), value);
+
 head('Radius');
 /* Anchored on `--manti-radius-factor`: every step is a multiple of it, so the
    single factor makes the whole system sharper or rounder. `full` is exempt —

@@ -26,6 +26,8 @@ interface ButtonOwnProps {
   fullWidth?: boolean;
   /** Render as a square, icon-only button. Provide an `aria-label`. */
   iconOnly?: boolean;
+  /** Keep the label on a single line instead of wrapping when space is tight. */
+  noWrap?: boolean;
   /** Content placed before the label. */
   leadingIcon?: ReactNode;
   /** Content placed after the label. */
@@ -50,6 +52,7 @@ function ButtonImpl<TElement extends ElementType = 'button'>(
     loading = false,
     fullWidth,
     iconOnly,
+    noWrap,
     leadingIcon,
     trailingIcon,
     disabled,
@@ -93,6 +96,7 @@ function ButtonImpl<TElement extends ElementType = 'button'>(
       data-loading={dataBool(loading)}
       data-full-width={dataBool(fullWidth)}
       data-icon-only={dataBool(iconOnly)}
+      data-no-wrap={dataBool(noWrap)}
       aria-busy={loading || undefined}
       className={cx(className)}
       // Identity attributes are re-asserted after `rest` so a cloned trigger

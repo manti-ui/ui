@@ -30,6 +30,12 @@ export const meta: ComponentMeta = {
       type: '(size: number[]) => void',
       description: 'Called while resizing, with the new sizes.',
     },
+    {
+      name: 'getTriggerProps',
+      type: '(id: string) => SplitterTriggerProps | undefined',
+      description:
+        'Extra props (such as `tabIndex`, `ref`, `aria-label`, or handlers) merged onto each resize trigger. Called with the `"<before>:<after>"` trigger id.',
+    },
   ],
   anatomy: [
     { part: 'root', description: 'The split-layout container.' },

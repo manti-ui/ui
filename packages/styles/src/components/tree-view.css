@@ -19,6 +19,9 @@
     --manti-tree-view-leaf-indent: calc(
       var(--manti-space-3) + var(--manti-space-5)
     );
+    --manti-tree-view-end-gap: var(--manti-space-1);
+    --manti-tree-view-end-offset: var(--manti-space-2);
+    --manti-tree-view-end-font-size: var(--manti-text-xs);
     display: flex;
     flex-direction: column;
     gap: var(--manti-tree-view-gap);
@@ -115,9 +118,36 @@
   [data-scope='tree-view'][data-part='branch-text'],
   [data-scope='tree-view'][data-part='item-text'] {
     flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    &:has(input, textarea, select) {
+      overflow: visible;
+    }
+  }
+
+  /* Optional trailing slot (e.g. a status word or badge). Stays pinned to the
+     trailing edge when the label truncates; muted by default and inherits the
+     row's variant when the node is selected. */
+  [data-scope='tree-view'][data-part='node-end'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--manti-tree-view-end-gap);
+    margin-inline-start: auto;
+    padding-inline-start: var(--manti-tree-view-end-offset);
+    color: var(--manti-text-muted);
+    font-size: var(--manti-tree-view-end-font-size);
+    white-space: nowrap;
+  }
+
+  [data-scope='tree-view'][data-part='branch-control'][data-selected]
+    [data-part='node-end'],
+  [data-scope='tree-view'][data-part='item'][data-selected]
+    [data-part='node-end'] {
+    color: inherit;
   }
 
   /* Indent each nested level. Leaf items align with their branch text by adding

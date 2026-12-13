@@ -186,6 +186,21 @@
     --manti-ink-light: #fcfcfd;
     --manti-ink-dark: #111113;
 
+    /* Accent alias ramp: defaults to the primary Radix scale (tomato) */
+    --manti-accent-1: var(--manti-tomato-1);
+    --manti-accent-2: var(--manti-tomato-2);
+    --manti-accent-3: var(--manti-tomato-3);
+    --manti-accent-4: var(--manti-tomato-4);
+    --manti-accent-5: var(--manti-tomato-5);
+    --manti-accent-6: var(--manti-tomato-6);
+    --manti-accent-7: var(--manti-tomato-7);
+    --manti-accent-8: var(--manti-tomato-8);
+    --manti-accent-9: var(--manti-tomato-9);
+    --manti-accent-10: var(--manti-tomato-10);
+    --manti-accent-11: var(--manti-tomato-11);
+    --manti-accent-12: var(--manti-tomato-12);
+    --manti-accent-ink: var(--manti-ink-light);
+
     /* Radius */
     --manti-radius-factor: 1;
     --manti-radius-xs: calc(4px * var(--manti-radius-factor));
@@ -355,7 +370,7 @@
     --manti-danger-border: var(--manti-red-8);
     --manti-danger-text: var(--manti-red-11);
     --manti-warning-text: var(--manti-amber-11);
-    --manti-accent-fill: var(--manti-tomato-9);
+    --manti-accent-fill: var(--manti-accent-9);
     /* A light mark in both schemes (the color-picker thumb ring). */
     --manti-contrast-light: var(--manti-ink-light);
 
@@ -384,7 +399,7 @@
     /* Text selection — the one deliberate brand-coloured accent (consumed by
        `::selection` in base.css). Hand-authored, not part of the generated
        region above. */
-    --manti-selection-bg: var(--manti-tomato-5);
+    --manti-selection-bg: var(--manti-accent-5);
     --manti-selection-text: var(--manti-gray-12);
 
     /* Material — sleek translucent panel --------------------------------------- *
@@ -555,24 +570,26 @@
   }
 
   [data-variant='primary'] {
-    /* Radix tomato: solid 9 → hover 10, soft 3 → 4 → 5, border 7, ring 8.
-       Soft text sits on step 11, Radix's low-contrast text step.
+    /* Primary reads only the `--manti-accent-*` alias ramp (defaulting to
+       Radix tomato: solid 9 → hover 10, soft 3 → 4 → 5, border 7, ring 8,
+       text 11) and `--manti-accent-ink` for the label over the solid fill.
        The press darkens the hover toward the scheme's text color, which is
        the direction that gains contrast in each theme. */
-    --variant-solid: var(--manti-tomato-9);
-    --variant-solid-hover: var(--manti-tomato-10);
+    --variant-solid: var(--manti-accent-9);
+    --variant-solid-hover: var(--manti-accent-10);
     --variant-solid-active: color-mix(
       in oklab,
-      var(--manti-tomato-10) 88%,
-      var(--manti-gray-12)
+      var(--manti-accent-10) 88%,
+      var(--manti-text)
     );
-    --variant-soft-bg: var(--manti-tomato-3);
-    --variant-soft-bg-hover: var(--manti-tomato-4);
-    --variant-soft-bg-active: var(--manti-tomato-5);
-    --variant-soft-text: var(--manti-tomato-11);
-    --variant-border: var(--manti-tomato-7);
-    --variant-text: var(--manti-tomato-11);
-    --variant-ring: var(--manti-tomato-8);
+    --variant-on-solid: var(--manti-accent-ink);
+    --variant-soft-bg: var(--manti-accent-3);
+    --variant-soft-bg-hover: var(--manti-accent-4);
+    --variant-soft-bg-active: var(--manti-accent-5);
+    --variant-soft-text: var(--manti-accent-11);
+    --variant-border: var(--manti-accent-7);
+    --variant-text: var(--manti-accent-11);
+    --variant-ring: var(--manti-accent-8);
   }
 
   [data-variant='secondary'] {
@@ -689,13 +706,11 @@
    * Label ink, chosen by Radix's step 9 rule — DO NOT EDIT BY HAND.
    * Run `pnpm gen:variant-ink` after changing any `--variant-solid`.
    * Declared last so it wins at equal specificity; the blocks above
-   * deliberately do not set `--variant-on-solid`.
+   * deliberately do not set `--variant-on-solid`, except `primary`, which
+   * delegates to `--manti-accent-ink` (verified by `gen-variant-ink` against
+   * the default primary solid).
    * ─────────────────────────────────────────────────────────────────────── */
   /* @variant-ink:generated:start */
-  [data-variant='primary'] {
-    /* light ink, Lc 69+ in both themes */
-    --variant-on-solid: var(--manti-text-on-accent);
-  }
   [data-variant='secondary'] {
     /* light on light, dark on dark */
     --variant-on-solid: light-dark(
