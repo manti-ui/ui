@@ -12,8 +12,10 @@ Menu displays a floating list of actions or choices. Pass the trigger element,
 describe the rows with `items`, and handle a selected action with `onSelect`.
 Manti manages positioning, focus, keyboard navigation, and dismissal.
 
-Use [Popover](/components/popover) instead when the floating panel contains form
-controls or arbitrary interactive content.
+Use [Popover](/components/popover) instead when the floating panel is a form or
+arbitrary interactive surface; use `footer` on Menu when a command menu needs a
+compact non-command control alongside its actions (such as an inline theme
+switcher).
 
 ## Basic usage
 
@@ -60,6 +62,26 @@ directly on the entry or through `itemProps`):
 Keyboard `Enter` clicks the rendered anchor so both plain links and router
 `Link` components navigate and close the menu. Pass `navigate` on `Menu` (or
 `ContextMenu`) to handle keyboard link navigation imperatively instead.
+
+## Footer slot
+
+Pass `footer` to place non-command content — such as an inline theme
+`SegmentedControl` — at the bottom of the same floating panel. Manti renders the
+footer outside `role="menu"` so arrow-key navigation and typeahead stay strictly
+on the command items.
+
+<Demo name="menu/footer" center />
+
+Keyboard and dismissal behavior:
+
+- `ArrowUp` / `ArrowDown` and typeahead navigate only commands and skip the
+  footer.
+- `Tab` moves from the menu list into the footer; `Shift+Tab` returns to the
+  menu list.
+- Interacting with controls in the footer keeps the menu open.
+- `Escape` or an outside press closes the menu and restores focus to the
+  trigger (or `finalFocusEl` / the previously focused element for trigger-less
+  menus).
 
 ## Groups and item states
 
@@ -137,9 +159,10 @@ action and submenu trigger. Prefer semantic properties such as `disabled` and
 
 ## Menu or Popover?
 
-Use Menu when every row is an action, navigation link, checkbox, radio, or
-submenu trigger. Use Popover for ToggleGroup, Input, Select, Slider, forms,
-explanatory content, or a mixture of controls and commands.
+Use Menu when the panel is a list of actions, navigation links, checkboxes,
+radios, or submenu triggers — optionally paired with a compact non-command
+control in `footer`. Use Popover for forms, explanatory panels, or arbitrary
+layouts that are not primarily a command list.
 
 ## API
 

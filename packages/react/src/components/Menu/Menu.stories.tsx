@@ -7,6 +7,7 @@ import { PortalContainerProvider } from '../../internal/Portal.js';
 import { Button } from '../Button/Button.js';
 import { Card } from '../Card/Card.js';
 import { Kbd } from '../Kbd/Kbd.js';
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl.js';
 import { Text } from '../Text/Text.js';
 
 export default {
@@ -158,6 +159,69 @@ AccountMenu.args = {
       label: 'Sign out',
       tone: 'danger',
     },
+  ],
+};
+
+/**
+ * An account menu with a non-command `footer` slot hosting an inline theme
+ * `SegmentedControl`. The footer renders inside the same floating panel but
+ * outside `role="menu"`: arrow keys and typeahead stay on commands, Tab moves
+ * into the theme switcher, interacting with it keeps the menu open, and Escape
+ * or an outside click closes the panel and returns focus to the trigger.
+ */
+export const WithFooter: Story<MenuProps> = (args) => {
+  const [theme, setTheme] = useState('system');
+  return (
+    <Menu
+      {...args}
+      footer={
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 'var(--manti-space-3)',
+          }}
+        >
+          <Text
+            as="span"
+            size="xs"
+            emphasis="muted"
+            style={{ paddingInlineStart: 'var(--manti-space-3)' }}
+          >
+            Theme
+          </Text>
+          <SegmentedControl
+            size="sm"
+            value={theme}
+            onValueChange={setTheme}
+            rootProps={{ 'aria-label': 'Theme' }}
+            items={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'system', label: 'System' },
+            ]}
+          />
+        </div>
+      }
+    />
+  );
+};
+WithFooter.args = {
+  defaultOpen: true,
+  trigger: <Button variant="tertiary">Account</Button>,
+  items: [
+    {
+      type: 'group',
+      label: 'Account',
+      items: [
+        { value: 'profile', label: 'Profile', href: '#profile' },
+        { value: 'settings', label: 'Settings', href: '#settings' },
+        { value: 'admin', label: 'Admin', href: '#admin', disabled: true },
+      ],
+    },
+    { type: 'separator' },
+    { value: 'sign-out', label: 'Sign out', tone: 'danger' },
   ],
 };
 

@@ -206,6 +206,29 @@
     background: var(--manti-border);
   }
 
+  /* Command list wrapper rendered inside `content` when `footer` is present so
+     `role="menu"` stays separate from the non-command footer slot. */
+  [data-scope='menu'][data-part='list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--manti-menu-gap);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* Non-command footer slot rendered inside the floating panel outside
+     `role="menu"`. The top divider bleeds to the panel edges just like
+     `separator`. */
+  [data-scope='menu'][data-part='footer'] {
+    margin: var(--manti-menu-gap) calc(var(--manti-menu-padding) * -1)
+      calc(var(--manti-menu-padding) * -1);
+    padding: var(--manti-menu-padding);
+    border-top: 1px solid var(--manti-border);
+    pointer-events: auto;
+  }
+
   @keyframes manti-menu-in {
     from {
       opacity: 0;

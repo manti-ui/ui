@@ -1,8 +1,11 @@
 import type { Story, StoryDefault } from '@ladle/react';
+import { useState } from 'react';
 
 import { ContextMenu } from './ContextMenu.js';
 import type { ContextMenuProps } from './ContextMenu.js';
 import type { MenuItem } from '../Menu/Menu.js';
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl.js';
+import { Text } from '../Text/Text.js';
 
 const items: MenuItem[] = [
   { value: 'back', label: 'Back', shortcut: '⌘[' },
@@ -53,3 +56,42 @@ export default {
 export const Playground: Story<ContextMenuProps> = (args) => (
   <ContextMenu {...args} />
 );
+
+export const WithFooter: Story<ContextMenuProps> = (args) => {
+  const [theme, setTheme] = useState('system');
+  return (
+    <ContextMenu
+      {...args}
+      footer={
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 'var(--manti-space-3)',
+          }}
+        >
+          <Text
+            as="span"
+            size="xs"
+            emphasis="muted"
+            style={{ paddingInlineStart: 'var(--manti-space-3)' }}
+          >
+            Theme
+          </Text>
+          <SegmentedControl
+            size="sm"
+            value={theme}
+            onValueChange={setTheme}
+            rootProps={{ 'aria-label': 'Theme' }}
+            items={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'system', label: 'System' },
+            ]}
+          />
+        </div>
+      }
+    />
+  );
+};
