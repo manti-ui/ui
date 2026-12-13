@@ -1,7 +1,9 @@
 /**
  * Radio Group — a set of mutually exclusive options backed by the Zag.js
  * radio-group machine. The control fills and grows a smooth inner dot when
- * selected (`data-state="checked"`).
+ * selected (`data-state="checked"`). Set `data-layout="card"` to render each
+ * option as a selectable tile; control grid columns with
+ * `--manti-radio-group-columns`.
  */
 @layer manti.components {
   [data-scope='radio-group'][data-part='root'] {
@@ -13,6 +15,15 @@
     --manti-radio-group-dot-size: var(--manti-space-2);
     --manti-radio-group-label-font-size: var(--manti-text-sm);
     --manti-radio-group-item-font-size: var(--manti-text-sm);
+    --manti-radio-group-description-font-size: var(--manti-text-xs);
+    --manti-radio-group-icon-size: var(--manti-text-base);
+    --manti-radio-group-columns: 1;
+    --manti-radio-group-card-gap: var(--manti-space-3);
+    --manti-radio-group-card-padding-x: var(--manti-space-4);
+    --manti-radio-group-card-padding-y: var(--manti-space-3);
+    --manti-radio-group-card-radius: var(--manti-radius-md);
+    --manti-radio-group-card-min-width: calc(var(--manti-space-16) * 3);
+
     display: flex;
     flex-direction: column;
     gap: var(--manti-radio-group-gap);
@@ -22,12 +33,34 @@
       flex-wrap: wrap;
       gap: var(--manti-radio-group-horizontal-gap);
     }
+
+    &[data-layout='card'] {
+      display: grid;
+      grid-template-columns: repeat(
+        var(--manti-radio-group-columns),
+        minmax(0, 1fr)
+      );
+      gap: var(--manti-radio-group-card-gap);
+
+      &[data-orientation='horizontal'] {
+        --manti-radio-group-columns: auto-fit;
+        grid-template-columns: repeat(
+          var(--manti-radio-group-columns),
+          minmax(min(var(--manti-radio-group-card-min-width), 100%), 1fr)
+        );
+      }
+    }
   }
 
   [data-scope='radio-group'][data-part='label'] {
     font-size: var(--manti-radio-group-label-font-size);
     font-weight: var(--manti-weight-semibold);
     color: var(--manti-text);
+  }
+
+  [data-scope='radio-group'][data-part='root'][data-layout='card']
+    [data-part='label'] {
+    grid-column: 1 / -1;
   }
 
   [data-scope='radio-group'][data-part='item'] {
@@ -39,6 +72,55 @@
     &[data-disabled] {
       cursor: not-allowed;
       opacity: 0.5;
+    }
+  }
+
+  /* List items carrying a description switch to a two-row grid so the radio dot
+     aligns with the first line of the label and the description sits indented
+     directly below the label (and icon, when present). */
+  [data-scope='radio-group'][data-part='root']:not([data-layout='card'])
+    [data-part='item']:has([data-part='item-description']) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--manti-radio-group-item-gap);
+    row-gap: var(--manti-space-1);
+    align-items: start;
+
+    & > [data-part='item-control'] {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    & > [data-part='item-text'] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    & > [data-part='item-description'] {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+
+  [data-scope='radio-group'][data-part='root']:not([data-layout='card'])
+    [data-part='item']:has([data-part='item-icon']):has(
+      [data-part='item-description']
+    ) {
+    grid-template-columns: auto auto minmax(0, 1fr);
+
+    & > [data-part='item-icon'] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    & > [data-part='item-text'] {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    & > [data-part='item-description'] {
+      grid-column: 2 / -1;
+      grid-row: 2;
     }
   }
 
@@ -78,7 +160,7 @@
   }
 
   /* Pressed. The press lands on the item (label included), so the state is
-     routed down to the dot — the only part with a surface. */
+     routed down to the dot — the only part with a surface in list mode. */
   [data-scope='radio-group'][data-part='item']:active:not([data-disabled])
     [data-part='item-control'] {
     background: var(--manti-fill-strong);
@@ -97,9 +179,147 @@
     outline-offset: var(--manti-focus-ring-offset);
   }
 
+  [data-scope='radio-group'][data-part='item-icon'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--manti-radio-group-control-size);
+    font-size: var(--manti-radio-group-icon-size);
+    line-height: var(--manti-leading-none);
+    color: var(--manti-text-muted);
+    transition: color var(--manti-duration-base) var(--manti-ease-smooth);
+
+    & > svg {
+      width: var(--manti-radio-group-icon-size);
+      height: var(--manti-radio-group-icon-size);
+      flex: none;
+    }
+  }
+
+  [data-scope='radio-group'][data-part='item'][data-state='checked']
+    [data-part='item-icon'] {
+    color: var(--variant-text);
+  }
+
   [data-scope='radio-group'][data-part='item-text'] {
     font-size: var(--manti-radio-group-item-font-size);
     font-weight: var(--manti-weight-medium);
+    line-height: var(--manti-leading-normal);
     color: var(--manti-text);
+  }
+
+  [data-scope='radio-group'][data-part='item-description'] {
+    font-size: var(--manti-radio-group-description-font-size);
+    font-weight: var(--manti-weight-regular);
+    line-height: var(--manti-leading-normal);
+    color: var(--manti-text-muted);
+  }
+
+  /* Card layout — flat opaque tiles following the neutral surface/border roles
+     at rest and hover, and the variant soft progression (3 → 4 → 5) with
+     `--variant-border` / `--variant-ring` when checked. No box-shadow; focus
+     moves from the dot onto the tile boundary. */
+  [data-scope='radio-group'][data-part='root'][data-layout='card']
+    [data-part='item'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--manti-radio-group-item-gap);
+    row-gap: var(--manti-space-1);
+    align-items: center;
+    align-content: center;
+    padding: var(--manti-radio-group-card-padding-y)
+      var(--manti-radio-group-card-padding-x);
+    background: var(--manti-surface);
+    border: 1px solid var(--manti-border);
+    border-radius: var(--manti-radio-group-card-radius);
+    transition:
+      background-color var(--manti-duration-base) var(--manti-ease-smooth),
+      border-color var(--manti-duration-base) var(--manti-ease-smooth);
+
+    & > [data-part='item-text'] {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    & > [data-part='item-control'] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    & > [data-part='item-description'] {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    &:has([data-part='item-icon']) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+
+      & > [data-part='item-icon'] {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      & > [data-part='item-text'] {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      & > [data-part='item-control'] {
+        grid-column: 3;
+        grid-row: 1;
+      }
+    }
+
+    &:has([data-part='item-description']) {
+      align-items: start;
+      align-content: start;
+    }
+
+    &:hover:not([data-disabled]) {
+      background: var(--manti-surface-raised);
+      border-color: var(--manti-border-strong);
+    }
+
+    &:active:not([data-disabled]) {
+      background: var(--manti-fill-strong);
+      border-color: var(--manti-border-strong);
+    }
+
+    &[data-state='checked'] {
+      background: var(--variant-soft-bg);
+      border-color: var(--variant-border);
+
+      &:hover:not([data-disabled]) {
+        background: var(--variant-soft-bg-hover);
+        border-color: var(--variant-ring);
+      }
+
+      &:active:not([data-disabled]) {
+        background: var(--variant-soft-bg-active);
+        border-color: var(--variant-ring);
+      }
+    }
+  }
+
+  /* When any tile in a card group carries a description, top-align all tiles
+     in that group so headers stay level across mixed rows. */
+  [data-scope='radio-group'][data-part='root'][data-layout='card']:has(
+      [data-part='item-description']
+    )
+    [data-part='item'] {
+    align-content: start;
+  }
+
+  [data-scope='radio-group'][data-part='root'][data-layout='card']
+    [data-part='item']:has(input:focus-visible) {
+    outline: var(--manti-focus-ring-width) solid var(--variant-ring);
+    outline-offset: var(--manti-focus-ring-offset);
+  }
+
+  [data-scope='radio-group'][data-part='root'][data-layout='card']
+    [data-part='item']:has(input:focus-visible)
+    [data-part='item-control'] {
+    outline: none;
   }
 }
