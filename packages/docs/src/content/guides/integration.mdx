@@ -8,6 +8,47 @@ description: 'Integrate Manti UI with an existing codebase: global resets, focus
 
 # Application integration
 
+## What Manti's CSS does outside its parts
+
+Importing `@manti-ui/styles/index.css` leaves the application's own markup
+alone, so a screen with no Manti component looks the same before and after the
+import. That lets an app adopt Manti one screen at a time.
+
+- **The reset stops at Manti's parts.** Box sizing, margins, block-level media,
+  and the button, form-control, heading, and link resets match only an element
+  that carries `data-scope` and what renders inside it, through
+  `:where([data-scope], [data-scope] *)` at zero specificity. A `<canvas>`,
+  `<img>`, `<svg>`, `<h1>`, `<a>`, or `<button>` of your own keeps its browser
+  defaults. Content you place inside a Manti part, such as a Dialog body or a
+  DataTable cell, is inside the part, so the reset reaches it.
+- **Page defaults are opt-in through `.manti-app`.** The page background with its
+  ambient mesh, text color, font, size, line height, text rendering, link color,
+  and the selection color apply only to an element with the `.manti-app` class
+  and its subtree. Nothing styles `<body>` on its own.
+- **Selection color.** Outside Manti's parts and the `.manti-app` subtree, text
+  selection keeps the browser highlight.
+
+Put `.manti-app` on the shell Manti should own, usually the whole page:
+
+```html
+<body class="manti-app">
+  …
+</body>
+```
+
+To have Manti normalize every element on the page as well, import the opt-in
+global reset after `index.css`. It holds the same rules unscoped, in Manti's
+lowest cascade layer, so your own CSS still wins over it:
+
+```ts
+import '@manti-ui/styles/index.css';
+import '@manti-ui/styles/reset.css';
+```
+
+A consumer element passed into a component without becoming one of its parts,
+such as a plain `<button>` used as Tour's trigger, carries no `data-scope`, so
+it keeps its browser defaults unless the global reset is imported.
+
 ## Cascade layers and application resets
 
 Manti styles live in cascade layers. Unlayered application CSS wins regardless
@@ -97,8 +138,10 @@ provider only moves overlays rendered below it.
 
 ## Inline SVG
 
-Manti's reset makes SVG replaced media block-level. Wrap application icons or
-restore inline flow for text-adjacent SVG:
+An application's own SVG stays inline, as the browser renders it. Inside a
+Manti part the reset makes SVG and other replaced media block-level, and so
+does the opt-in global reset everywhere. Where either applies, restore inline
+flow for a text-adjacent icon:
 
 ```css
 .app-inline-icon {

@@ -19,6 +19,12 @@ body {
   color: var(--manti-text);
 }
 
+/* Markdown in MDX stories (lists, code blocks) is spaced by the story's own
+   gap, so it carries no browser margins. Manti's reset no longer reaches it. */
+:where(.ladle-markdown) {
+  margin: 0;
+}
+
 /* The three story layouts, picked by a story file's `meta.layout`. */
 .manti-ladle-layout {
   box-sizing: border-box;

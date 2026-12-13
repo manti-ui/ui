@@ -2,63 +2,45 @@
  * Manti UI reset.
  *
  * A small, opinionated normalization that keeps the component layer predictable
- * without imposing product styling on the host application.
+ * without imposing product styling on the host application. Every rule matches
+ * only a Manti part and what renders inside it — `:where([data-scope],
+ * [data-scope] *)`, at zero specificity — so the application's own markup keeps
+ * its browser defaults. Apps that want the same normalization on every element
+ * import the opt-in `@manti-ui/styles/reset.css` (`src/reset-global.css`); the
+ * page-level text rendering lives on `.manti-app` in `base.css`.
  */
 @layer manti.reset {
-  *,
-  *::before,
-  *::after {
+  :where([data-scope], [data-scope] *),
+  :where([data-scope], [data-scope] *)::before,
+  :where([data-scope], [data-scope] *)::after {
     box-sizing: border-box;
   }
 
-  * {
+  :where([data-scope], [data-scope] *) {
     margin: 0;
   }
 
-  html {
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    tab-size: 4;
-  }
-
-  body {
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  img,
-  picture,
-  video,
-  canvas,
-  svg {
+  :where([data-scope], [data-scope] *):where(img, picture, video, canvas, svg) {
     display: block;
     max-width: 100%;
   }
 
-  button,
-  input,
-  textarea,
-  select {
+  :where([data-scope], [data-scope] *):where(button, input, textarea, select) {
     font: inherit;
     color: inherit;
   }
 
-  button {
+  :where([data-scope], [data-scope] *):where(button) {
     background: none;
     border: 0;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  :where([data-scope], [data-scope] *):where(h1, h2, h3, h4, h5, h6) {
     font-size: inherit;
     font-weight: inherit;
   }
 
-  a {
+  :where([data-scope], [data-scope] *):where(a) {
     color: inherit;
     text-decoration: inherit;
   }
@@ -69,8 +51,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     :where([data-scope]),
-    :where([data-scope]) *::before,
-    :where([data-scope]) *::after {
+    :where([data-scope] *)::before,
+    :where([data-scope] *)::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;

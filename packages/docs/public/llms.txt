@@ -61,7 +61,11 @@ Preferences can be set on `<html>` or any subtree:
 - `data-theme`: `light` or `dark`; omit it to follow the OS.
 - `data-motion`: `default`, `none`, or `full`.
 - `data-radius`: `none`, `sharp`, `default`, or `round`.
-- `.manti-app`: applies the themed app background, text, and font to a subtree.
+- `.manti-app`: applies the themed app background, text, font, and selection
+  color to a subtree. Without it the page keeps its own defaults; put it on
+  `<body>` for the whole page.
+- `@manti-ui/styles/reset.css`: an opt-in global reset. `index.css` resets only
+  Manti's own parts; import this as well to normalize the app's own markup.
 - `.manti-panel`: applies Manti's panel material to an application-owned
   surface.
 

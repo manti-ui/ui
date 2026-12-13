@@ -34,6 +34,22 @@
     --docs-nav-blur: blur(28px) saturate(180%);
   }
 
+  /* The site's own normalization. Manti's reset stops at its parts, so the docs
+     chrome sizes its own boxes and lays out its own media, the way an app that
+     adopts Manti does. The `:not()` keeps Manti parts out of reach (they have
+     the scoped reset), and `:where()` keeps every rule at zero specificity so
+     any chrome rule below still wins. */
+  :where(:not([data-scope], [data-scope] *)),
+  :where(:not([data-scope], [data-scope] *))::before,
+  :where(:not([data-scope], [data-scope] *))::after {
+    box-sizing: border-box;
+  }
+
+  :where(img, svg):where(:not([data-scope], [data-scope] *)) {
+    display: block;
+    max-width: 100%;
+  }
+
   body {
     margin: 0;
     background: var(--manti-bg);
@@ -132,6 +148,7 @@
   /* Version badge link next to the wordmark. */
   .docs-version {
     display: inline-flex;
+    color: inherit;
     text-decoration: none;
     transition: opacity var(--manti-duration-fast) var(--manti-ease-smooth);
   }
@@ -1602,6 +1619,7 @@
   .docs-landing-cta h2 {
     margin: 0;
     max-width: 19ch;
+    font-weight: inherit;
     font-size: var(--manti-text-4xl);
     line-height: var(--manti-leading-tight);
     letter-spacing: -0.035em;
@@ -1816,6 +1834,9 @@
     border-top: 1px solid var(--manti-border);
     color: var(--manti-text-subtle);
     font-size: var(--manti-text-sm);
+  }
+  .docs-footer p {
+    margin: 0;
   }
   .docs-footer a {
     color: var(--manti-text-muted);
