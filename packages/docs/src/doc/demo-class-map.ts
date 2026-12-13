@@ -24,6 +24,7 @@ export const styleClassMap: Record<string, string> = {
   'combobox-stack':
     'flex flex-col gap-4 w-full max-w-[calc(var(--manti-space-16)*5)]',
   'combobox-grid': 'grid gap-4 w-full max-w-[calc(var(--manti-space-16)*5)]',
+  'combobox-option-meta': 'flex flex-col min-w-0',
   'context-menu-target':
     'grid place-items-center w-[calc(var(--manti-space-16)*5)] h-[calc(var(--manti-space-16)*2.75)] rounded-lg border border-border border-dashed border-border-strong text-text-muted text-sm select-none',
   'data-table-stack': 'flex flex-col gap-6 w-full',

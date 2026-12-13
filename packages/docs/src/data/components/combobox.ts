@@ -5,9 +5,9 @@ export const meta: ComponentMeta = {
   props: [
     {
       name: 'items',
-      type: 'ComboboxItem[]',
+      type: 'TItem[]',
       description:
-        'The option set, filtered client-side by label as the user types unless filter says otherwise. Each item is { value, label, disabled?, group? }.',
+        'The option set (TItem extends ComboboxItem), filtered client-side by each item’s plain-text value (textValue ?? label) unless filter says otherwise. Each item is { value, label, textValue?, disabled?, group? } plus any extra consumer fields. label accepts any ReactNode; textValue is required whenever label is not a string.',
     },
     {
       name: 'groups',
@@ -17,9 +17,9 @@ export const meta: ComponentMeta = {
     },
     {
       name: 'filter',
-      type: 'false | ((item: ComboboxItem, query: string) => boolean)',
+      type: 'false | ((item: TItem, query: string) => boolean)',
       description:
-        'How items are matched against the typed text. false renders items as given (a remote search); a function replaces the built-in label match.',
+        'How items are matched against the typed text. false renders items as given (a remote search); a function receives each typed TItem and replaces the built-in textValue ?? label match.',
     },
     {
       name: 'inputValue',
@@ -156,6 +156,7 @@ export const meta: ComponentMeta = {
       description: 'The visible heading that labels its item-group.',
     },
     { part: 'item', description: 'A selectable option.' },
+    { part: 'item-text', description: 'The option label content.' },
     {
       part: 'item-indicator',
       description: 'The check mark shown on selected items.',
