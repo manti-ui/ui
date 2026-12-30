@@ -1,30 +1,32 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Avatar,
   Badge,
   Button,
   Card,
+  Input,
   Progress,
   Switch,
   Tabs,
+  Text,
   Tooltip,
 } from '@manti-ui/react';
-import type { MantiBuiltinVariant, MantiRadiusMode } from '@manti-ui/tokens';
+import type { MantiRadiusMode } from '@manti-ui/tokens';
 
-import { MANTI_VERSION, STUDIO_URL } from '../data/navigation';
-import { ReactIcon, SolidIcon, SvelteIcon, VueIcon } from './framework-icons';
-import { LinkButton } from './LinkButton';
-
-type PreviewTheme = Extract<
-  MantiBuiltinVariant,
-  'primary' | 'info' | 'success'
->;
-
-const themeOptions: Array<{ value: PreviewTheme; label: string }> = [
-  { value: 'primary', label: 'Ember' },
-  { value: 'info', label: 'Lake' },
-  { value: 'success', label: 'Moss' },
-];
+import { MANTI_VERSION } from '../data/navigation.js';
+import { TopNav } from '../shell/TopNav.js';
+import {
+  ReactIcon,
+  SolidIcon,
+  SvelteIcon,
+  VueIcon,
+} from './framework-icons.js';
+import { LandingCta } from './LandingCta.js';
+import { LandingFooter } from './LandingFooter.js';
+import { LandingHero, ThemePicker, type PreviewTheme } from './LandingHero.js';
+import { LandingStats } from './LandingStats.js';
+import { PreviewStage } from './PreviewStage.js';
+import { TokenSystem } from './TokenSystem.js';
 
 const radiusOptions: Array<{ value: MantiRadiusMode; label: string }> = [
   { value: 'none', label: 'Square' },
@@ -33,6 +35,9 @@ const radiusOptions: Array<{ value: MantiRadiusMode; label: string }> = [
   { value: 'round', label: 'Round' },
   { value: 'pill', label: 'Pill' },
 ];
+
+const weeklyProgress = 72;
+const progressLabel = 'Design system';
 
 const teamMembers = [
   {
@@ -65,17 +70,23 @@ function FrameworkSupport() {
   ];
 
   return (
-    <div className="docs-frameworks" aria-label="Framework support">
+    <div className="docs-frameworks">
       <ul aria-label="Framework support">
-        <li className="docs-framework-icon docs-framework-icon-react">
+        <li
+          className="docs-framework-icon docs-framework-icon-react"
+          data-variant="info"
+        >
           <span aria-hidden="true">{ReactIcon}</span>
-          <span className="docs-visually-hidden">React — available now</span>
+          <Text as="span" className="docs-visually-hidden">
+            React — available now
+          </Text>
         </li>
         {upcoming.map((framework) => (
           <li key={framework.name}>
             <Tooltip content="Coming soon" placement="bottom">
               <span
                 className="docs-framework-icon docs-framework-icon-upcoming"
+                role="img"
                 aria-label={`${framework.name} — coming soon`}
                 tabIndex={0}
               >
@@ -96,6 +107,16 @@ function ProductPreview({
   theme?: PreviewTheme;
   radius?: MantiRadiusMode;
 }) {
+  const [tab, setTab] = useState('overview');
+  const [draft, setDraft] = useState<string | null>(null);
+  const [tasks, setTasks] = useState<string[]>([]);
+  const taskButton = useRef<HTMLButtonElement>(null);
+
+  function closeEditor() {
+    setDraft(null);
+    taskButton.current?.focus();
+  }
+
   return (
     <div
       className="docs-product-preview"
@@ -105,24 +126,89 @@ function ProductPreview({
       <div className="docs-preview-toolbar">
         <span className="docs-preview-mark">
           <img src="/manti-white.svg" alt="" width="28" height="28" />
-          <span>Fold</span>
+          <Text as="span" size="base/semibold">
+            Fold
+          </Text>
         </span>
-        <Badge variant={theme} dot>
+        <Badge variant={theme} appearance="soft" dot>
           Live
         </Badge>
       </div>
 
       <div className="docs-preview-heading">
         <div>
-          <span className="docs-eyebrow">Workspace</span>
-          <strong>Good morning, Tutku.</strong>
+          <Text
+            as="span"
+            className="docs-eyebrow"
+            size="xs/semibold"
+            emphasis="subtle"
+            textStyle="label"
+          >
+            Workspace
+          </Text>
+          <Text as="strong" size="xl/bold">
+            Good morning, Tutku.
+          </Text>
         </div>
-        <Button size="sm" variant={theme}>
+        <Button
+          ref={taskButton}
+          appearance="soft"
+          size="sm"
+          variant={theme}
+          aria-expanded={draft !== null}
+          onClick={() => (draft === null ? setDraft('') : closeEditor())}
+        >
           New task
         </Button>
       </div>
 
+      {draft !== null && (
+        <form
+          className="docs-preview-task"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const task = draft.trim();
+            if (!task) return;
+            setTasks((current) => [task, ...current]);
+            setTab('activity');
+            closeEditor();
+          }}
+        >
+          <Input
+            autoFocus
+            aria-label="Task name"
+            placeholder="Task name"
+            size="sm"
+            maxLength={60}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') closeEditor();
+            }}
+          />
+          <Button
+            type="submit"
+            variant={theme}
+            appearance="soft"
+            size="sm"
+            disabled={!draft.trim()}
+          >
+            Add task
+          </Button>
+          <Button
+            type="button"
+            appearance="ghost"
+            size="sm"
+            onClick={closeEditor}
+          >
+            Cancel
+          </Button>
+        </form>
+      )}
+
       <Tabs
+        value={tab}
+        onValueChange={setTab}
         size="sm"
         variant="pill"
         items={[
@@ -133,20 +219,50 @@ function ProductPreview({
               <div className="docs-preview-content">
                 <Card className="docs-preview-progress">
                   <Card.Body>
-                    <span className="docs-eyebrow">Weekly focus</span>
+                    <Text
+                      as="span"
+                      className="docs-eyebrow"
+                      size="xs/semibold"
+                      emphasis="subtle"
+                      textStyle="label"
+                    >
+                      Weekly focus
+                    </Text>
                     <Progress
-                      value={72}
-                      label="Design system"
-                      showValue
+                      value={weeklyProgress}
+                      rootProps={{ 'aria-label': progressLabel }}
+                      label={
+                        <>
+                          {progressLabel}
+                          {/* Keep the English demo consistent across server and browser locales. */}
+                          <Text
+                            as="span"
+                            size="sm"
+                            emphasis="muted"
+                            aria-hidden="true"
+                          >
+                            {weeklyProgress}%
+                          </Text>
+                        </>
+                      }
                       size="sm"
                     />
                   </Card.Body>
                 </Card>
                 <Card className="docs-preview-people">
                   <Card.Body>
-                    <span className="docs-eyebrow">Team</span>
+                    <Text
+                      as="span"
+                      className="docs-eyebrow"
+                      size="xs/semibold"
+                      emphasis="subtle"
+                      textStyle="label"
+                    >
+                      Team
+                    </Text>
                     <div
                       className="docs-avatar-stack"
+                      role="group"
                       aria-label="Four team members"
                     >
                       {teamMembers.map((member) => (
@@ -174,7 +290,9 @@ function ProductPreview({
                         </Tooltip>
                       ))}
                     </div>
-                    <strong>4 online</strong>
+                    <Text as="strong" size="base/bold" emphasis="muted">
+                      4 online
+                    </Text>
                   </Card.Body>
                 </Card>
               </div>
@@ -185,10 +303,21 @@ function ProductPreview({
             label: 'Activity',
             content: (
               <div className="docs-preview-activity">
-                <Badge variant={theme} dot>
+                {tasks.length > 0 && (
+                  <ul aria-label="New tasks">
+                    {tasks.map((task, index) => (
+                      <Text as="li" key={tasks.length - index} size="sm">
+                        {task}
+                      </Text>
+                    ))}
+                  </ul>
+                )}
+                <Badge variant={theme} appearance="soft" dot>
                   Tokens published
                 </Badge>
-                <span>Just now</span>
+                <Text as="span" size="xs" emphasis="subtle">
+                  Just now
+                </Text>
               </div>
             ),
           },
@@ -196,10 +325,10 @@ function ProductPreview({
       />
 
       <div className="docs-preview-footer">
-        <span>
+        <Text as="span" size="xs" emphasis="muted">
           <span className="docs-status-dot" aria-hidden="true" />
           All systems calm
-        </span>
+        </Text>
         <Switch size="sm" defaultChecked>
           Focus mode
         </Switch>
@@ -226,46 +355,40 @@ function PreviewCustomizer({
       aria-label="Customize the preview"
     >
       <div className="docs-hero-customizer-header">
-        <span className="docs-eyebrow">Adapt the preview</span>
-        <LinkButton to={STUDIO_URL} variant="secondary" size="sm" external>
-          Open Theme Studio
-        </LinkButton>
+        <Text
+          as="span"
+          className="docs-eyebrow"
+          size="xs/semibold"
+          emphasis="subtle"
+          textStyle="label"
+        >
+          Adapt the preview
+        </Text>
       </div>
       <div className="docs-hero-customizer-controls">
-        <fieldset className="docs-theme-control">
-          <legend>Theme</legend>
-          <div className="docs-theme-options">
-            {themeOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className="docs-theme-option"
-                data-active={theme === option.value || undefined}
-                data-theme-option={option.value}
-                aria-pressed={theme === option.value}
-                onClick={() => onThemeChange(option.value)}
-              >
-                <span aria-hidden="true" />
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <ThemePicker theme={theme} onThemeChange={onThemeChange} />
 
         <fieldset className="docs-theme-control">
-          <legend>Radius</legend>
+          <Text
+            as="legend"
+            size="xs/semibold"
+            emphasis="subtle"
+            textStyle="label"
+          >
+            Radius
+          </Text>
           <div className="docs-theme-options">
             {radiusOptions.map((option) => (
-              <button
+              <Button
                 key={option.value}
-                type="button"
+                appearance="ghost"
+                size="sm"
                 className="docs-theme-option"
-                data-active={radius === option.value || undefined}
                 aria-pressed={radius === option.value}
                 onClick={() => onRadiusChange(option.value)}
               >
                 {option.label}
-              </button>
+              </Button>
             ))}
           </div>
         </fieldset>
@@ -275,153 +398,108 @@ function PreviewCustomizer({
 }
 
 export function LandingPage() {
+  const navigation = useRef<HTMLElement>(null);
+  const landing = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<PreviewTheme>('primary');
   const [radius, setRadius] = useState<MantiRadiusMode>('default');
 
+  useLayoutEffect(() => {
+    const root = landing.current!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let dispose: (() => void) | undefined;
+    let active = true;
+
+    // The route table is eager. Keep GSAP out of other pages and SSR.
+    const enabled = () =>
+      !reduced.matches &&
+      root.closest('[data-motion]')?.getAttribute('data-motion') !== 'none';
+
+    async function syncMotion() {
+      if (!enabled()) {
+        dispose?.();
+        dispose = undefined;
+        return;
+      }
+      if (dispose) return;
+      try {
+        const { animateLanding } = await import('./landingMotion.js');
+        if (!active || !enabled() || dispose) return;
+        const hero = root.querySelector('.docs-landing-hero')!;
+        const atStart =
+          !window.scrollY &&
+          !root.contains(document.activeElement) &&
+          !navigation.current?.contains(document.activeElement);
+        const waiting = getComputedStyle(hero).opacity === '0';
+        root.toggleAttribute('data-motion-ready', true);
+        dispose = animateLanding(
+          root,
+          !atStart ? 'none' : waiting ? 'full' : 'light',
+          navigation.current!,
+        );
+      } catch (error) {
+        // The static page and its controls still work without the chunk.
+        if (active) root.toggleAttribute('data-motion-ready', true);
+        console.warn('Landing motion unavailable', error);
+      }
+    }
+
+    const observer = new MutationObserver(syncMotion);
+    for (let el: HTMLElement | null = root; el; el = el.parentElement) {
+      observer.observe(el, {
+        attributes: true,
+        attributeFilter: ['data-motion'],
+      });
+    }
+    reduced.addEventListener('change', syncMotion);
+    void syncMotion();
+    return () => {
+      active = false;
+      observer.disconnect();
+      reduced.removeEventListener('change', syncMotion);
+      dispose?.();
+    };
+  }, []);
+
   return (
-    <div className="docs-landing">
-      <section className="docs-landing-hero" aria-labelledby="landing-title">
-        <div className="docs-hero-glow" aria-hidden="true" />
-        <div className="docs-landing-hero-copy">
-          <div className="docs-landing-brand-row">
-            <img
-              className="docs-landing-logo"
-              src="/manti-white.svg"
-              alt="Manti UI"
-            />
-            <a
-              className="docs-npm-badge-link"
-              href="https://www.npmjs.com/org/manti-ui"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Manti UI v${MANTI_VERSION} — view packages on npm`}
-            >
-              <Badge variant="secondary" size="md" dot>
-                v{MANTI_VERSION} · View on npm
-              </Badge>
-            </a>
-          </div>
-          <h1 id="landing-title">
-            Calm components,
-            <br />
-            <span>built to adapt.</span>
-          </h1>
-          <p>
-            Manti UI is an open-source, framework-agnostic design system for
-            React. It ships 53 accessible components whose behavior comes from
-            Zag.js state machines, styled entirely from a three-tier design
-            token contract, so you can re-theme every component in CSS without
-            forking a single file.
-          </p>
-          <div className="docs-landing-actions">
-            <LinkButton to="/getting-started" size="lg">
-              Get started
-            </LinkButton>
-            <LinkButton to="/components" variant="secondary" size="lg">
-              Explore components
-            </LinkButton>
-          </div>
-          <FrameworkSupport />
-        </div>
+    <>
+      <TopNav ref={navigation} accent={theme} />
+      <div ref={landing} className="docs-landing" data-variant="secondary">
+        <main id="main-content" className="docs-main" tabIndex={-1}>
+          <LandingHero theme={theme} onThemeChange={setTheme} />
 
-        <div className="docs-hero-stage" data-variant={theme}>
-          <div className="docs-preview-scene">
+          <PreviewStage theme={theme}>
             <ProductPreview theme={theme} radius={radius} />
-            <div className="docs-floating-note docs-floating-note-top">
-              <span>⌘ K</span>
-              Search everything
+            <div className="docs-preview-settings">
+              <PreviewCustomizer
+                theme={theme}
+                radius={radius}
+                onThemeChange={setTheme}
+                onRadiusChange={setRadius}
+              />
+              <div className="docs-preview-links">
+                <FrameworkSupport />
+                <a
+                  className="docs-npm-badge-link"
+                  href="https://www.npmjs.com/org/manti-ui"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Badge variant={theme} appearance="soft" size="md" dot>
+                    v{MANTI_VERSION} · View on npm
+                  </Badge>
+                </a>
+              </div>
             </div>
-            <div className="docs-floating-note docs-floating-note-bottom">
-              <span className="docs-status-dot" aria-hidden="true" />
-              Accessible by default
-            </div>
-          </div>
-          <PreviewCustomizer
-            theme={theme}
-            radius={radius}
-            onThemeChange={setTheme}
-            onRadiusChange={setRadius}
-          />
-        </div>
-      </section>
+          </PreviewStage>
 
-      <section className="docs-proof-strip" aria-label="Manti UI in numbers">
-        <div>
-          <strong>53</strong>
-          <span>Accessible components</span>
-        </div>
-        <div>
-          <strong>WCAG 2.2</strong>
-          <span>AA target</span>
-        </div>
-        <div>
-          <strong>4 layers</strong>
-          <span>Tokens to renderers</span>
-        </div>
-        <div>
-          <strong>0 ejects</strong>
-          <span>Restyle without forking</span>
-        </div>
-      </section>
+          <LandingStats theme={theme} />
 
-      <section
-        className="docs-landing-section docs-architecture"
-        aria-labelledby="architecture-title"
-      >
-        <div className="docs-landing-section-heading">
-          <span className="docs-landing-kicker">Three-tier token system</span>
-          <h2 id="architecture-title">From raw values to public contracts.</h2>
-          <p>
-            Each decision gains meaning as it moves through the system, while
-            every renderer consumes the same visual language.
-          </p>
-        </div>
-        <ol className="docs-architecture-flow">
-          <li>
-            <span className="docs-architecture-step">01</span>
-            <div className="docs-architecture-visual" aria-hidden="true">
-              <img src="/mantı-r1.svg" alt="" />
-            </div>
-            <strong>Primitive tokens</strong>
-            <p>Raw scales for color, space, type, radius, and motion.</p>
-          </li>
-          <li>
-            <span className="docs-architecture-step">02</span>
-            <div className="docs-architecture-visual" aria-hidden="true">
-              <img src="/mantı-r2.svg" alt="" />
-            </div>
-            <strong>Semantic tokens</strong>
-            <p>Theme-aware roles that describe intent instead of values.</p>
-          </li>
-          <li>
-            <span className="docs-architecture-step">03</span>
-            <div className="docs-architecture-visual" aria-hidden="true">
-              <img src="/mantı-r3.svg" alt="" />
-            </div>
-            <strong>Component tokens</strong>
-            <p>Stable public contracts for adapting each component.</p>
-          </li>
-        </ol>
-      </section>
+          <TokenSystem theme={theme} onThemeChange={setTheme} />
 
-      <section className="docs-landing-cta">
-        <img src="/manti-animated.svg" alt="" width="160" height="160" />
-        <span className="docs-landing-kicker">Ready when you are</span>
-        <h2>Build something calm.</h2>
-        <p>Start with sensible defaults. Adapt every layer when you need to.</p>
-        <div className="docs-landing-actions">
-          <LinkButton to="/getting-started" size="lg">
-            Get started
-          </LinkButton>
-          <LinkButton
-            to="/foundations/design-signature"
-            variant="secondary"
-            size="lg"
-          >
-            Read the design story
-          </LinkButton>
-        </div>
-      </section>
-    </div>
+          <LandingCta theme={theme} />
+        </main>
+        <LandingFooter theme={theme} />
+      </div>
+    </>
   );
 }

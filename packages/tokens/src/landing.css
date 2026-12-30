@@ -1,0 +1,191 @@
+/*
+ * Private tokens for the docs landing page. Only the site imports this sheet.
+ * Keep the illustration's optical calibration out of the published component
+ * registry. The interface itself inherits the usual Manti semantic roles.
+ */
+@layer manti.tokens {
+  :where(.docs-root:has(.docs-landing)) {
+    --docs-hero-max: 90rem;
+    --docs-hero-gutter: clamp(
+      max(var(--manti-space-4), 3vw),
+      10vw - var(--manti-space-16),
+      5.5vw
+    );
+    --docs-section-space: clamp(
+      var(--manti-space-12),
+      8vw,
+      calc(var(--manti-space-16) + var(--manti-space-8))
+    );
+    --docs-preview-inset: clamp(
+      var(--manti-space-8),
+      4vw,
+      var(--manti-space-16)
+    );
+    --docs-preview-scene-min: 64rem;
+    --docs-workspace-column: 27rem;
+    --docs-nav-inset: clamp(var(--manti-space-2), 0.8vw, var(--manti-space-3));
+    --docs-nav-bar: clamp(
+      calc(var(--manti-space-12) + var(--manti-space-1)),
+      4vw,
+      var(--manti-space-16)
+    );
+    --docs-nav-badge-scale: 1.1;
+    --docs-nav-mark-turn: 12deg;
+    --docs-hero-inset: min(1.7svh, var(--manti-space-6));
+    --docs-hero-copy-gap: clamp(
+      var(--manti-space-5),
+      2.4vw,
+      var(--manti-space-10)
+    );
+    --docs-hero-tools-inset: clamp(
+      var(--manti-space-5),
+      2vw,
+      var(--manti-space-8)
+    );
+    --docs-hero-title-size: clamp(
+      var(--manti-text-5xl),
+      6.5vw,
+      var(--manti-text-8xl) + var(--manti-space-2)
+    );
+    --docs-hero-title-compact: min(12vw, var(--manti-text-7xl));
+    --docs-hero-description-size: clamp(
+      var(--manti-text-base),
+      1.4vw,
+      var(--manti-text-xl)
+    );
+    --docs-hero-code-size: clamp(
+      var(--manti-text-sm),
+      1.08vw,
+      var(--manti-text-base)
+    );
+    --docs-stat-size: clamp(
+      var(--manti-text-5xl),
+      6.5vw,
+      var(--manti-text-8xl)
+    );
+    --docs-stat-size-compact: var(--docs-hero-title-compact);
+    --docs-stat-art-size: calc(
+      var(--manti-space-16) * 3 + var(--manti-space-4)
+    );
+    --docs-stat-stroke: 1.8;
+    --docs-stat-spread: 35%;
+    --docs-stat-turn: 72deg;
+    --docs-cta-title-size: clamp(
+      var(--manti-text-6xl),
+      7.2vw,
+      var(--manti-text-9xl)
+    );
+    --docs-cta-title-compact: min(10.6vw, var(--manti-text-7xl));
+    --docs-cta-mark-size: clamp(
+      calc(var(--manti-space-16) + var(--manti-space-6)),
+      8.5vw,
+      calc(var(--manti-space-16) * 2)
+    );
+    --docs-cta-dot-gap: clamp(
+      var(--manti-space-2),
+      0.8vw,
+      var(--manti-space-3)
+    );
+    --docs-cta-dot-size: var(--manti-space-1);
+    --docs-cta-ink: 6;
+    --docs-cta-rays: 4;
+    --docs-cta-arrow: 2;
+
+    /* Optical treatments of the source artwork, independent of control colors. */
+    --docs-switch-info-filter: hue-rotate(195deg) saturate(1);
+    --docs-switch-success-filter: hue-rotate(147deg) saturate(0.65);
+    --docs-switch-reflection: 0.16;
+    --docs-switch-leader: 0.65;
+    --docs-switch-anchor: 0.45;
+    --docs-switch-inactive: 0.68;
+    --docs-switch-line-width: 2;
+    --docs-switch-separation: 16%;
+    --docs-switch-caption-offset: 16;
+    --docs-switch-reflection-range: 56%;
+    --docs-switch-compact-travel: 3%;
+    --docs-switch-rest-angle: 18deg;
+    --docs-switch-compact-angle: 4deg;
+    --docs-switch-compact-scale: 0.9;
+    --docs-switch-pitch: 18deg;
+    --docs-switch-yaw: 24deg;
+    --docs-switch-entry-angle: 17deg;
+    --docs-switch-entry-scale: 0.66;
+    --docs-switch-entry-offset: 12%;
+    --docs-switch-playback-rate: 1.6;
+    --docs-switch-replay-angle: -90deg;
+
+    /* GSAP reads the same CSS variables as the static and reduced-motion views. */
+    --docs-title-entry-angle: 4deg;
+    --docs-title-entry-offset: 112%;
+    --docs-content-entry-offset: 35%;
+    --docs-preview-entry-offset: 14%;
+    --docs-preview-entry-angle: 14deg;
+    --docs-preview-card-spread: 32%;
+    --docs-preview-dial-turn: 42deg;
+    --docs-preview-ribbon-travel: 8%;
+    --docs-preview-ribbon-opacity: 0.54;
+    --docs-preview-ribbon-quiet: 0.06;
+    --docs-preview-ribbon-stroke: 0.85;
+    --docs-preview-tick-stroke: 2.25;
+    --docs-preview-title-size: clamp(
+      var(--manti-text-3xl),
+      4vw,
+      var(--manti-text-6xl)
+    );
+    --docs-preview-card-inset: clamp(
+      var(--manti-space-4),
+      1.9vw,
+      var(--manti-space-8)
+    );
+    --docs-preview-day-size: clamp(
+      var(--manti-space-8),
+      2.7vw,
+      var(--manti-space-11)
+    );
+    --docs-preview-face-size: clamp(
+      var(--manti-text-4xl),
+      3.8vw,
+      var(--manti-text-6xl)
+    );
+    --docs-preview-dial-size: clamp(
+      calc(var(--manti-space-16) * 3),
+      16vw,
+      calc(var(--manti-space-16) * 4)
+    );
+    --docs-token-figure-max: 42rem;
+    --docs-token-heading-size: clamp(
+      var(--manti-text-5xl),
+      5.8vw,
+      var(--manti-text-8xl)
+    );
+    --docs-token-line: 1.5;
+    --docs-token-grid-opacity: 0.52;
+    --docs-token-etch-opacity: 0.48;
+    --docs-token-lift: 18;
+    --docs-token-scale: 1.07;
+    --docs-token-pitch: 12deg;
+    --docs-token-yaw: 18deg;
+    --docs-cta-rise: 18%;
+    --docs-cta-swell: 9%;
+    --docs-cta-turn: 14deg;
+
+    /* Keep the signature compact even on wide screens. */
+    --docs-footer-type: clamp(
+      var(--manti-text-2xl),
+      4cqi,
+      var(--manti-text-5xl)
+    );
+    --docs-footer-logo: calc(var(--docs-footer-type) * 1.3);
+    --docs-footer-logo-inset: calc(var(--docs-footer-logo) * 0.15);
+    --docs-footer-dial: clamp(
+      var(--manti-space-12),
+      5cqi,
+      var(--manti-space-16)
+    );
+    --docs-footer-turn: 30deg;
+    --docs-footer-lift: 10%;
+    --docs-footer-tick: 1;
+    --docs-footer-ring: 1.5;
+    --docs-footer-pointer: 3;
+  }
+}
