@@ -1,0 +1,239 @@
+@layer docs {
+  /* Include both margins in the space reserved by the hero and skip target. */
+  .docs-root:has(.docs-landing) {
+    --docs-nav-h: calc(var(--docs-nav-bar) + 2 * var(--docs-nav-inset));
+  }
+
+  .docs-nav.docs-landing-nav {
+    top: var(--docs-nav-inset);
+    width: min(100% - 2 * var(--docs-hero-gutter), var(--docs-hero-max));
+    height: var(--docs-nav-bar);
+    margin: var(--docs-nav-inset) auto;
+    padding-inline: var(--manti-space-3);
+    gap: var(--manti-space-3);
+    border: var(--manti-border-width) solid var(--manti-border);
+    border-radius: var(--manti-radius-2xl);
+    background: var(--manti-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @supports (backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0)) {
+    .docs-nav.docs-landing-nav {
+      background: var(--manti-panel-tint-strong);
+      -webkit-backdrop-filter: var(--manti-panel-blur);
+      backdrop-filter: var(--manti-panel-blur);
+    }
+  }
+
+  .docs-landing-nav .docs-brand {
+    gap: var(--manti-space-1);
+    white-space: nowrap;
+  }
+
+  .docs-landing-nav .docs-version {
+    align-items: center;
+    min-height: var(--manti-control-height-md);
+  }
+
+  .docs-landing-nav .docs-version:hover {
+    opacity: 1;
+  }
+
+  .docs-landing-nav .docs-version:is(:hover, :focus-visible) > span {
+    background: var(--variant-soft-bg-hover);
+    border-color: var(--variant-border);
+  }
+
+  .docs-landing-nav .docs-version:active > span {
+    background: var(--variant-soft-bg-active);
+  }
+
+  .docs-landing-nav .docs-nav-spacer {
+    display: none;
+  }
+
+  .docs-landing-nav .docs-nav-primary {
+    position: relative;
+    margin-inline: auto;
+    gap: 0;
+  }
+
+  .docs-landing-nav .docs-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--manti-control-height-md);
+    border-radius: var(--manti-radius-full);
+    white-space: nowrap;
+    transition: none;
+  }
+
+  .docs-landing-nav .docs-nav-link:is(:hover, :focus-visible) {
+    background: var(--variant-soft-bg-hover);
+    color: var(--manti-text);
+  }
+
+  .docs-landing-nav .docs-nav-link:active {
+    background: var(--variant-soft-bg-active);
+  }
+
+  .docs-landing-nav
+    :is(.docs-brand, .docs-version, .docs-nav-link):focus-visible {
+    outline: var(--manti-focus-ring-width) solid var(--manti-focus-ring);
+    outline-offset: var(--manti-focus-ring-offset);
+  }
+
+  .docs-nav-cursor,
+  .docs-nav-progress {
+    pointer-events: none;
+    position: absolute;
+    border-radius: var(--manti-radius-full);
+  }
+
+  .docs-nav-cursor {
+    inset: 0 auto 0 0;
+    background: var(--variant-soft-bg-hover);
+    opacity: 0;
+  }
+
+  .docs-landing-nav[data-glide]
+    .docs-nav-link:is(:hover, :focus-visible):not(:active) {
+    background: transparent;
+  }
+
+  .docs-nav-progress {
+    inset-inline: var(--manti-radius-2xl);
+    bottom: calc(-1 * var(--manti-border-width));
+    height: calc(2 * var(--manti-border-width));
+    transform-origin: left;
+    transform: scaleX(0);
+    background: var(--variant-solid);
+  }
+
+  .docs-landing-nav .docs-nav-actions {
+    --docs-search-bg: var(--variant-soft-bg);
+    --docs-search-hover: var(--variant-soft-bg-hover);
+    --docs-search-active: var(--variant-soft-bg-active);
+    gap: var(--manti-space-1);
+  }
+
+  .docs-landing-nav .docs-nav-actions > * {
+    --manti-button-height: var(--manti-control-height-md);
+    --manti-button-radius: var(--manti-radius-full);
+    --manti-button-cursor: pointer;
+    --manti-button-bg-hover: var(--docs-search-hover);
+    --manti-button-bg-active: var(--docs-search-active);
+    flex-shrink: 0;
+    color: var(--manti-text-muted);
+  }
+
+  .docs-landing-nav .docs-nav-actions > :is(:hover, :focus-visible) {
+    color: var(--manti-text);
+  }
+
+  .docs-landing-nav .docs-nav-search {
+    --manti-button-padding-x: var(--manti-space-3);
+    background: var(--docs-search-bg);
+    border-color: transparent;
+  }
+
+  .docs-landing-nav .docs-nav-search:hover {
+    background: var(--docs-search-hover);
+  }
+
+  .docs-landing-nav .docs-nav-search:active {
+    background: var(--docs-search-active);
+  }
+
+  .docs-landing-nav .docs-search-shortcut {
+    background: var(--manti-surface);
+    border-color: var(--manti-border);
+    padding: calc(var(--manti-space-1) / 2) var(--manti-space-1);
+  }
+
+  .docs-landing-nav .docs-nav-scheme {
+    color: var(--manti-text);
+    border-color: var(--manti-border-strong);
+  }
+
+  .docs-nav-menu-tools {
+    display: none;
+    flex-wrap: wrap;
+    gap: var(--manti-space-2);
+    margin-bottom: var(--manti-space-4);
+  }
+
+  @media (max-width: 84rem) {
+    .docs-landing-nav .docs-nav-link {
+      padding-inline: var(--manti-space-2);
+    }
+
+    .docs-landing-nav .docs-search-shortcut {
+      display: none;
+    }
+  }
+
+  @media (max-width: 76rem) {
+    .docs-landing-nav .docs-nav-primary {
+      display: none;
+    }
+
+    .docs-landing-nav .docs-nav-menu-button {
+      display: inline-flex;
+    }
+
+    .docs-landing-nav .docs-nav-actions {
+      margin-inline-start: auto;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .docs-nav-menu-tools {
+      display: flex;
+    }
+
+    .docs-nav.docs-landing-nav {
+      width: calc(100% - 2 * var(--docs-nav-inset));
+      padding-inline: var(--manti-space-2);
+      gap: var(--manti-space-2);
+    }
+
+    .docs-landing-nav .docs-version {
+      display: inline-flex;
+    }
+
+    .docs-landing-nav .docs-nav-search {
+      --manti-button-padding-x: 0;
+      width: var(--manti-button-height);
+    }
+
+    .docs-landing-nav .docs-nav-search-label {
+      display: none;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .docs-landing-nav .docs-brand span {
+      display: none;
+    }
+  }
+
+  /* At high text zoom, give the controls their own row. */
+  @media (max-width: 18rem) {
+    .docs-root:has(.docs-landing) {
+      --docs-nav-bar: calc(var(--manti-space-12) * 2 + var(--manti-space-2));
+    }
+
+    .docs-nav.docs-landing-nav {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      row-gap: 0;
+    }
+
+    .docs-landing-nav .docs-nav-actions {
+      flex-basis: 100%;
+      justify-content: space-between;
+    }
+  }
+}

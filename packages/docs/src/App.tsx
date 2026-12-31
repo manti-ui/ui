@@ -25,12 +25,11 @@ export function App() {
   // Sync per-route <title>/description/canonical/OG tags on client navigation.
   useDocumentHead(page);
   Clarity.init('y5gqk1fv09');
-  // The page scrolls on the window (sidebar/TOC are sticky), and react-router
-  // keeps the old scroll offset across client navigations. Reset to the top on
-  // every route change so a sidebar click starts the new page from its heading —
-  // but leave in-page anchor jumps (TOC links carry a hash) alone.
+  // React Router keeps the previous scroll position. Resolve cross-page
+  // fragments after the destination has rendered, including the landing FAQ link.
   useEffect(() => {
-    if (!hash) window.scrollTo({ top: 0, left: 0 });
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    else window.scrollTo({ top: 0, left: 0 });
   }, [pathname, hash]);
 
   return (
@@ -44,12 +43,9 @@ export function App() {
           >
             Skip to main content
           </a>
-          <TopNav />
+          {!isLanding && <TopNav />}
           {isLanding ? (
-            <main id="main-content" className="docs-main" tabIndex={-1}>
-              <Outlet />
-              <Footer />
-            </main>
+            <Outlet />
           ) : (
             <div className="docs-layout">
               <Sidebar />

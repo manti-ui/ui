@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@manti-ui/react';
 
-import { GITHUB_API_URL, GITHUB_REPO, GITHUB_URL } from '../data/navigation';
-import { GithubIcon } from './icons';
+import { GITHUB_API_URL, GITHUB_REPO, GITHUB_URL } from '../data/navigation.js';
+import type { PreviewTheme } from '../doc/LandingHero.js';
+import { GithubIcon } from './icons.js';
 
 /** `1234` → `1.2k`. Counts below 1000 stay exact. */
 function formatStars(count: number): string {
@@ -16,7 +17,7 @@ function formatStars(count: number): string {
  * simply stays absent if the unauthenticated API call is rate-limited or
  * offline — the link itself always renders.
  */
-export function GithubStars() {
+export function GithubStars({ accent }: { accent?: PreviewTheme }) {
   const [stars, setStars] = useState<number | null>(null);
 
   useEffect(() => {
@@ -40,7 +41,8 @@ export function GithubStars() {
       href={GITHUB_URL}
       target="_blank"
       rel="noreferrer"
-      variant="tertiary"
+      variant={accent ?? 'tertiary'}
+      appearance="ghost"
       size="sm"
       iconOnly={stars === null}
       leadingIcon={GithubIcon}

@@ -1,0 +1,205 @@
+@layer docs {
+  .docs-landing-footer {
+    display: block;
+    height: auto;
+    border-top: var(--manti-border-width) solid var(--manti-border);
+    background: var(--manti-bg-subtle);
+  }
+
+  .docs-footer-inner {
+    container-type: inline-size;
+    width: min(100% - var(--docs-hero-gutter) * 2, var(--docs-hero-max));
+    margin-inline: auto;
+  }
+
+  .docs-footer-directory {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--manti-space-8);
+    padding-block: var(--manti-space-8);
+    border-bottom: var(--manti-border-width) solid var(--manti-border);
+  }
+
+  .docs-footer-intro,
+  .docs-footer-directory nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .docs-footer-intro {
+    gap: var(--manti-space-3);
+  }
+
+  .docs-footer-intro > p {
+    --manti-text-font-size: var(--manti-text-xl);
+    max-width: 26ch;
+    text-wrap: balance;
+    --manti-text-tracking: var(--manti-tracking-tighter);
+  }
+
+  .docs-footer-directory nav > span {
+    margin-bottom: var(--manti-space-1);
+  }
+
+  .docs-landing-footer a {
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: var(--manti-space-1);
+  }
+
+  .docs-landing-footer a:focus-visible {
+    outline: var(--manti-focus-ring-width) solid var(--manti-focus-ring);
+    outline-offset: var(--manti-focus-ring-offset);
+  }
+
+  .docs-footer-directory nav a,
+  .docs-footer-release {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--manti-space-1);
+    min-height: var(--manti-space-8);
+    max-width: 100%;
+  }
+
+  .docs-footer-directory nav svg {
+    color: var(--manti-text-muted);
+    flex: none;
+  }
+
+  .docs-footer-intro .docs-footer-release {
+    flex-wrap: wrap;
+    gap: var(--manti-space-2);
+  }
+
+  .docs-footer-directory a:is(:hover, :focus-visible) > svg {
+    color: var(--variant-soft-text);
+  }
+
+  .docs-footer-directory a:is(:hover, :focus-visible) > span:last-of-type,
+  .docs-footer-intro p a,
+  .docs-footer-top:is(:hover, :focus-visible) span {
+    text-decoration: underline;
+    text-decoration-color: var(--variant-solid);
+  }
+
+  .docs-footer-signature,
+  .docs-footer-brand {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .docs-footer-signature {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--manti-space-2);
+    padding-block: var(--manti-space-3);
+  }
+
+  .docs-footer-brand {
+    gap: var(--docs-footer-logo-inset);
+  }
+
+  /* Account for the whitespace inside the original square logo. */
+  .docs-footer-brand img {
+    flex: none;
+    width: var(--docs-footer-logo);
+    max-width: none;
+    height: auto;
+    margin-inline: calc(-1 * var(--docs-footer-logo-inset));
+  }
+
+  .docs-footer-name {
+    overflow: clip;
+    white-space: nowrap;
+    --manti-text-font-size: var(--docs-footer-type);
+    --manti-text-line-height: var(--manti-leading-tight);
+    --manti-text-tracking: calc(var(--manti-tracking-tighter) * 2.5);
+  }
+
+  .docs-footer-name > span {
+    display: inline-block;
+  }
+
+  .docs-footer-top {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: var(--manti-space-2);
+    border-radius: var(--manti-radius-sm);
+  }
+
+  .docs-footer-top svg {
+    display: block;
+    flex: none;
+    width: var(--docs-footer-dial);
+    height: auto;
+  }
+
+  .docs-footer-ticks {
+    stroke: var(--manti-text-muted);
+    stroke-width: var(--docs-footer-tick);
+  }
+
+  .docs-footer-track {
+    fill: var(--variant-soft-bg);
+    stroke: var(--manti-border);
+    stroke-width: var(--docs-footer-ring);
+  }
+
+  .docs-footer-progress {
+    stroke: var(--variant-solid);
+    stroke-width: var(--docs-footer-ring);
+  }
+
+  .docs-footer-arrow {
+    stroke: var(--variant-soft-text);
+    stroke-width: var(--docs-footer-pointer);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .docs-footer-top:is(:hover, :focus-visible) .docs-footer-track {
+    fill: var(--variant-soft-bg-hover);
+  }
+
+  .docs-footer-top:active .docs-footer-track {
+    fill: var(--variant-soft-bg-active);
+  }
+
+  @media (max-width: 44rem) {
+    .docs-footer-directory {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--manti-space-4);
+      padding-block: var(--manti-space-5);
+    }
+
+    .docs-footer-intro {
+      grid-column: 1 / -1;
+      gap: var(--manti-space-2);
+    }
+
+    .docs-footer-intro > p {
+      --manti-text-font-size: var(--manti-text-base);
+      max-width: 32ch;
+    }
+
+    .docs-footer-directory nav a,
+    .docs-footer-release {
+      min-height: var(--manti-space-10);
+    }
+  }
+
+  @container (width < 17rem) {
+    .docs-footer-directory {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .docs-footer-signature {
+      flex-direction: column;
+    }
+  }
+}
