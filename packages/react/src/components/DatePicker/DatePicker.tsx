@@ -92,7 +92,7 @@ export function DatePicker({
     name,
     positioning: { placement },
     onValueChange: onValueChange
-      ? (details) => onValueChange(details.valueAsString)
+      ? (details) => onValueChange(details.value.map((date) => date.toString()))
       : undefined,
   });
   const api = datePicker.connect(service, normalizeProps);
